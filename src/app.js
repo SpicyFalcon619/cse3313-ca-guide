@@ -73,9 +73,24 @@
     return '<figure class="plate"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(caption) + '">' + g + '</svg><figcaption><b>Plate ' + plateNo + '.</b> ' + esc(caption) + '</figcaption></figure>';
   }
 
+  /* the top bar shows seven tabs; the decks inside a group are switched from the hero band */
+  var GROUPS = [
+    { id: 'basics', name: 'Basics', decks: ['c01', 'c02'] },
+    { id: 'performance', name: 'Performance', decks: ['c03', 'c04'] },
+    { id: 'mips', name: 'MIPS', decks: ['c05', 'c06', 'c07', 'c08'] },
+    { id: 'arithmetic', name: 'Arithmetic', decks: ['c09'] }
+  ];
+  function groupOf(deckId) { return GROUPS.filter(function (g) { return g.decks.indexOf(deckId) > -1; })[0]; }
+  function deckRow(deck) {
+    var g = groupOf(deck.id); if (!g || g.decks.length < 2) return '';
+    return '<nav class="chips deckrow" aria-label="Decks in ' + g.name + '"><span class="lead">' + g.name + '</span>' + g.decks.map(function (id) {
+      var c = chapters.filter(function (x) { return x.id === id; })[0];
+      return '<a href="#' + id + '"' + (id === deck.id ? ' class="cur"' : '') + '><span class="n">' + c.dataset.num + '</span>' + esc(c.dataset.short) + '</a>';
+    }).join('') + '</nav>';
+  }
   function chipsHtml(deck, curId) {
     var d = done();
-    return '<nav class="chips" aria-label="Sub-topics of Content ' + deck.dataset.num + '"><a class="ov" href="#' + deck.id + '"' + (curId === deck.id ? ' aria-current="page"' : '') + '><span class="n">00</span>Overview</a>' +
+    return deckRow(deck) + '<nav class="chips" aria-label="Sub-topics of Content ' + deck.dataset.num + '"><a class="ov" href="#' + deck.id + '"' + (curId === deck.id ? ' aria-current="page"' : '') + '><span class="n">00</span>Overview</a>' +
       deck._topics.map(function (t) { return '<a href="#' + t.id + '" data-p="' + t.id + '"' + (t.id === curId ? ' aria-current="page"' : '') + (d[t.id] ? ' class="done"' : '') + '><span class="n">' + t.dataset.num + '</span>' + esc(t.dataset.title) + '<span class="ok" aria-hidden="true"></span></a>'; }).join('') + '</nav>';
   }
 
@@ -183,7 +198,10 @@
 
   /* top navigation */
   var groups = $('#groups');
-  groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + chapters.map(function (c) { return '<a href="#' + c.id + '" data-tab="' + c.id + '"><span class="ct">' + c.dataset.num + '</span>' + esc(c.dataset.short) + '</a>'; }).join('') + '<a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
+  groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + GROUPS.map(function (g) {
+    var nums = g.decks.length > 1 ? g.decks[0].slice(1) + '\u2013' + g.decks[g.decks.length - 1].slice(1) : g.decks[0].slice(1);
+    return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '"><span class="ct">' + nums + '</span>' + g.name + '</a>';
+  }).join('') + '<a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
 
   /* ================= 3. progress ================= */
   var total = topics.length;
@@ -197,7 +215,10 @@
       var n = ch._topics.filter(function (t) { return d[t.id]; }).length; all += n;
       var bar = $('[data-bar="' + ch.id + '"]'); if (bar) bar.style.width = n / ch._topics.length * 100 + '%';
       var bn = $('[data-barn="' + ch.id + '"]'); if (bn) bn.textContent = n + '/' + ch._topics.length;
-      var tab = $('#groups [data-tab="' + ch.id + '"]'); if (tab) tab.classList.toggle('fin', n === ch._topics.length);
+    });
+    GROUPS.forEach(function (g) {
+      var left = g.decks.some(function (id) { var c = chapters.filter(function (x) { return x.id === id; })[0]; return c._topics.some(function (t) { return !d[t.id]; }); });
+      var tab = $('#groups [data-tab="' + g.id + '"]'); if (tab) tab.classList.toggle('fin', !left);
     });
     $$('.chips a[data-p], .contents a[data-p]').forEach(function (a) { a.classList.toggle('done', !!d[a.dataset.p]); });
     $$('.plate .node').forEach(function (g) {
@@ -277,14 +298,14 @@
     c.clearRect(0, 0, this.w, this.h);
     this.E.forEach(function (e) {
       var a = N[e[0]], b = N[e[1]], lit = Math.min(a.d, b.d) < wave - .4 && Math.max(a.d, b.d) <= wave;
-      c.strokeStyle = lit ? 'rgba(142,173,255,' + (t > fade ? .28 * Math.max(0, 1 - (t - fade) / 3) : .28) + ')' : 'rgba(238,242,243,.07)';
+      c.strokeStyle = lit ? 'rgba(244,169,107,' + (t > fade ? .28 * Math.max(0, 1 - (t - fade) / 3) : .28) + ')' : 'rgba(255,244,230,.07)';
       c.lineWidth = lit ? 1.4 : 1; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     });
     N.forEach(function (n) {
-      var k = wave - n.d, r = 3.2, col = 'rgba(238,242,243,.14)';
+      var k = wave - n.d, r = 3.2, col = 'rgba(255,244,230,.14)';
       if (n.d === 0) r = 5;
-      if (k >= 0 && k < 1) { col = 'rgba(142,173,255,' + (.85 - k * .4) + ')'; r = 4 + (1 - k) * 4; c.beginPath(); c.arc(n.x, n.y, 10 + k * 18, 0, 7); c.strokeStyle = 'rgba(142,173,255,' + (.35 * (1 - k)) + ')'; c.lineWidth = 1.2; c.stroke(); }
-      else if (k >= 1) col = 'rgba(102,189,177,' + (t > fade ? .45 * Math.max(0, 1 - (t - fade) / 3) : .45) + ')';
+      if (k >= 0 && k < 1) { col = 'rgba(244,169,107,' + (.85 - k * .4) + ')'; r = 4 + (1 - k) * 4; c.beginPath(); c.arc(n.x, n.y, 10 + k * 18, 0, 7); c.strokeStyle = 'rgba(244,169,107,' + (.35 * (1 - k)) + ')'; c.lineWidth = 1.2; c.stroke(); }
+      else if (k >= 1) col = 'rgba(150,196,150,' + (t > fade ? .45 * Math.max(0, 1 - (t - fade) / 3) : .45) + ')';
       c.fillStyle = col; c.beginPath(); c.arc(n.x, n.y, r, 0, 7); c.fill();
     });
   };
@@ -313,7 +334,7 @@
     if (!p || !p.classList.contains('page')) { id = 'home'; p = homeEl; }
     var changed = current !== id; current = id;
     pages.forEach(function (x) { x.classList.toggle('on', x === p); });
-    var tab = p.classList.contains('topic-page') ? p.dataset.deck : p.id;
+    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : (p.classList.contains('chapter') ? p.id : ''), tab = deckId ? groupOf(deckId).id : p.id;
     $$('#groups a').forEach(function (a) {
       var on = a.dataset.tab === tab; a.setAttribute('aria-current', String(on));
       if (on) { groups.scrollTo({ left: a.offsetLeft - groups.offsetLeft - groups.clientWidth / 2 + a.clientWidth / 2 }); }
