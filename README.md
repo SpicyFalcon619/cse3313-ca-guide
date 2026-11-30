@@ -18,6 +18,8 @@ A study guide for CSE 3313 built entirely from Tasmin Sanjida's lecture slides, 
 | [08 · Machine language](https://spicyfalcon619.github.io/cse3313-ca-guide/#c08) | R, I and J formats, lookup tables, every encoding from the slides |
 | [09 · Arithmetic](https://spicyfalcon619.github.io/cse3313-ca-guide/#c09) | Shift-and-add multiplication, the optimised multiplier, restoring division |
 
+Two exam chapters follow the nine decks: [Midterms 251 to 261](https://spicyfalcon619.github.io/cse3313-ca-guide/#c10) (Spring 2025 to Spring 2026, solved question by question, with the methods they use) and the [two class tests](https://spicyfalcon619.github.io/cse3313-ca-guide/#c11) with the instructor's keys. The midterm answers are this guide's own working, checked by code; the class-test answers follow the official keys.
+
 Two extra pages: an [exam cheat sheet](https://spicyfalcon619.github.io/cse3313-ca-guide/#cheat) (formulas, registers, opcodes, code patterns, and the slide errors to watch for) and a [MIPS lab](https://spicyfalcon619.github.io/cse3313-ca-guide/#lab) for running your own programs.
 
 ## What is in each chapter
@@ -51,12 +53,14 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | `tests/encoding.test.js` | R, I and J encodings from Content 08, including the decoder |
 | `tests/performance.test.js` | Contents 03 and 04: CPU time, CPI, power ratio, Amdahl, MIPS rate |
 | `tests/arithmetic.test.js` | Content 09: both multipliers and restoring division, with the step tables |
+| `tests/exams.test.js` | Midterms 251, 252, 253, 261 and both class tests: times, factors, machine code, field sizes |
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
 | `src/c01.html` to `src/c09.html` | One chapter per deck |
+| `src/c10.html`, `src/c11.html` | The midterm papers and the class tests |
 | `src/home.html`, `src/cheat.html`, `src/lab.html` | The start page, cheat sheet and MIPS lab |
 | `src/shell.html`, `src/style.css`, `src/app.js` | Page frame, design, top navigation, hero bands, cards, routing and progress |
 | `src/tools.js` | Runnable listings, calculators, encoder and steppers |

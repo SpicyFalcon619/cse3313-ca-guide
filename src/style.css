@@ -407,3 +407,11 @@ pre.code, pre.code .ln, .formula, .tool input, .field input, .runbar input, text
 .cmdcard .syn code { font-size: 15px; padding: 3px 8px; }
 .cmdcard .more { font-size: 14px; color: var(--muted); }
 .cmdcard[hidden], .cmdtable tr[hidden], .cathead[hidden] { display: none; }
+
+/* exam pages */
+.exq { margin: 8px 0 14px; padding: 14px 18px 4px; background: var(--tint); border: 1px solid var(--rule); border-radius: var(--r); }
+.exq pre.code { background: var(--surface); }
+.exq table.t { background: var(--surface); }
+.mk { font: 700 12px/1 var(--mono); color: var(--muted); letter-spacing: .02em; }
+details.check summary .mk { margin-left: auto; padding-left: 12px; white-space: nowrap; }
+.fnote { font-size: 14px; color: var(--muted); }

@@ -1,0 +1,333 @@
+<article class="page chapter" id="c10" data-exam="1" data-num="10" data-title="Midterm Papers, 251 to 261" data-short="Midterms" data-kick="Exam practice" data-lede="The four most recent midterms, Spring 2025 to Spring 2026, worked through one question at a time. Try each part, then open the answer." data-meta="4 papers · 30 marks each">
+<div class="col">
+<div class="glance">
+  <h2>What these papers ask, in five lines</h2>
+  <ul>
+    <li><b>Question 1</b> is performance: a table of instruction counts and CPIs, then affected and unaffected time and Amdahl’s law.</li>
+    <li><b>Question 2</b> is a C function into MIPS, a labelled MIPS listing into machine code, and a field-size question on a modified instruction set.</li>
+    <li><b>Question 3</b> is multiplication or division by the hardware algorithm, with a step table.</li>
+    <li>Branch fields are (target − (PC + 4)) ÷ 4 and jump fields are target ÷ 4, and a label line has its own address.</li>
+    <li>Answers on these pages are this guide’s own, checked by running the code; ambiguous wording is flagged where it appears.</li>
+  </ul>
+</div>
+<section class="topic" id="c10-how" data-title="How the midterm papers work" data-slides="Spring 2025 to Spring 2026">
+  <p>The four most recent papers (Midterms 251, 252, 253 and 261) follow one pattern: three questions, 30 marks, 90 minutes, and a table of opcodes and registers printed at the back. Learn the pattern once and every paper looks familiar.</p>
+  <h3>The shape of every paper</h3>
+  <table class="t"><thead><tr><th>Question</th><th>Marks</th><th>What it tests</th><th>Where it is taught</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>Performance: CPU time and CPI, then Amdahl’s law with an improvement factor</td><td>Contents 03 and 04</td></tr><tr><td>2</td><td>15 or 16</td><td>A C function into MIPS, the same style of code into machine code, and one question on instruction field sizes</td><td>Contents 02, 05, 06, 07, 08</td></tr><tr><td>3</td><td>4 or 5</td><td>Multiplication or division by the hardware algorithm, with a step table</td><td>Content 09</td></tr></tbody></table>
+  <div class="box warn"><b class="lab">About these solutions</b><p>The midterm answers on these pages are this guide’s own working, not an official key. Every number was recomputed by the code that powers the guide, and every MIPS program was run. Where a question is ambiguous, the page says which reading it used. The class tests, on the next deck, come with the instructor’s own key.</p></div>
+  <h3>Spring 2025 to Spring 2026 at a glance</h3>
+  <table class="t"><thead><tr><th>Paper</th><th>Q1 (performance)</th><th>Q2 (C, MIPS, machine code)</th><th>Q3 (arithmetic)</th></tr></thead><tbody><tr><td><a href="#c10-m251">251, Spring 2025</a></td><td>Two programs, three classes; affected time, 3x improvement</td><td><code>calculate</code> with <code>%</code>, <code>|</code>, <code>&amp;</code>, <code>~</code>; <code>sll</code> by 40; field size of <code>beq</code></td><td>Optimised multiply 7 x 9; product register size</td></tr><tr><td><a href="#c10-m252">252, Summer 2025</a></td><td>Instruction table, 10 GHz computer, arithmetic unit 2x</td><td>A for loop writing to an array; machine code with labels; “MIPS 3313” <code>lw</code> size</td><td>Optimised multiply 5 x 6; width of A x B x C</td></tr><tr><td><a href="#c10-m253">253, Fall 2025</a></td><td>R, I and J instruction types; clock for half the time</td><td>A while loop with <code>%</code>; machine code; errors with 256 registers</td><td>Optimised division 13 ÷ 6</td></tr><tr><td><a href="#c10-m261">261, Spring 2026</a></td><td>Delay contribution, class C 3x, matching a CPI</td><td>If/else with two calls; machine code; 1000 registers</td><td>Multiply 9 x 8</td></tr></tbody></table>
+</section>
+
+<section class="topic" id="c10-method" data-title="The methods you need, in one place" data-slides="Contents 03 to 09">
+  <h3>Performance with a total time and a table</h3>
+  <p>These papers give a table of instruction counts and CPIs <b>and</b> a total time, and ask for “affected” and “unaffected” time. Work out the cycles of the instruction classes (IC x CPI), turn them into time with <b>cycles ÷ clock rate</b>, and call that the <b>affected</b> time. Whatever is left of the stated total is <b>unaffected</b>. Then use Amdahl’s law from Content 04.</p>
+  <div class="box key"><b class="lab">Amdahl in one line</b><p>T<sub>improved</sub> = T<sub>affected</sub> ÷ factor + T<sub>unaffected</sub>. For a target time, factor = T<sub>affected</sub> ÷ (target − T<sub>unaffected</sub>). If the target is not above T<sub>unaffected</sub>, write <b>can’t be done</b>.</p></div>
+  <h3>C to MIPS</h3>
+  <ul>
+    <li>Say which register holds each variable first. Arguments arrive in <code>$a0</code> to <code>$a3</code> and the answer leaves in <code>$v0</code>.</li>
+    <li><b>a % 2<sup>n</sup></b>: <code>srl</code> by n, <code>sll</code> by n, then <code>sub</code> from a (Content 06). <code>andi</code> with 2<sup>n</sup> − 1 does the same in one line.</li>
+    <li><b>~x</b> is <code>nor $t, $x, $zero</code>. <b>x * 2<sup>n</sup></b> is <code>sll</code>.</li>
+    <li><b>arr[i]</b> is at base + i x 4: <code>sll</code> by 2, <code>add</code> to the base, then <code>lw</code> or <code>sw</code> with offset 0.</li>
+    <li><b>for / while</b>: a label, a test with <code>slt</code> and a branch out, the body, then <code>j</code> back. <b>i &lt;= n</b> is <b>i &lt; n + 1</b>.</li>
+    <li>A function ends with <code>jr $ra</code>. A caller uses <code>jal</code>.</li>
+  </ul>
+  <h3>MIPS to machine code</h3>
+  <ul>
+    <li>Pick the format (Content 08), write the fields in order, convert registers with the table at the back of the paper.</li>
+    <li><b>Branch field</b> = (target − (PC + 4)) ÷ 4. <b>Jump field</b> = target ÷ 4.</li>
+    <li>In these papers a <b>label line has its own address</b>. If <code>100: LOOP</code> is followed by <code>104: slt ...</code>, then LOOP is at 100.</li>
+    <li>The answer is the decimal fields; binary is not asked for.</li>
+  </ul>
+  <div class="box tip"><b class="lab">Two ways to count a branch</b><p>Content 08 slide 14 writes <code>bne $s1, $s2, 100</code> and stores 100 ÷ 4 = 25. The class-test key and these papers measure from the <b>next instruction</b>: a <code>bne</code> at 208 that goes to a label at 224 stores (224 − 212) ÷ 4 = <b>3</b>. For a question that gives line addresses and labels, use the second rule.</p></div>
+  <h3>Field sizes (the “modified MIPS” question)</h3>
+  <ol>
+    <li><b>Register field</b> = ⌈log<sub>2</sub>(number of registers)⌉ bits. 256 registers need 8 bits, 1000 need 10, 16 need 4.</li>
+    <li><b>Constant field</b> = instruction size − opcode bits − register fields. For a 32-bit instruction with 6 opcode bits and 256 registers: 32 − 6 − 8 − 8 = 10 bits.</li>
+    <li>A signed n-bit field holds −2<sup>n−1</sup> to 2<sup>n−1</sup> − 1 (Content 08 slide 12). An unsigned one holds 0 to 2<sup>n</sup> − 1. <b>Unless the question says unsigned, this guide uses signed</b>, and shows the unsigned answer beside it.</li>
+    <li><code>andi</code> and <code>ori</code> constants are zero-extended, so they are unsigned. <code>addi</code>, <code>lw</code>, <code>sw</code> and branch constants are signed. A branch field counts words, a load or store offset counts bytes.</li>
+  </ol>
+  <h3>Multiplication and division</h3>
+  <ul>
+    <li>An n-bit by n-bit product needs 2n bits. The optimised multiplier’s product register is 2n bits: multiplier in the right half, results in the left.</li>
+    <li>Write a step table: for each of n steps, test the bit, add or not, shift. Division uses A, M, Q and restores when A goes negative.</li>
+  </ul>
+</section>
+<section class="topic" id="c10-m251" data-title="Midterm 251, Spring 2025" data-slides="30 marks">
+  <p>Question 1 is performance (10 marks), Question 2 is C, MIPS and machine code (15 marks), Question 3 is optimised multiplication (5 marks). Try each part on paper, then open the answer.</p>
+  <h3>Question 1: two programs and Amdahl’s law</h3>
+  <div class="exq"><p>Three classes of instructions A, B and C have CPIs 2, 1.5 and 2.2. Instruction counts: <b>P1</b>: 100, 110, 116. <b>P2</b>: 112, 100, 40. Both run on a 2 GHz device, and <b>both P1 and P2 require 450 ns</b> to complete.</p></div>
+  <details class="check"><summary>(i) Find the affected and unaffected times for both programs. <span class="mk">[2]</span></summary><div class="ans">
+    <div class="box warn"><b class="lab">Assumption</b><p>The 450 ns is the whole run. The three instruction classes account for part of it, which is computed from IC x CPI ÷ clock. That is the <b>affected</b> time; the rest of the 450 ns is <b>unaffected</b>.</p></div>
+    <table class="t"><thead><tr><th>Class</th><th class="n">CPI</th><th class="n">P1 IC</th><th class="n">P1 cycles</th><th class="n">P2 IC</th><th class="n">P2 cycles</th></tr></thead><tbody><tr><td>A</td><td class="n">2</td><td class="n">100</td><td class="n">200</td><td class="n">112</td><td class="n">224</td></tr><tr><td>B</td><td class="n">1.5</td><td class="n">110</td><td class="n">165</td><td class="n">100</td><td class="n">150</td></tr><tr><td>C</td><td class="n">2.2</td><td class="n">116</td><td class="n">255.2</td><td class="n">40</td><td class="n">88</td></tr><tr class="tot"><td>Total</td><td class="n"></td><td class="n">326</td><td class="n">620.2</td><td class="n">252</td><td class="n">462</td></tr></tbody></table>
+    <p><b>P1:</b> affected = 620.2 ÷ (2 x 10<sup>9</sup>) = <b>310.1 ns</b>; unaffected = 450 − 310.1 = <b>139.9 ns</b>.</p>
+    <p><b>P2:</b> affected = 462 ÷ (2 x 10<sup>9</sup>) = <b>231 ns</b>; unaffected = 450 − 231 = <b>219 ns</b>.</p></div></details>
+  <details class="check"><summary>(ii) Find the improvement factor for P1 and P2 if the total completion time improves by 3x. <span class="mk">[6]</span></summary><div class="ans">
+    <p>Target time = 450 ÷ 3 = <b>150 ns</b> for both.</p>
+    <p><b>P1:</b> 150 = 310.1 ÷ n + 139.9, so 310.1 ÷ n = 10.1 and <b>n = 30.7</b>.</p>
+    <p><b>P2:</b> the unaffected part alone is 219 ns, which is already more than the 150 ns target. <b>Can’t be done.</b> The most P2 could ever reach is 450 ÷ 219 = 2.05x.</p></div></details>
+  <details class="check"><summary>(iii) If P2 now has the same execution time as P1, what should the number of class C instructions be? <span class="mk">[2]</span></summary><div class="ans">
+    <p>Matching P1 means matching the instruction time: 620.2 cycles. P2 already has 224 + 150 = 374 cycles from classes A and B, so class C must supply 620.2 − 374 = 246.2 cycles.</p>
+    <p>IC<sub>C</sub> = 246.2 ÷ 2.2 = 111.9, so about <b>112 instructions</b> (112 gives 620.4 cycles).</p>
+    <div class="box warn"><b class="lab">Assumption</b><p>The paper says both programs already need 450 ns, so the only thing that can still be matched is the time of the three classes. That is the reading used here.</p></div></div></details>
+
+  <h3>Question 2: the function <code>calculate</code></h3>
+  <div class="exq"><pre class="code">void calculate(int i, int k) {
+    int a, b = 15;
+    a = ((b % 8) | i) &amp; (~k);
+}</pre></div>
+  <details class="check"><summary>(a) Convert the code to MIPS assembly. Assign registers as you need. <span class="mk">[4]</span></summary><div class="ans">
+    <p>Registers: <code>i</code> is <code>$a0</code>, <code>k</code> is <code>$a1</code> (the arguments), <code>b</code> is <code>$s0</code>, <code>a</code> is <code>$s1</code>.</p>
+    <p>b % 8 is the Content 06 trick with n = 3: shift right by 3, shift left by 3, subtract from b. NOT is <code>nor</code> with <code>$zero</code>.</p>
+    <pre class="code" data-run="1" data-init="a0=8 a1=3" data-expect="s0=15 s1=12">calculate:
+addi $s0, $zero, 15     # b = 15
+srl  $t0, $s0, 3        # b &gt;&gt; 3
+sll  $t0, $t0, 3        # (b &gt;&gt; 3) &lt;&lt; 3
+sub  $t0, $s0, $t0      # b % 8
+or   $t0, $t0, $a0      # (b % 8) | i
+nor  $t1, $a1, $zero    # ~k
+and  $s1, $t0, $t1      # a = ((b % 8) | i) &amp; (~k)
+jr   $ra                # return</pre>
+    <p>With i = 8 and k = 3: 15 % 8 = 7, 7 | 8 = 15, ~3 = −4, and 15 &amp; −4 = 12. A shorter answer replaces the three shift lines by <code>andi $t0, $s0, 7</code>.</p></div></details>
+  <details class="check"><summary>(b) Convert the first 8 lines of your MIPS code to machine code (decimal fields). <span class="mk">[4]</span></summary><div class="ans">
+    <p>Using the program above (its 8th line is the <code>jr</code>). The function is assumed to start at address 100; there are no branches, so the addresses do not change any field.</p>
+    <table class="t"><thead><tr><th class="n">Address</th><th>Instruction</th><th>Type</th><th class="n">Fields in decimal</th></tr></thead><tbody><tr><td class="n">100</td><td><code>addi $s0, $zero, 15</code></td><td>I</td><td class="n">(8, 0, 16, 15)</td></tr><tr><td class="n">104</td><td><code>srl $t0, $s0, 3</code></td><td>R</td><td class="n">(0, 0, 16, 8, 3, 2)</td></tr><tr><td class="n">108</td><td><code>sll $t0, $t0, 3</code></td><td>R</td><td class="n">(0, 0, 8, 8, 3, 0)</td></tr><tr><td class="n">112</td><td><code>sub $t0, $s0, $t0</code></td><td>R</td><td class="n">(0, 16, 8, 8, 0, 34)</td></tr><tr><td class="n">116</td><td><code>or $t0, $t0, $a0</code></td><td>R</td><td class="n">(0, 8, 4, 8, 0, 37)</td></tr><tr><td class="n">120</td><td><code>nor $t1, $a1, $zero</code></td><td>R</td><td class="n">(0, 5, 0, 9, 0, 39)</td></tr><tr><td class="n">124</td><td><code>and $s1, $t0, $t1</code></td><td>R</td><td class="n">(0, 8, 9, 17, 0, 36)</td></tr><tr><td class="n">128</td><td><code>jr $ra</code></td><td>R</td><td class="n">(0, 31, 0, 0, 0, 8)</td></tr></tbody></table><p class="fnote">Field order: R is (op, rs, rt, rd, shamt, funct). I is (op, rs, rt, constant or offset). J is (op, address).</p>
+    <p>Register numbers used: $s0 = 16, $s1 = 17, $t0 = 8, $t1 = 9, $a0 = 4, $a1 = 5, $zero = 0, $ra = 31. In <code>srl</code> and <code>sll</code> the source goes in <b>rt</b> and the shift amount in <b>shamt</b>. In <code>jr</code> the register goes in <b>rs</b>.</p></div></details>
+  <details class="check"><summary>(c) Can we write <code>sll $t0, $s1, 40</code> in MIPS? Justify. <span class="mk">[3]</span></summary><div class="ans">
+    <p><b>No.</b> The shift amount is the 5-bit <b>shamt</b> field, which holds 0 to 2<sup>5</sup> − 1 = 31. The number 40 needs 6 bits (101000), so it does not fit and the assembler rejects it. (Shifting a 32-bit register by 32 or more would also just clear it.)</p></div></details>
+  <details class="check"><summary>(d) Processor X has 256 registers, 32-bit instructions and a 6-bit opcode. What is the maximum value of Y in <code>beq $s5, $zero, Y</code>? <span class="mk">[4]</span></summary><div class="ans">
+    <p>256 registers need 8 bits each, so rs and rt take 16 bits. The address field is 32 − 6 − 8 − 8 = <b>10 bits</b>.</p>
+    <p>A branch field counts words and is signed (Content 08 slide 12): the range is −512 to +511. So the largest Y is <b>511 words</b>, which is 511 x 4 = <b>2044 bytes</b> from the next instruction.</p>
+    <div class="box warn"><b class="lab">Assumption</b><p>If the paper means an unsigned field the answer is 1023 words (4092 bytes). Unless a question says “unsigned”, use the signed answer.</p></div></div></details>
+
+  <h3>Question 3: optimised multiplication</h3>
+  <details class="check"><summary>(a) Multiply A = 7 by B = 9 with the optimised multiplication algorithm. <span class="mk">[4]</span></summary><div class="ans">
+    <p>Use 4 bits (7 = 0111, 9 = 1001). The multiplicand 0111 stays still, and the multiplier 1001 starts in the right half of the 8-bit product register. Each step: if product bit 0 is 1, add the multiplicand to the left half; then shift the product right.</p>
+    <table class="t"><thead><tr><th class="n">Step</th><th class="n">Product bit 0</th><th>Action</th><th class="n">After the add</th><th class="n">After shifting right</th></tr></thead><tbody><tr><td class="n">start</td><td class="n"></td><td></td><td class="n"></td><td class="n">0000 | 1001</td></tr><tr><td class="n">1</td><td class="n">1</td><td>add multiplicand to the left half</td><td class="n">0111 | 1001</td><td class="n">0011 | 1100</td></tr><tr><td class="n">2</td><td class="n">0</td><td>no add</td><td class="n">0011 | 1100</td><td class="n">0001 | 1110</td></tr><tr><td class="n">3</td><td class="n">0</td><td>no add</td><td class="n">0001 | 1110</td><td class="n">0000 | 1111</td></tr><tr class="tot"><td class="n">4</td><td class="n">1</td><td>add multiplicand to the left half</td><td class="n">0111 | 1111</td><td class="n">0011 | 1111</td></tr></tbody></table>
+    <p>Product = 0011 1111 = <b>63</b> (7 x 9).</p></div></details>
+  <details class="check"><summary>(b) How big is the product register when two 5-bit numbers are multiplied this way? <span class="mk">[1]</span></summary><div class="ans">
+    <p><b>10 bits</b>: twice the operand size, 2 x 5. The left 5 bits accumulate the product and the right 5 bits hold the multiplier as it shifts out.</p></div></details>
+</section>
+<section class="topic" id="c10-m252" data-title="Midterm 252, Summer 2025" data-slides="30 marks">
+  <p>Question 1 is an instruction table and Amdahl’s law (10 marks), Question 2 is a loop in MIPS, machine code with labels and a modified instruction set (15 marks), Question 3 is optimised multiplication (5 marks).</p>
+  <h3>Question 1: program P on computer A</h3>
+  <div class="exq"><p>Computer A runs at 2 GHz. Program P has the instruction counts and CPIs below, and requires 50 ns on A.</p><table class="t"><thead><tr><th>Instruction</th><th class="n">Count</th><th class="n">CPI</th></tr></thead><tbody><tr><td>addi</td><td class="n">4</td><td class="n">2</td></tr><tr><td>add</td><td class="n">4</td><td class="n">1</td></tr><tr><td>beq</td><td class="n">2</td><td class="n">4</td></tr><tr><td>bne</td><td class="n">1</td><td class="n">4</td></tr><tr><td>slt</td><td class="n">2</td><td class="n">3</td></tr><tr><td>sll</td><td class="n">2</td><td class="n">4</td></tr><tr><td>and</td><td class="n">3</td><td class="n">2</td></tr><tr><td>j</td><td class="n">2</td><td class="n">8</td></tr></tbody></table></div>
+  <details class="check"><summary>(i) Find the execution time of program P on computer A. <span class="mk">[2]</span></summary><div class="ans">
+    <table class="t"><thead><tr><th>Instruction</th><th class="n">Count</th><th class="n">CPI</th><th class="n">Cycles</th></tr></thead><tbody><tr><td>addi</td><td class="n">4</td><td class="n">2</td><td class="n">8</td></tr><tr><td>add</td><td class="n">4</td><td class="n">1</td><td class="n">4</td></tr><tr><td>beq</td><td class="n">2</td><td class="n">4</td><td class="n">8</td></tr><tr><td>bne</td><td class="n">1</td><td class="n">4</td><td class="n">4</td></tr><tr><td>slt</td><td class="n">2</td><td class="n">3</td><td class="n">6</td></tr><tr><td>sll</td><td class="n">2</td><td class="n">4</td><td class="n">8</td></tr><tr><td>and</td><td class="n">3</td><td class="n">2</td><td class="n">6</td></tr><tr><td>j</td><td class="n">2</td><td class="n">8</td><td class="n">16</td></tr><tr class="tot"><td>Total</td><td class="n">20</td><td class="n"></td><td class="n">60</td></tr></tbody></table>
+    <p>Time = 60 ÷ (2 x 10<sup>9</sup>) = <b>30 ns</b>.</p>
+    <div class="box warn"><b class="lab">Assumption</b><p>The paper also says P “requires 50 ns”, but the table gives 30 ns, and part (iii) says to use “the total execution time we get from (i)”. So 30 ns is the total used below.</p></div></div></details>
+  <details class="check"><summary>(ii) Computer B runs at 10 GHz and executes P twice as fast as A with the same ISA. Find its average CPI. <span class="mk">[2]</span></summary><div class="ans">
+    <p>T<sub>B</sub> = 30 ÷ 2 = 15 ns. Same ISA and same program means the same instruction count, <b>20</b>.</p>
+    <p>CPI<sub>B</sub> = (T<sub>B</sub> x clock rate) ÷ IC = (15 x 10<sup>−9</sup> x 10 x 10<sup>9</sup>) ÷ 20 = 150 ÷ 20 = <b>7.5</b>.</p></div></details>
+  <details class="check"><summary>(iii) The arithmetic unit takes 65%, the logical unit 25% and branches 10% of the time. Find the improvement factor if a better arithmetic unit makes the whole program 2x faster. <span class="mk">[6]</span></summary><div class="ans">
+    <table class="t"><thead><tr><th>Part</th><th class="n">Share</th><th class="n">Time</th></tr></thead><tbody><tr><td>Arithmetic (affected)</td><td class="n">65%</td><td class="n">19.5 ns</td></tr><tr><td>Logical</td><td class="n">25%</td><td class="n">7.5 ns</td></tr><tr><td>Branch</td><td class="n">10%</td><td class="n">3 ns</td></tr><tr class="tot"><td>Unaffected (logical + branch)</td><td class="n">35%</td><td class="n">10.5 ns</td></tr></tbody></table>
+    <p>Target time = 30 ÷ 2 = 15 ns. 15 = 19.5 ÷ n + 10.5, so 19.5 ÷ n = 4.5 and <b>n = 4.33</b> (that is 13 ÷ 3).</p></div></details>
+
+  <h3>Question 2: <code>my_function</code></h3>
+  <div class="exq"><pre class="code">int my_function(int i, int n, int arr[]) {
+    int a = 10;
+    for (i = 0; i &lt;= n; i++) {
+        arr[i * 2] = ~(a &amp; n);
+    }
+    return a;
+}</pre><p>The arguments are in <code>$a0</code> to <code>$a2</code>. The compiler puts <code>a</code> in <code>$s0</code>.</p></div>
+  <details class="check"><summary>(a) Convert the function to MIPS assembly. <span class="mk">[8]</span></summary><div class="ans">
+    <p>Plan: <code>i</code> is <code>$a0</code>, <code>n</code> is <code>$a1</code>, <code>arr</code> is <code>$a2</code>. <b>i &lt;= n</b> is <b>i &lt; n + 1</b>, so keep n + 1 in a register. <b>arr[i * 2]</b> is at base + (i x 2) x 4 = base + i x 8, so shift i left by 3. Since <code>a</code> and <code>n</code> never change, ~(a &amp; n) can be computed once before the loop.</p>
+    <pre class="code" data-run="1" data-init="a0=0 a1=3 a2=1000" data-expect="v0=10 mem[1000]=-3 mem[1008]=-3 mem[1016]=-3 mem[1024]=-3">my_function:
+addi $s0, $zero, 10      # a = 10
+addi $a0, $zero, 0       # i = 0
+and  $t0, $s0, $a1       # a &amp; n
+nor  $t0, $t0, $zero     # ~(a &amp; n)
+addi $t1, $a1, 1         # limit: i &lt;= n is i &lt; n + 1
+Loop:
+slt  $t2, $a0, $t1       # i &lt; n + 1 ?
+beq  $t2, $zero, Exit    # leave when i &gt; n
+sll  $t3, $a0, 3         # i * 2 * 4 = i * 8
+add  $t3, $a2, $t3       # address of arr[i * 2]
+sw   $t0, 0($t3)         # arr[i * 2] = ~(a &amp; n)
+addi $a0, $a0, 1         # i++
+j    Loop
+Exit:
+add  $v0, $s0, $zero     # return a
+jr   $ra</pre>
+    <p>Run with n = 3 and arr at 1000: the loop stores − 3 (= ~(10 &amp; 3) = ~2) at the four addresses 1000, 1008, 1016 and 1024, which are arr[0], arr[2], arr[4] and arr[6].</p></div></details>
+  <details class="check"><summary>(b) Convert this MIPS code to machine code (decimal fields). <span class="mk">[3]</span></summary><div class="ans">
+    <div class="exq"><pre class="code">100: LOOP
+104: slt  $t3, $t5, $s1
+108: bne  $t3, $zero, REST
+112: sw   $t5, 20($s4)
+116: j    LOOP
+120: andi $t2, $s3, 30
+124: REST
+128: sub  $t2, $a0, $s3</pre></div>
+    <p>LOOP is at 100 and REST is at 124 (a label line has its own address).</p>
+    <table class="t"><thead><tr><th class="n">Address</th><th>Instruction</th><th>Type</th><th class="n">Fields in decimal</th></tr></thead><tbody><tr><td class="n">104</td><td><code>slt $t3, $t5, $s1</code></td><td>R</td><td class="n">(0, 13, 17, 11, 0, 42)</td></tr><tr><td class="n">108</td><td><code>bne $t3, $zero, REST</code></td><td>I</td><td class="n">(5, 11, 0, 3)</td></tr><tr><td class="n">112</td><td><code>sw $t5, 20($s4)</code></td><td>I</td><td class="n">(43, 20, 13, 20)</td></tr><tr><td class="n">116</td><td><code>j LOOP</code></td><td>J</td><td class="n">(2, 25)</td></tr><tr><td class="n">120</td><td><code>andi $t2, $s3, 30</code></td><td>I</td><td class="n">(12, 19, 10, 30)</td></tr><tr><td class="n">128</td><td><code>sub $t2, $a0, $s3</code></td><td>R</td><td class="n">(0, 4, 19, 10, 0, 34)</td></tr></tbody></table><p class="fnote">Field order: R is (op, rs, rt, rd, shamt, funct). I is (op, rs, rt, constant or offset). J is (op, address).</p>
+    <p><b>bne:</b> (124 − (108 + 4)) ÷ 4 = 12 ÷ 4 = 3. <b>j:</b> 100 ÷ 4 = 25. <b>andi</b> and <b>sw</b> are I-type with the destination or source in rt; <b>slt</b> and <b>sub</b> are R-type with funct 42 and 34.</p></div></details>
+  <details class="check"><summary>(c) MIPS 3313 has 16 registers, a byte-addressable memory and 16-bit instructions and registers, with a 3-bit opcode. <code>lw</code> is opcode | rs | rt | constant. What is the maximum size of the array it can operate on? <span class="mk">[4]</span></summary><div class="ans">
+    <p>16 registers need 4 bits each, so rs and rt take 8 bits. The constant is 16 − 3 − 4 − 4 = <b>5 bits</b>. A load offset counts bytes, and a word is 16 bits = 2 bytes.</p>
+    <table class="t"><thead><tr><th>Offset treated as</th><th>Offsets</th><th>Array reach</th><th>Words of 2 bytes</th></tr></thead><tbody><tr><td>Signed (as in MIPS)</td><td>−16 to +15</td><td>16 bytes (offsets 0 to 15)</td><td>8</td></tr><tr><td>Unsigned</td><td>0 to 31</td><td>32 bytes (offsets 0 to 31)</td><td>16</td></tr></tbody></table>
+    <p>This guide answers <b>16 bytes = 8 words</b> (signed offsets), and notes that an unsigned reading gives 32 bytes = 16 words.</p></div></details>
+
+  <h3>Question 3: optimised multiplication and widths</h3>
+  <details class="check"><summary>(a) Multiply X = 5 by Y = 6 with the optimised multiplication algorithm. <span class="mk">[4]</span></summary><div class="ans">
+    <p>4 bits: 5 = 0101 and 6 = 0110. The multiplicand 0101 is added to the left half of the product when the product’s lowest bit is 1.</p>
+    <table class="t"><thead><tr><th class="n">Step</th><th class="n">Product bit 0</th><th>Action</th><th class="n">After the add</th><th class="n">After shifting right</th></tr></thead><tbody><tr><td class="n">start</td><td class="n"></td><td></td><td class="n"></td><td class="n">0000 | 0110</td></tr><tr><td class="n">1</td><td class="n">0</td><td>no add</td><td class="n">0000 | 0110</td><td class="n">0000 | 0011</td></tr><tr><td class="n">2</td><td class="n">1</td><td>add multiplicand to the left half</td><td class="n">0101 | 0011</td><td class="n">0010 | 1001</td></tr><tr><td class="n">3</td><td class="n">1</td><td>add multiplicand to the left half</td><td class="n">0111 | 1001</td><td class="n">0011 | 1100</td></tr><tr class="tot"><td class="n">4</td><td class="n">0</td><td>no add</td><td class="n">0011 | 1100</td><td class="n">0001 | 1110</td></tr></tbody></table>
+    <p>Product = 0001 1110 = <b>30</b>.</p></div></details>
+  <details class="check"><summary>(b) P = A x B x C with C = A x B, using unsigned integers. A is 9 bits and B is 14 bits. What is the minimum width of the product register to hold P? <span class="mk">[1]</span></summary><div class="ans">
+    <p>C = A x B needs 9 + 14 = <b>23 bits</b>. P = (A x B) x C = C x C, and a product needs the <b>sum of its operand widths</b>: 23 + 23 = <b>46 bits</b>.</p></div></details>
+</section>
+<section class="topic" id="c10-m253" data-title="Midterm 253, Fall 2025" data-slides="30 marks">
+  <p>Question 1 is R, I and J instruction types with Amdahl’s law (10 marks), Question 2 is a while loop, machine code and a field-size trap (16 marks), Question 3 is optimised division (4 marks).</p>
+  <h3>Question 1: program P on a 2 GHz computer</h3>
+  <div class="exq"><p>Program P runs on computer A at 2 GHz and finishes after <b>50 ns</b>.</p><table class="t"><thead><tr><th>Instruction type</th><th class="n">R type</th><th class="n">I type</th><th class="n">J type</th></tr></thead><tbody><tr><td>Instruction count</td><td class="n">10</td><td class="n">5</td><td class="n">4</td></tr><tr><td>Cycles per instruction</td><td class="n">3</td><td class="n">6</td><td class="n">2</td></tr></tbody></table></div>
+  <details class="check"><summary>(a) Find the affected and unaffected time. <span class="mk">[4]</span></summary><div class="ans">
+    <table class="t"><thead><tr><th>Type</th><th class="n">IC</th><th class="n">CPI</th><th class="n">Cycles</th><th class="n">Time at 2 GHz</th></tr></thead><tbody><tr><td>R</td><td class="n">10</td><td class="n">3</td><td class="n">30</td><td class="n">15 ns</td></tr><tr><td>I</td><td class="n">5</td><td class="n">6</td><td class="n">30</td><td class="n">15 ns</td></tr><tr><td>J</td><td class="n">4</td><td class="n">2</td><td class="n">8</td><td class="n">4 ns</td></tr><tr class="tot"><td>Total</td><td class="n">19</td><td class="n"></td><td class="n">68</td><td class="n">34 ns</td></tr></tbody></table>
+    <div class="box warn"><b class="lab">Assumption</b><p>Part (c) improves the <b>R-type</b> instructions, so R type is the affected part: 30 cycles ÷ 2 GHz = <b>15 ns</b>. The program’s stated total is 50 ns, so the unaffected time is 50 − 15 = <b>35 ns</b>. (The three types add up to only 34 ns, so the stated 50 ns includes time the table does not list. That time is unaffected.)</p></div></div></details>
+  <details class="check"><summary>(b) Computer B has the same ISA and runs P in half of A’s time. What clock frequency does it need? <span class="mk">[3]</span></summary><div class="ans">
+    <p>B must finish in 50 ÷ 2 = <b>25 ns</b>. The same program on the same ISA needs the same number of clock cycles, so halving the time means doubling the clock rate:</p>
+    <p>A’s cycles = 50 ns x 2 GHz = 100. f<sub>B</sub> = 100 ÷ 25 ns = <b>4 GHz</b>.</p>
+    <div class="box warn"><b class="lab">Assumption</b><p>The table’s 68 cycles would give 68 ÷ 25 ns = 2.72 GHz, but then A would not take 50 ns at 2 GHz. The paper fixes A’s time and clock, so the cycle count follows from them (100) and the answer is 2 x 2 GHz = 4 GHz.</p></div></div></details>
+  <details class="check"><summary>(c) Find the improvement factor if the R-type instructions become 2x faster. <span class="mk">[3]</span></summary><div class="ans">
+    <p>T<sub>improved</sub> = 15 ÷ 2 + 35 = 7.5 + 35 = <b>42.5 ns</b>.</p>
+    <p>Overall improvement = 50 ÷ 42.5 = <b>1.18</b> times.</p></div></details>
+
+  <h3>Question 2: <code>my_function</code> with a while loop</h3>
+  <div class="exq"><pre class="code">int my_function(int a, int b, int arr[]) {
+    int sum;
+    while (b &gt;= a) {
+        sum += ~((arr[b] * 16) % 32);
+        a++;
+    }
+    return sum;
+}</pre><p>The arguments are in <code>$a0</code> to <code>$a2</code>.</p></div>
+  <details class="check"><summary>(a) Convert the function to MIPS assembly. <span class="mk">[8]</span></summary><div class="ans">
+    <div class="box warn"><b class="lab">Assumption</b><p>The brackets on the paper are unbalanced. This reads the line as <code>sum += ~((arr[b] * 16) % 32)</code>. The C leaves <code>sum</code> uninitialised, so the code starts it at 0.</p></div>
+    <p>Plan: <code>a</code> = <code>$a0</code>, <code>b</code> = <code>$a1</code>, <code>arr</code> = <code>$a2</code>, <code>sum</code> = <code>$s0</code>. The condition b &gt;= a means leave when b &lt; a. x * 16 is <code>sll</code> by 4. % 32 is the Content 06 trick with n = 5 (<code>srl</code> by 5, <code>sll</code> by 5, <code>sub</code>).</p>
+    <pre class="code" data-run="1" data-init="a0=1 a1=3 a2=1000" data-mem="1012=5" data-expect="v0=-51 s0=-51">my_function:
+addi $s0, $zero, 0       # sum = 0
+Loop:
+slt  $t0, $a1, $a0       # b &lt; a ?
+bne  $t0, $zero, Exit    # leave the loop when b &lt; a  (b &gt;= a is false)
+sll  $t1, $a1, 2         # b * 4
+add  $t1, $a2, $t1       # address of arr[b]
+lw   $t2, 0($t1)         # arr[b]
+sll  $t2, $t2, 4         # arr[b] * 16
+srl  $t3, $t2, 5         # x &gt;&gt; 5
+sll  $t3, $t3, 5         # (x &gt;&gt; 5) &lt;&lt; 5
+sub  $t2, $t2, $t3       # x % 32
+nor  $t2, $t2, $zero     # ~(x % 32)
+add  $s0, $s0, $t2       # sum += ...
+addi $a0, $a0, 1         # a++
+j    Loop
+Exit:
+add  $v0, $s0, $zero     # return sum
+jr   $ra</pre>
+    <p>Check with a = 1, b = 3 and arr[3] = 5: x = 5 x 16 = 80, 80 % 32 = 16, ~16 = −17. The loop runs three times (a = 1, 2, 3), so sum = −51.</p></div></details>
+  <details class="check"><summary>(b) Convert this MIPS code to machine code (decimal fields). <span class="mk">[3]</span></summary><div class="ans">
+    <div class="exq"><pre class="code">100: my_function:
+104: bne $s0, $t8, IF
+108: sub $t3, $s1, $s5
+112: ori $t2, $t7, 42
+116: lw  $t1, 20($t2)
+120: IF:
+124: slt $t1, $s2, $s5
+128: j   my_function</pre></div>
+    <table class="t"><thead><tr><th class="n">Address</th><th>Instruction</th><th>Type</th><th class="n">Fields in decimal</th></tr></thead><tbody><tr><td class="n">104</td><td><code>bne $s0, $t8, IF</code></td><td>I</td><td class="n">(5, 16, 24, 3)</td></tr><tr><td class="n">108</td><td><code>sub $t3, $s1, $s5</code></td><td>R</td><td class="n">(0, 17, 21, 11, 0, 34)</td></tr><tr><td class="n">112</td><td><code>ori $t2, $t7, 42</code></td><td>I</td><td class="n">(13, 15, 10, 42)</td></tr><tr><td class="n">116</td><td><code>lw $t1, 20($t2)</code></td><td>I</td><td class="n">(35, 10, 9, 20)</td></tr><tr><td class="n">124</td><td><code>slt $t1, $s2, $s5</code></td><td>R</td><td class="n">(0, 18, 21, 9, 0, 42)</td></tr><tr><td class="n">128</td><td><code>j my_function</code></td><td>J</td><td class="n">(2, 25)</td></tr></tbody></table><p class="fnote">Field order: R is (op, rs, rt, rd, shamt, funct). I is (op, rs, rt, constant or offset). J is (op, address).</p>
+    <p><b>bne:</b> (120 − (104 + 4)) ÷ 4 = 12 ÷ 4 = 3. <b>j:</b> my_function is at 100, and 100 ÷ 4 = 25. In <b>ori</b> and <b>lw</b>, rt is the destination ($t2 = 10, $t1 = 9) and rs is the source or base.</p></div></details>
+  <details class="check"><summary>(c) Processor P has 256 registers, 32-bit instructions and a 6-bit opcode. Justify the errors the architect may meet converting <code>int arr[301] = {0}; int c = arr[0] &amp; 1024;</code> to MIPS and then to binary. <span class="mk">[5]</span></summary><div class="ans">
+    <p>256 registers need 8 bits each, so the constant field has 32 − 6 − 8 − 8 = <b>10 bits</b>.</p>
+    <ol>
+      <li><b>The constant 1024 does not fit.</b> <code>andi</code> takes a zero-extended constant, 0 to 1023 in 10 bits. 1024 is 2<sup>10</sup>, which needs 11 bits. <code>addi</code> cannot load it either (its signed range is −512 to 511). So <code>andi $t, $t0, 1024</code> cannot be encoded.</li>
+      <li><b>The array is too long for a load offset.</b> arr[300] is 300 x 4 = 1200 bytes from the base, beyond the signed offset limit of 511 (or 1023 unsigned). Elements near the end cannot be reached with one <code>lw</code> from the base register; the address must be built first with <code>sll</code> and <code>add</code>. (arr[0], the only element used in this line, is at offset 0 and is fine.)</li>
+    </ol>
+    <p>Fix for the first error: build 1024 from 1 with a shift, then use <code>and</code>.</p>
+    <pre class="code" data-run="1" data-init="s0=1000" data-mem="1000=1536" data-expect="s1=1024">lw   $t0, 0($s0)         # arr[0]
+addi $t1, $zero, 1
+sll  $t1, $t1, 10        # 1024 = 1 &lt;&lt; 10
+and  $s1, $t0, $t1       # c = arr[0] &amp; 1024</pre></div></details>
+
+  <h3>Question 3: optimised division</h3>
+  <details class="check"><summary>Use the optimised division algorithm to divide A = 13 by B = 6. <span class="mk">[4]</span></summary><div class="ans">
+    <p>Use 4 bits: Q = 13 = 1101 (the dividend), M = 6 = 0110 (the divisor), A = 00000. Each step: shift A:Q left, A ← A − M; if A is negative then Q0 = 0 and restore A, otherwise Q0 = 1.</p>
+    <table class="t"><thead><tr><th class="n">Step</th><th class="n">Shift A:Q left</th><th class="n">A − M</th><th>A &lt; 0 ?</th><th>Action</th><th class="n">A</th><th class="n">Q</th></tr></thead><tbody><tr><td class="n">1</td><td class="n">00001 1010</td><td class="n">−00101</td><td>yes</td><td>Q0 = 0, restore A</td><td class="n">00001</td><td class="n">1010</td></tr><tr><td class="n">2</td><td class="n">00011 0100</td><td class="n">−00011</td><td>yes</td><td>Q0 = 0, restore A</td><td class="n">00011</td><td class="n">0100</td></tr><tr><td class="n">3</td><td class="n">00110 1000</td><td class="n">00000</td><td>no</td><td>Q0 = 1</td><td class="n">00000</td><td class="n">1001</td></tr><tr class="tot"><td class="n">4</td><td class="n">00001 0010</td><td class="n">−00101</td><td>yes</td><td>Q0 = 0, restore A</td><td class="n">00001</td><td class="n">0010</td></tr></tbody></table>
+    <p>Quotient = 0010 = <b>2</b> and remainder = 00001 = <b>1</b>. Check: 6 x 2 + 1 = 13.</p></div></details>
+</section>
+<section class="topic" id="c10-m261" data-title="Midterm 261, Spring 2026" data-slides="30 marks">
+  <p>Question 1 is which class costs the most, then Amdahl’s law and matching a CPI (10 marks), Question 2 is if/else with two calls, machine code and field sizes (16 marks), Question 3 is multiplication (4 marks).</p>
+  <h3>Question 1: processor P with three instruction classes</h3>
+  <div class="exq"><p>Classes A, B and C have CPI 2, 1 and 3. Instruction counts: <b>P</b>: 100, 110, 116. <b>Q</b>: 80, 120, 195. Both run on a 2 GHz device.</p></div>
+  <details class="check"><summary>(a) Which instruction class contributes the most delay in executing the program? <span class="mk">[2]</span></summary><div class="ans">
+    <table class="t"><thead><tr><th>Class</th><th class="n">CPI</th><th class="n">P IC</th><th class="n">P cycles</th><th class="n">P time at 2 GHz</th></tr></thead><tbody><tr><td>A</td><td class="n">2</td><td class="n">100</td><td class="n">200</td><td class="n">100 ns</td></tr><tr><td>B</td><td class="n">1</td><td class="n">110</td><td class="n">110</td><td class="n">55 ns</td></tr><tr><td>C</td><td class="n">3</td><td class="n">116</td><td class="n">348</td><td class="n">174 ns</td></tr><tr class="tot"><td>Total</td><td class="n"></td><td class="n">326</td><td class="n">658</td><td class="n">329 ns</td></tr></tbody></table>
+    <p><b>Class C</b>: 348 of the 658 cycles (about 53%).</p></div></details>
+  <details class="check"><summary>(b) If the execution time of class C is improved by 3x, find the overall speedup of program P. <span class="mk">[4]</span></summary><div class="ans">
+    <p>Affected = class C = 174 ns. Unaffected = 100 + 55 = 155 ns.</p>
+    <p>T<sub>improved</sub> = 174 ÷ 3 + 155 = 58 + 155 = <b>213 ns</b>. Speedup = 329 ÷ 213 = <b>1.545</b>.</p></div></details>
+  <details class="check"><summary>(c) If program Q must achieve the average CPI of program P, how many class C instructions should Q have? <span class="mk">[4]</span></summary><div class="ans">
+    <div class="box warn"><b class="lab">Assumption</b><p>The paper writes “P1”; there is no P1, so P is meant.</p></div>
+    <p>CPI of P = 658 ÷ 326 = 329 ÷ 163 = 2.018.</p>
+    <p>For Q with x class C instructions: cycles = 80 x 2 + 120 x 1 + 3x = 280 + 3x, and instructions = 200 + x.</p>
+    <p>(280 + 3x) ÷ (200 + x) = 329 ÷ 163, so 163 x 280 + 489x = 329 x 200 + 329x, so 45640 + 489x = 65800 + 329x, so 160x = 20160 and <b>x = 126</b>.</p>
+    <p>Check: Q then has 280 + 378 = 658 cycles for 326 instructions, exactly P’s totals.</p></div></details>
+
+  <h3>Question 2: <code>main</code> and <code>myfunction</code></h3>
+  <div class="exq"><pre class="code">int main() {
+    int a = 25, b = a % 16;
+    int c = ~(a | 5);
+    int d = ~b;
+    if (c &gt;= d) { int e = myfunction(c, d); }
+    else          { int e = myfunction(a, b); }
+}
+int myfunction(int y, int x) { return x - y; }</pre><p>The arguments are in <code>$a0</code> and <code>$a1</code>.</p></div>
+  <details class="check"><summary>(a) Convert the code to MIPS assembly. Assign registers as you need. <span class="mk">[7]</span></summary><div class="ans">
+    <p>Registers: <code>a</code> = <code>$s0</code>, <code>b</code> = <code>$s1</code>, <code>c</code> = <code>$s2</code>, <code>d</code> = <code>$s3</code>, <code>e</code> = <code>$s4</code>. c &gt;= d is false when c &lt; d, so test <code>slt</code> and branch to the else part when the result is 1. Both branches then call <code>myfunction</code>.</p>
+    <pre class="code" data-run="1" data-entry="main" data-expect="s1=9 s2=-30 s3=-10 s4=-16">main:
+addi $s0, $zero, 25      # a = 25
+srl  $t0, $s0, 4         # a &gt;&gt; 4
+sll  $t0, $t0, 4         # (a &gt;&gt; 4) &lt;&lt; 4
+sub  $s1, $s0, $t0       # b = a % 16
+ori  $t1, $s0, 5         # a | 5
+nor  $s2, $t1, $zero     # c = ~(a | 5)
+nor  $s3, $s1, $zero     # d = ~b
+slt  $t2, $s2, $s3       # c &lt; d ?
+bne  $t2, $zero, Else    # c &gt;= d is false: go to the else part
+add  $a0, $s2, $zero     # y = c
+add  $a1, $s3, $zero     # x = d
+jal  myfunction
+add  $s4, $v0, $zero     # e = result
+j    End
+Else:
+add  $a0, $s0, $zero     # y = a
+add  $a1, $s1, $zero     # x = b
+jal  myfunction
+add  $s4, $v0, $zero     # e = result
+j    End
+myfunction:
+sub  $v0, $a1, $a0       # return x - y
+jr   $ra
+End:</pre>
+    <p>With a = 25: b = 9, c = ~29 = −30, d = ~9 = −10. Since −30 &lt; −10, the else part runs and e = myfunction(25, 9) = 9 − 25 = −16. Replace the three shift lines with <code>andi $s1, $s0, 15</code> for a shorter answer.</p></div></details>
+  <details class="check"><summary>(b) Convert this MIPS code to machine code (decimal fields). <span class="mk">[3]</span></summary><div class="ans">
+    <div class="exq"><pre class="code">100: LOOP
+104: slt $t0, $s1, $s2
+108: beq $t0, $zero, END
+112: lw  $t1, 32($s0)
+116: sll $t2, $t1, 10
+120: j   LOOP
+124: END
+128: add $v0, $a0, $ra</pre></div>
+    <table class="t"><thead><tr><th class="n">Address</th><th>Instruction</th><th>Type</th><th class="n">Fields in decimal</th></tr></thead><tbody><tr><td class="n">104</td><td><code>slt $t0, $s1, $s2</code></td><td>R</td><td class="n">(0, 17, 18, 8, 0, 42)</td></tr><tr><td class="n">108</td><td><code>beq $t0, $zero, END</code></td><td>I</td><td class="n">(4, 8, 0, 3)</td></tr><tr><td class="n">112</td><td><code>lw $t1, 32($s0)</code></td><td>I</td><td class="n">(35, 16, 9, 32)</td></tr><tr><td class="n">116</td><td><code>sll $t2, $t1, 10</code></td><td>R</td><td class="n">(0, 0, 9, 10, 10, 0)</td></tr><tr><td class="n">120</td><td><code>j LOOP</code></td><td>J</td><td class="n">(2, 25)</td></tr><tr><td class="n">128</td><td><code>add $v0, $a0, $ra</code></td><td>R</td><td class="n">(0, 4, 31, 2, 0, 32)</td></tr></tbody></table><p class="fnote">Field order: R is (op, rs, rt, rd, shamt, funct). I is (op, rs, rt, constant or offset). J is (op, address).</p>
+    <p><b>beq:</b> (124 − (108 + 4)) ÷ 4 = 3. <b>j:</b> 100 ÷ 4 = 25. For <b>sll</b> the source $t1 (9) is in rt, the destination $t2 (10) in rd, and the shift 10 in shamt.</p></div></details>
+  <details class="check"><summary>(c) Processor P has 1000 registers, 32-bit instructions and a 6-bit opcode. What is the second largest memory location it can operate with? Can it use <code>andi $s0, $s1, 1023</code>? <span class="mk">[4 + 2]</span></summary><div class="ans">
+    <p>1000 registers need ⌈log<sub>2</sub> 1000⌉ = <b>10 bits</b> each, so rs and rt take 20 bits. The constant field is 32 − 6 − 20 = <b>6 bits</b>.</p>
+    <table class="t"><thead><tr><th>Offset treated as</th><th class="n">Largest</th><th class="n">Second largest</th></tr></thead><tbody><tr><td>Signed (−32 to +31)</td><td class="n">31</td><td class="n"><b>30</b></td></tr><tr><td>Unsigned (0 to 63)</td><td class="n">63</td><td class="n">62</td></tr></tbody></table>
+    <p>This guide answers <b>30</b> (signed offsets), and notes <b>62</b> if the offset is unsigned, as the class tests state explicitly.</p>
+    <p><b>andi $s0, $s1, 1023: no.</b> The registers are fine ($s0 = 16 and $s1 = 17 are among 1000 registers), but <code>andi</code> takes an unsigned constant, and a 6-bit field holds only 0 to 63. 1023 needs 10 bits.</p></div></details>
+
+  <h3>Question 3: multiplication</h3>
+  <details class="check"><summary>Multiply A = 9 by B = 8 using the multiplication algorithm. <span class="mk">[4]</span></summary><div class="ans">
+    <p>The paper says “the multiplication algorithm”, so this uses the <b>basic</b> hardware of Content 09 slide 4 (multiplicand shifts left, multiplier shifts right). With 4-bit operands, 9 = 1001 and 8 = 1000, there are four steps and an 8-bit product.</p>
+    <table class="t"><thead><tr><th class="n">Step</th><th class="n">Multiplier bit 0</th><th>Action</th><th class="n">Multiplicand (shifted left)</th><th class="n">Multiplier (shifted right)</th><th class="n">Product</th></tr></thead><tbody><tr><td class="n">start</td><td class="n"></td><td></td><td class="n">00001001</td><td class="n">1000</td><td class="n">00000000</td></tr><tr><td class="n">1</td><td class="n">0</td><td>no add</td><td class="n">00010010</td><td class="n">0100</td><td class="n">00000000</td></tr><tr><td class="n">2</td><td class="n">0</td><td>no add</td><td class="n">00100100</td><td class="n">0010</td><td class="n">00000000</td></tr><tr><td class="n">3</td><td class="n">0</td><td>no add</td><td class="n">01001000</td><td class="n">0001</td><td class="n">00000000</td></tr><tr class="tot"><td class="n">4</td><td class="n">1</td><td>add</td><td class="n">10010000</td><td class="n">0000</td><td class="n">01001000</td></tr></tbody></table>
+    <p>Product = 0100 1000 = <b>72</b> (9 x 8). Only the last step (multiplier bit 1) adds.</p></div></details>
+</section>
+</div>
+</article>

@@ -192,6 +192,7 @@
     </table>
   </div></div>
   <div class="box warn"><b class="lab">Slide note: the register order in the bne example</b><p>On slide 14 the table puts <code>$s2</code> in rs and <code>$s1</code> in rt, the reverse of the written order <code>bne $s1, $s2</code>. The table on slide 2, and the textbook, put the <b>first written register in rs</b>: 5 | 17 | 18 | 25. Because a branch only tests whether two registers are equal, the swap does not change what the program does. In an exam, write rs = first register you were given (the encoder here does the same), and mention the swap if the marking scheme follows slide 14.</p></div>
+  <div class="box tip"><b class="lab">Which branch rule do the exams use?</b><p>The slide divides the written distance by 4 (100 becomes 25). The class tests and midterms give <b>line addresses and labels</b> and measure from the <b>next instruction</b>: field = (target − (PC + 4)) ÷ 4. For a <code>bne</code> at 208 going to a label at 224 that is (224 − 212) ÷ 4 = <b>3</b>. When a question shows addresses, use this rule. The <a href="#c10-method">exam methods page</a> has the full list.</p></div>
   <div class="worked"><header>Example 3 <em>slide 15 · lw $s1, 200($s2)</em></header><div>
     <p>lw has opcode 35. For loads, <code>$s2</code>, the <b>base</b>, goes in <b>rs</b> (18), and <code>$s1</code>, the register being <b>loaded</b>, goes in <b>rt</b> (17). The offset 200 is stored as it is.</p>
     <table class="t">

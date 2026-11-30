@@ -1,0 +1,96 @@
+<article class="page chapter" id="c11" data-exam="1" data-num="11" data-title="Class Tests 1 and 2" data-short="Class tests" data-kick="Exam practice" data-lede="Both class tests with the instructor’s answer keys, the working written out, and how the marks were given." data-meta="2 tests · 20 marks each">
+<div class="col">
+<div class="glance">
+  <h2>The two class tests in five lines</h2>
+  <ul>
+    <li><b>Class Test 1</b> is performance: CPU time from a table, a new computer’s CPI, and Amdahl’s law.</li>
+    <li><b>Class Test 2</b> is MIPS: machine code for labelled code, a modified instruction format, and C into MIPS.</li>
+    <li>The answers follow the instructor’s own keys, so these are the official solutions with extra working.</li>
+    <li>Class Test 2 states “unsigned offsets”. That changes the largest value from 2<sup>n−1</sup> − 1 to 2<sup>n</sup> − 1.</li>
+    <li>Both fit in 20 minutes if you name each step in order, because the marks follow the steps.</li>
+  </ul>
+</div>
+<section class="topic" id="c11-ct1" data-title="Class Test 1" data-slides="20 marks, 20 minutes">
+  <p>Class Test 1 is one performance question: CPU time from a table, a faster clock with a new CPI, then Amdahl’s law. These answers follow the instructor’s own key, with the working spelled out.</p>
+  <h3>The question</h3>
+  <div class="exq"><p>Computer A has a 2 GHz clock. Program P runs the instructions below.</p><table class="t"><thead><tr><th>Instruction</th><th class="n">Count</th><th class="n">CPI</th></tr></thead><tbody><tr><td>add</td><td class="n">4</td><td class="n">1</td></tr><tr><td>sub</td><td class="n">2</td><td class="n">3</td></tr><tr><td>sll</td><td class="n">2</td><td class="n">4</td></tr><tr><td>and</td><td class="n">2</td><td class="n">2</td></tr></tbody></table></div>
+  <details class="check"><summary>(a) Find the execution time of Program P on Computer A. <span class="mk">[8]</span></summary><div class="ans">
+    <table class="t"><thead><tr><th>Instruction</th><th>Count x CPI</th><th class="n">Cycles</th></tr></thead><tbody><tr><td>add</td><td>4 x 1</td><td class="n">4</td></tr><tr><td>sub</td><td>2 x 3</td><td class="n">6</td></tr><tr><td>sll</td><td>2 x 4</td><td class="n">8</td></tr><tr><td>and</td><td>2 x 2</td><td class="n">4</td></tr><tr class="tot"><td>Total</td><td>10 instructions</td><td class="n">22 cycles</td></tr></tbody></table>
+    <p>CPU time = cycles ÷ clock rate = 22 ÷ (2 x 10<sup>9</sup>) = <b>11 ns</b>.</p>
+    <p class="mk">Marks: four cycle calculations (4), the formula (2), the answer (2).</p></div></details>
+  <details class="check"><summary>(b) Computer B runs at 10 GHz with the same ISA and the same instruction sequence, and is twice as fast as A. Find its average CPI. <span class="mk">[8]</span></summary><div class="ans">
+    <p>T<sub>B</sub> = 11 ÷ 2 = <b>5.5 ns</b>. The instruction count is the same, 10.</p>
+    <p>CPI<sub>B</sub> = (T<sub>B</sub> x clock rate<sub>B</sub>) ÷ IC = (5.5 x 10<sup>−9</sup> x 10 x 10<sup>9</sup>) ÷ 10 = <b>5.5</b>.</p>
+    <p class="mk">Marks: T<sub>B</sub> (3), the CPI formula (2), the answer (3).</p></div></details>
+  <details class="check"><summary>(c) The logical instructions (sll, and) become twice as fast; add and sub are unchanged. Find the new CPU time and the overall improvement. <span class="mk">[4]</span></summary><div class="ans">
+    <p><b>Affected</b> (sll + and) = (8 + 4) cycles ÷ 2 GHz = <b>6 ns</b>. <b>Unaffected</b> (add + sub) = (4 + 6) ÷ 2 GHz = <b>5 ns</b>.</p>
+    <p>T<sub>new</sub> = 6 ÷ 2 + 5 = <b>8 ns</b>. Overall improvement = 11 ÷ 8 = <b>1.375x</b>.</p>
+    <p class="mk">Marks: affected (1), unaffected (1), new time (1), speedup (1).</p></div></details>
+  <div class="box tip"><b class="lab">The pattern to copy</b><p>Table, then cycles, then time. Name the affected and unaffected parts <b>before</b> using Amdahl’s law, and write each as a number with its unit. Every mark in the key goes to one of those steps.</p></div>
+</section>
+<section class="topic" id="c11-ct2" data-title="Class Test 2" data-slides="20 marks, 20 minutes">
+  <p>Class Test 2 has three questions: machine code from labelled MIPS (6 marks), a modified instruction format (6 marks) and C to MIPS (8 marks). The answers follow the instructor’s key, with the working added.</p>
+  <h3>Question 1: MIPS assembly to machine code</h3>
+  <div class="exq"><pre class="code">200: LOOP:
+204:     slt $t3, $s2, $s6
+208:     bne $t3, $zero, END
+212:     sw  $t5, 28($s4)
+216:     srl $t2, $t1, 3
+220:     j   LOOP
+224: END:
+228:     sub $v0, $a1, $s3</pre></div>
+  <details class="check"><summary>Fill in the type and the decimal field values for each instruction. <span class="mk">[6]</span></summary><div class="ans">
+    <table class="t"><thead><tr><th class="n">Address</th><th>Instruction</th><th>Type</th><th class="n">Fields in decimal</th></tr></thead><tbody><tr><td class="n">204</td><td><code>slt $t3, $s2, $s6</code></td><td>R</td><td class="n">(0, 18, 22, 11, 0, 42)</td></tr><tr><td class="n">208</td><td><code>bne $t3, $zero, END</code></td><td>I</td><td class="n">(5, 11, 0, 3)</td></tr><tr><td class="n">212</td><td><code>sw $t5, 28($s4)</code></td><td>I</td><td class="n">(43, 20, 13, 28)</td></tr><tr><td class="n">216</td><td><code>srl $t2, $t1, 3</code></td><td>R</td><td class="n">(0, 0, 9, 10, 3, 2)</td></tr><tr><td class="n">220</td><td><code>j LOOP</code></td><td>J</td><td class="n">(2, 50)</td></tr><tr><td class="n">228</td><td><code>sub $v0, $a1, $s3</code></td><td>R</td><td class="n">(0, 5, 19, 2, 0, 34)</td></tr></tbody></table><p class="fnote">Field order: R is (op, rs, rt, rd, shamt, funct). I is (op, rs, rt, constant or offset). J is (op, address).</p>
+    <p><b>Branch offset (bne):</b> (224 − (208 + 4)) ÷ 4 = 12 ÷ 4 = <b>3</b>. <b>Jump address (j):</b> LOOP is at 200, and 200 ÷ 4 = <b>50</b>.</p>
+    <p>Check the registers: $t3 = 11, $s2 = 18, $s6 = 22, $t5 = 13, $s4 = 20, $t2 = 10, $t1 = 9, $v0 = 2, $a1 = 5, $s3 = 19. Marks: one per instruction.</p></div></details>
+
+  <h3>Question 2: a modified MIPS format</h3>
+  <div class="exq"><p>Processor P has <b>10 registers</b> and a modified MIPS: <b>20-bit</b> instructions, a <b>6-bit</b> opcode, byte-addressable memory and <b>unsigned</b> offsets.</p><p>(a) Find the third-largest byte offset it can operate with. (b) Can it use <code>ori $t0, $t1, 50</code>? Justify.</p></div>
+  <details class="check"><summary>Work out the fields, the largest offsets and the answer to (b). <span class="mk">[6]</span></summary><div class="ans">
+    <ol>
+      <li><b>Register fields:</b> ⌈log<sub>2</sub> 10⌉ = <b>4 bits</b> each, so rs = 4 and rt = 4.</li>
+      <li><b>Constant field:</b> 20 − (6 + 4 + 4) = <b>6 bits</b>.</li>
+      <li><b>Largest unsigned byte offset:</b> 2<sup>6</sup> − 1 = 63. So the largest is 63, the second is 62, and the <b>third-largest is 61</b>.</li>
+      <li><b>(b) Yes.</b> The opcode for <code>ori</code> is 13, which fits in 6 bits (up to 63). $t0 = 8 and $t1 = 9 both exist among registers 0 to 9, and the unsigned constant 50 fits the range 0 to 63.</li>
+    </ol>
+    <div class="box tip"><b class="lab">Why unsigned here</b><p>This test states “unsigned offsets”, so the largest value is 2<sup>n</sup> − 1. Without that sentence, a load offset is signed and the largest is 2<sup>n−1</sup> − 1. The midterm pages in this guide say which one they use each time.</p></div></div></details>
+
+  <h3>Question 3: C to MIPS</h3>
+  <div class="exq"><pre class="code">int main() {
+    int a = arr[i], b = ~(a % 16);
+    while (a &gt;= b) {
+        b++;
+    }
+    int e = myfunction(a, b);
+}
+int myfunction(int y, int x) { return x - y; }</pre><p>arr is already in memory with its base in <code>$s0</code>, each integer is 4 bytes, and <code>i</code> is in <code>$s1</code>. The arguments of <code>myfunction</code> go in <code>$a0</code> and <code>$a1</code>.</p></div>
+  <details class="check"><summary>Convert the code to MIPS, assigning registers as you need. <span class="mk">[8]</span></summary><div class="ans">
+    <p>Plan: a = <code>$t0</code>, b = <code>$t1</code>, e = <code>$t3</code>. <b>a = arr[i]</b>: shift i left by 2, add the base, load. <b>a % 16</b>: Content 06 trick with n = 4. <b>~</b> is <code>nor</code>. <b>while (a &gt;= b)</b>: leave when a &lt; b.</p>
+    <pre class="code" data-run="1" data-init="s0=1000 s1=2" data-mem="1008=100" data-entry="main" data-expect="t0=100 t1=101 t3=1">main:
+sll  $t6, $s1, 2         # offset = i * 4
+add  $t6, $s0, $t6       # address of arr[i]
+lw   $t0, 0($t6)         # a = arr[i]
+srl  $t4, $t0, 4         # a &gt;&gt; 4
+sll  $t4, $t4, 4         # (a &gt;&gt; 4) &lt;&lt; 4
+sub  $t1, $t0, $t4       # a % 16
+nor  $t1, $t1, $zero     # b = ~(a % 16)
+While:
+slt  $t2, $t0, $t1       # a &lt; b ?
+bne  $t2, $zero, EndWhile
+addi $t1, $t1, 1         # b++
+j    While
+EndWhile:
+add  $a0, $t0, $zero     # y = a
+add  $a1, $t1, $zero     # x = b
+jal  myfunction
+add  $t3, $v0, $zero     # e = result
+j    End
+myfunction:
+sub  $v0, $a1, $a0       # return x - y
+jr   $ra
+End:</pre>
+    <p>With arr[2] = 100: a = 100, a % 16 = 4, b = ~4 = −5. The loop adds 1 to b while 100 ≥ b, so it stops at b = 101, and e = 101 − 100 = 1.</p>
+    <div class="box tip"><b class="lab">The key’s version</b><p>The instructor’s key computes <code>a % 16</code> with <code>addi $t4, $zero, 16</code>, <code>div $t0, $t4</code> and <code>mfhi $t1</code>, and notes that any equivalent code with different registers is accepted, with branch-delay slots ignored. <code>div</code> and <code>mfhi</code> are not in the opcode table printed on the test, so the shift version above is the safe one to write when you only have that table. Both earn the marks for the modulo step.</p><p>Marks: indexing and load (2), modulo and NOT (2), the loop (2), arguments, <code>jal</code> and the return value (1), the function body (1).</p></div></div></details>
+</section>
+</div>
+</article>

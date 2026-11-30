@@ -62,13 +62,14 @@
 
   /* ================= 2. hero bands ================= */
   function plateSvg(items, caption, plateNo) {
+    var showLabels = items.length <= 9 && items.every(function (it) { return it.label.length <= 20; });
     var n = items.length, W = 640, H = 230, padX = 54, dx = n > 1 ? (W - 2 * padX) / (n - 1) : 0, g = '';
     var pts = items.map(function (it, i) { return { x: padX + i * dx, y: i % 2 ? 140 : 90 }; });
     for (var i = 1; i < n; i++) g += '<path class="edge' + (items[i - 1].state === 'done' && items[i].state === 'done' ? ' on' : '') + '" d="M' + pts[i - 1].x + ' ' + pts[i - 1].y + ' L' + pts[i].x + ' ' + pts[i].y + '"/>';
     items.forEach(function (it, i) {
       var p = pts[i], above = i % 2 === 0, lab = it.label.length > 22 ? it.label.slice(0, 21) + '…' : it.label;
       g += '<a href="#' + it.id + '"><title>' + esc(it.label) + '</title><g class="node ' + (it.state || '') + (it.cur ? ' cur' : '') + '" data-id="' + it.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="18"/><text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" font-size="14">' + esc(it.mark) + '</text>' +
-        (n <= 9 ? '<text class="lbl" x="' + p.x + '" y="' + (above ? p.y - 30 : p.y + 40) + '" text-anchor="middle">' + esc(lab) + '</text>' : '') + '</g></a>';
+        (showLabels ? '<text class="lbl" x="' + p.x + '" y="' + (above ? p.y - 30 : p.y + 40) + '" text-anchor="middle">' + esc(lab) + '</text>' : '') + '</g></a>';
     });
     return '<figure class="plate"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(caption) + '">' + g + '</svg><figcaption><b>Plate ' + plateNo + '.</b> ' + esc(caption) + '</figcaption></figure>';
   }
@@ -78,7 +79,8 @@
     { id: 'basics', name: 'Basics', decks: ['c01', 'c02'] },
     { id: 'performance', name: 'Performance', decks: ['c03', 'c04'] },
     { id: 'mips', name: 'MIPS', decks: ['c05', 'c06', 'c07', 'c08'] },
-    { id: 'arithmetic', name: 'Arithmetic', decks: ['c09'] }
+    { id: 'arithmetic', name: 'Arithmetic', decks: ['c09'] },
+    { id: 'exams', name: 'Exams', decks: ['c10', 'c11'] }
   ];
   function groupOf(deckId) { return GROUPS.filter(function (g) { return g.decks.indexOf(deckId) > -1; })[0]; }
   function deckRow(deck) {
@@ -104,7 +106,7 @@
 
   function deckItems(curId) {
     var d = done();
-    return chapters.map(function (c) {
+    return chapters.filter(function (c) { return !c.dataset.exam; }).map(function (c) {
       var n = c._topics.filter(function (t) { return d[t.id]; }).length;
       return { id: c.id, mark: c.dataset.num, label: c.dataset.short, state: n === c._topics.length ? 'done' : n ? 'part' : '', cur: c.id === curId };
     });
@@ -117,8 +119,8 @@
   addHero(homeEl, {
     num: '00', kick: '<b>CSE 3313</b> · Computer Architecture', title: 'Nine decks, one at a time',
     lede: 'This guide follows Tasmin Sanjida’s slides, Content 01 to 09, in the order she taught them. Every deck is split into short topics, and every topic into one-idea cards you step through, the way you step through the slides.',
-    meta: chapters.length + ' decks · ' + chapters.reduce(function (n, c) { return n + c._topics.length; }, 0) + ' topics · worked examples you can run',
-    acts: '<a class="hbtn cream" href="#c01">Start with Content 01</a><a class="hbtn" href="#commands">MIPS commands</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
+    meta: chapters.filter(function (c) { return !c.dataset.exam; }).length + ' decks · ' + chapters.reduce(function (n, c) { return n + (c.dataset.exam ? 0 : c._topics.length); }, 0) + ' topics · worked examples you can run · past exams solved',
+    acts: '<a class="hbtn cream" href="#c01">Start with Content 01</a><a class="hbtn" href="#c10">Exam practice</a><a class="hbtn" href="#commands">MIPS commands</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
     plate: plateSvg(deckItems(), 'The course as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.', '00')
   });
   ['commands', 'cheat', 'lab'].forEach(function (id) {
@@ -139,7 +141,7 @@
     col.appendChild(toc);
     var minutes = sections.reduce(function (n, t) { return n + (+t.dataset.min); }, 0);
     addHero(ch, {
-      num: ch.dataset.num, kick: '<b>Tasmin Sanjida</b> · Content ' + ch.dataset.num, title: ch.dataset.title, lede: esc(ch.dataset.lede),
+      num: ch.dataset.num, kick: ch.dataset.kick ? '<b>' + esc(ch.dataset.kick) + '</b> · ' + esc(ch.dataset.short) : '<b>Tasmin Sanjida</b> · Content ' + ch.dataset.num, title: ch.dataset.title, lede: esc(ch.dataset.lede),
       meta: ch.dataset.meta + ' · ' + sections.length + ' topics · about ' + minutes + ' min',
       acts: '<a class="hbtn cream" href="#' + sections[0].id + '"><span style="font-family:var(--mono);font-size:.8em;opacity:.7">' + sections[0].dataset.num + '</span> Start the deck</a><a class="hbtn" href="#cheat">Cheat sheet</a>',
       chips: chipsHtml(ch, ch.id), plate: plateSvg(sections.map(function (t, i) { return { id: t.id, mark: String(i + 1), label: t.dataset.title, state: '' }; }), 'The deck as a route, topic by topic, in slide order. Nodes fill in as you mark topics understood.', ch.dataset.num)
@@ -154,7 +156,7 @@
     var hasTry = cards.some(function (c) { return c.els.some(function (e) { return e.matches('pre[data-run], .tool, [data-tool]') || e.querySelector('pre[data-run], [data-tool]'); }); });
     addHero(page, {
       num: page.dataset.num, kick: '<b>' + esc(ch.dataset.short) + '</b> · ' + esc(slides), title: page.dataset.title, lede: page.dataset.lede,
-      meta: 'Content ' + ch.dataset.num + ' · ' + n + (n === 1 ? ' card' : ' cards') + ' · about ' + page.dataset.min + ' min',
+      meta: (ch.dataset.exam ? ch.dataset.short : 'Content ' + ch.dataset.num) + ' · ' + n + (n === 1 ? ' card' : ' cards') + ' · about ' + page.dataset.min + ' min',
       acts: (hasTry ? '<button type="button" class="hbtn cream" data-try>Try it</button>' : '') + '<button type="button" class="hbtn" data-done="' + page.id + '" data-hero-done></button>',
       chips: chipsHtml(ch, page.id)
     });
@@ -182,7 +184,7 @@
   chapters.forEach(function (c) { order.push(c); c._topics.forEach(function (t) { order.push(t); }); });
   order.forEach(function (p, i) {
     var prev = order[i - 1], next = order[i + 1];
-    function label(pg) { return pg.classList.contains('topic-page') ? pg.dataset.num + ' · ' + pg.dataset.title : 'Content ' + pg.dataset.num + ' · overview'; }
+    function label(pg) { return pg.classList.contains('topic-page') ? pg.dataset.num + ' · ' + pg.dataset.title : (pg.dataset.exam ? pg.dataset.short : 'Content ' + pg.dataset.num) + ' · overview'; }
     var pg = document.createElement('nav'); pg.className = 'pager'; pg.setAttribute('aria-label', 'Previous and next');
     pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>← Previous</span><b>' + esc(label(prev)) + '</b></a>' : '<a href="#home"><span>← Back to</span><b>All nine decks</b></a>') +
       (next ? '<a class="nx" href="#' + next.id + '"><span>Next →</span><b>' + esc(label(next)) + '</b></a>' : '<a class="nx" href="#cheat"><span>Next →</span><b>Exam cheat sheet</b></a>');
@@ -199,8 +201,8 @@
   /* top navigation */
   var groups = $('#groups');
   groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + GROUPS.map(function (g) {
-    var nums = g.decks.length > 1 ? g.decks[0].slice(1) + '\u2013' + g.decks[g.decks.length - 1].slice(1) : g.decks[0].slice(1);
-    return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '"><span class="ct">' + nums + '</span>' + g.name + '</a>';
+    var nums = g.id === 'exams' ? '' : g.decks.length > 1 ? g.decks[0].slice(1) + '\u2013' + g.decks[g.decks.length - 1].slice(1) : g.decks[0].slice(1);
+    return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '">' + (nums ? '<span class="ct">' + nums + '</span>' : '') + g.name + '</a>';
   }).join('') + '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
 
   /* ================= 3. progress ================= */
