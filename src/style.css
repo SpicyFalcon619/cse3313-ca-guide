@@ -154,10 +154,8 @@ main { min-width: 0; }
 .plate a { cursor: pointer; }
 .hero.has-plate + .col, .hero.has-plate + .wrapx { padding-top: 120px; }
 @media (max-width: 1000px) { .hero.has-plate .wrapx { grid-template-columns: minmax(0, 1fr); } .plate { margin-bottom: -90px; } .hero.has-plate + .col { padding-top: 90px; } }
-.page.enter > .hero .hl > * { animation: rise .7s var(--ease) both; }
-.page.enter > .hero .hl > *:nth-child(2) { animation-delay: .06s; } .page.enter > .hero .hl > *:nth-child(3) { animation-delay: .12s; }
-.page.enter > .hero .hl > *:nth-child(4) { animation-delay: .18s; } .page.enter > .hero .hl > *:nth-child(5) { animation-delay: .24s; } .page.enter > .hero .hl > *:nth-child(6) { animation-delay: .3s; }
-.page.enter > .hero .plate { animation: plateIn 1s var(--ease) .15s both; }
+.page.enter { animation: pagein .22s ease both; }
+@keyframes pagein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes plateIn { from { opacity: 0; transform: translateY(46px) rotate(-2.5deg) scale(.97); } 60% { transform: translateY(-4px) rotate(.6deg); } to { opacity: 1; transform: none; } }
 .calm .hero canvas.field { display: none; }
@@ -176,7 +174,7 @@ main { min-width: 0; }
 .cards { display: block; }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 28px 32px 18px; box-shadow: var(--sh); margin-bottom: 18px; font-size: 18px; }
 .deckwrap:not(.all) .card { display: none; margin-bottom: 0; }
-.deckwrap:not(.all) .card.cur { display: block; animation: rise .45s var(--ease) both; min-height: 300px; }
+.deckwrap:not(.all) .card.cur { display: block; animation: pagein .2s ease both; min-height: 300px; }
 .card > .ctitle { font: 400 clamp(24px, 3vw, 32px)/1.15 var(--display); margin: 0 0 14px; }
 .card > .ctag { font: 700 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--hl); margin: 0 0 12px; }
 .card p { max-width: 68ch; }
@@ -401,7 +399,7 @@ pre.code, pre.code .ln, .formula, .tool input, .field input, .runbar input, text
 .cmdtable td:nth-child(2) code { white-space: nowrap; }
 .cmdtable td:nth-child(3), .cmdtable td:nth-child(4) { white-space: nowrap; }
 .cathead { font-size: 22px !important; border-top: 1px solid var(--rule); padding-top: 22px; margin-top: 30px !important; }
-.cmdcard { margin: 16px 0; padding: 18px 22px 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-lg); box-shadow: var(--sh); scroll-margin-top: 150px; }
+.cmdcard { margin: 16px 0; padding: 18px 22px 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-lg); box-shadow: var(--sh); scroll-margin-top: 90px; }
 .cmdcard > header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .cmdcard h3 { font-size: 26px; }
 .cmdcard h3 code { background: none; padding: 0; font-size: .9em; color: var(--hl); }

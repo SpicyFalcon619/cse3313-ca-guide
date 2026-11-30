@@ -299,8 +299,8 @@
     this.N = N; this.E = E; this.max = Math.max.apply(null, N.map(function (n) { return n.d === Infinity ? 0 : n.d; })); this.t0 = performance.now();
   };
   HeroField.prototype.draw = function (now) {
-    var c = this.ctx, N = this.N, step = 520, t = RM ? this.max + .9 : (now - this.t0) / step, wave = t, fade = this.max + 4;
-    if (!RM && t > fade + 3) { this.reset(); return; }
+    var c = this.ctx, N = this.N, step = 520, t = RM ? this.max + .9 : Math.min((now - this.t0) / step, this.max + 1.6), wave = t, fade = this.max + 4;
+    this.done = RM || t >= this.max + 1.6;
     c.clearRect(0, 0, this.w, this.h);
     this.E.forEach(function (e) {
       var a = N[e[0]], b = N[e[1]], lit = Math.min(a.d, b.d) < wave - .4 && Math.max(a.d, b.d) <= wave;
@@ -318,16 +318,16 @@
   var fields = [], rafOn = false;
   function tick(now) {
     var any = false;
-    fields.forEach(function (f) { if (f.hero.closest('.page').classList.contains('on') && f.hero.getBoundingClientRect().bottom > 0) { f.draw(now); any = true; } });
+    fields.forEach(function (f) { if (f.hero.closest('.page').classList.contains('on') && f.hero.getBoundingClientRect().bottom > 0) { f.draw(now); if (!f.done) any = true; } });
     if (any && !RM && !document.hidden && !CALM()) requestAnimationFrame(tick); else rafOn = false;
   }
   function wakeFields() { if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
   window.addEventListener('scroll', wakeFields, { passive: true });
   document.addEventListener('visibilitychange', wakeFields);
-  window.addEventListener('resize', function () { fields.forEach(function (f) { if (f.hero.closest('.page').classList.contains('on')) f.reset(); }); });
+  window.addEventListener('resize', function () { fields.forEach(function (f) { if (f.hero.closest('.page').classList.contains('on') && Math.abs(f.hero.getBoundingClientRect().width - f.w) > 40) f.reset(); }); });
   function ensureField(page) {
     var hero = $('header.hero', page); if (!hero) return;
-    var f = hero.__f; if (!f) { f = hero.__f = new HeroField(hero); fields.push(f); } else f.reset();
+    var f = hero.__f; if (!f) { f = hero.__f = new HeroField(hero); fields.push(f); } else if (Math.abs(hero.getBoundingClientRect().width - f.w) > 40) f.reset();
     wakeFields();
   }
 
@@ -336,21 +336,28 @@
   var current = null;
   function show() {
     var id = decodeURIComponent(location.hash.slice(1)) || 'home';
-    var p = document.getElementById(id);
-    if (!p || !p.classList.contains('page')) { id = 'home'; p = homeEl; }
-    var changed = current !== id; current = id;
-    pages.forEach(function (x) { x.classList.toggle('on', x === p); });
-    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : (p.classList.contains('chapter') ? p.id : ''), tab = deckId ? groupOf(deckId).id : p.id;
-    $$('#groups a').forEach(function (a) {
-      var on = a.dataset.tab === tab; a.setAttribute('aria-current', String(on));
-      if (on) { groups.scrollTo({ left: a.offsetLeft - groups.offsetLeft - groups.clientWidth / 2 + a.clientWidth / 2 }); }
-    });
-    document.title = (p.dataset.title || p.dataset.name || 'Computer Architecture') + ' | CSE 3313 guide';
-    if (p.classList.contains('topic-page')) { if (changed) p._idx = 0; paintCards(p); }
-    p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
-    ensureField(p);
-    if (changed) window.scrollTo(0, 0);
-    lastY = 0; setHidden(false); setTimeout(adaptNav, 80);
+    var el = document.getElementById(id);
+    var p = el && (el.classList.contains('page') ? el : el.closest('main > .page'));
+    if (!p) { p = homeEl; el = p; }
+    var changed = current !== p.id; current = p.id;
+    if (changed) {
+      pages.forEach(function (x) { x.classList.toggle('on', x === p); });
+      var deckId = p.classList.contains('topic-page') ? p.dataset.deck : (p.classList.contains('chapter') ? p.id : ''), tab = deckId ? groupOf(deckId).id : p.id;
+      $$('#groups a').forEach(function (a) {
+        var on = a.dataset.tab === tab; a.setAttribute('aria-current', String(on));
+        if (on) { groups.scrollTo({ left: a.offsetLeft - groups.offsetLeft - groups.clientWidth / 2 + a.clientWidth / 2 }); }
+      });
+      document.title = (p.dataset.title || p.dataset.name || 'Computer Architecture') + ' | CSE 3313 guide';
+      if (p.classList.contains('topic-page')) { p._idx = 0; paintCards(p); }
+      p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
+      ensureField(p);
+      window.scrollTo(0, 0);
+    }
+    if (el !== p) {
+      /* a link to something inside the page: scroll to it, keep everything else as it is */
+      requestAnimationFrame(function () { el.scrollIntoView({ block: 'start', behavior: changed || RM ? 'auto' : 'smooth' }); });
+    }
+    lastY = window.scrollY; setHidden(el !== p ? true : false); setTimeout(adaptNav, 80);
   }
 
   /* ================= 7. floating nav: adapts to what is behind it, hides while scrolling down ================= */
