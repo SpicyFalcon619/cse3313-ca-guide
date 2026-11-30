@@ -272,6 +272,11 @@
   });
 
   /* ================= 5. hero background field (moving graph) ================= */
+  var FA = 'rgba(63,122,105,', BA = 'rgba(47,58,54,', SA = 'rgba(120,170,140,';
+  function readField() {
+    var cs = getComputedStyle(document.documentElement), f = cs.getPropertyValue('--field').replace(/\s/g, ''), f2 = cs.getPropertyValue('--field2').replace(/\s/g, ''), b = cs.getPropertyValue('--ink-rgb').replace(/\s/g, '');
+    if (f) FA = 'rgba(' + f + ','; if (f2) SA = 'rgba(' + f2 + ','; if (b) BA = 'rgba(' + b + ',';
+  }
   function CALM() { return document.documentElement.classList.contains('calm'); }
   function HeroField(hero) {
     var cv = document.createElement('canvas'); cv.className = 'field'; cv.setAttribute('aria-hidden', 'true');
@@ -279,6 +284,7 @@
     this.cv = cv; this.hero = hero; this.ctx = cv.getContext('2d'); this.t0 = 0; this.reset();
   }
   HeroField.prototype.reset = function () {
+    readField();
     var r = this.hero.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.w = Math.max(320, r.width); this.h = Math.max(200, r.height);
     this.cv.width = this.w * dpr; this.cv.height = this.h * dpr; this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -298,14 +304,14 @@
     c.clearRect(0, 0, this.w, this.h);
     this.E.forEach(function (e) {
       var a = N[e[0]], b = N[e[1]], lit = Math.min(a.d, b.d) < wave - .4 && Math.max(a.d, b.d) <= wave;
-      c.strokeStyle = lit ? 'rgba(244,169,107,' + (t > fade ? .28 * Math.max(0, 1 - (t - fade) / 3) : .28) + ')' : 'rgba(255,244,230,.07)';
+      c.strokeStyle = lit ? FA + (t > fade ? .28 * Math.max(0, 1 - (t - fade) / 3) : .28) + ')' : BA + '.08)';
       c.lineWidth = lit ? 1.4 : 1; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     });
     N.forEach(function (n) {
-      var k = wave - n.d, r = 3.2, col = 'rgba(255,244,230,.14)';
+      var k = wave - n.d, r = 3.2, col = BA + '.14)';
       if (n.d === 0) r = 5;
-      if (k >= 0 && k < 1) { col = 'rgba(244,169,107,' + (.85 - k * .4) + ')'; r = 4 + (1 - k) * 4; c.beginPath(); c.arc(n.x, n.y, 10 + k * 18, 0, 7); c.strokeStyle = 'rgba(244,169,107,' + (.35 * (1 - k)) + ')'; c.lineWidth = 1.2; c.stroke(); }
-      else if (k >= 1) col = 'rgba(150,196,150,' + (t > fade ? .45 * Math.max(0, 1 - (t - fade) / 3) : .45) + ')';
+      if (k >= 0 && k < 1) { col = FA + (.85 - k * .4) + ')'; r = 4 + (1 - k) * 4; c.beginPath(); c.arc(n.x, n.y, 10 + k * 18, 0, 7); c.strokeStyle = FA + (.35 * (1 - k)) + ')'; c.lineWidth = 1.2; c.stroke(); }
+      else if (k >= 1) col = SA + (t > fade ? .45 * Math.max(0, 1 - (t - fade) / 3) : .45) + ')';
       c.fillStyle = col; c.beginPath(); c.arc(n.x, n.y, r, 0, 7); c.fill();
     });
   };
