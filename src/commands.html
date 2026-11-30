@@ -7,6 +7,13 @@
       <p class="none" hidden>No command matches. Try a shorter word.</p>
     </div>
 
+    <div class="box key"><b class="lab">What R, I and J mean</b>
+      <p>The <b>Type</b> column says how the instruction is laid out in its 32 bits of machine code (Content 08). There are only three layouts.</p>
+      <p><b>R (register):</b> three registers, as in <code>add</code>. Fields: op 6, rs 5, rt 5, rd 5, shamt 5, funct 6. The opcode is always 0, and <code>funct</code> says which operation it is. The shifts and <code>jr</code> are R-type too.</p>
+      <p><b>I (immediate):</b> two registers and a 16-bit number, as in <code>addi</code>. The number is a constant, a memory offset (<code>lw</code>, <code>sw</code>) or a branch distance (<code>beq</code>, <code>bne</code>). Fields: op 6, rs 5, rt 5, constant 16.</p>
+      <p><b>J (jump):</b> just a target address, as in <code>j</code> and <code>jal</code>. Fields: op 6, address 26.</p>
+      <p>There is no "L" type: <code>lw</code> and <code>sw</code> are I-type. In the <b>Opcode / funct</b> column, the first number is the op field and the second is the funct field (a dash when the instruction has none).</p></div>
+
     <h2>The commands at a glance</h2>
     <table class="t cmdtable">
       <thead><tr><th>Command</th><th>Written as</th><th>Type</th><th class="n">Opcode / funct</th><th>What it does</th><th>Learn it</th></tr></thead>
