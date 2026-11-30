@@ -101,6 +101,12 @@
       regsEl.innerHTML = regsList.map(r => '<div class="reg' + (chg.has(r) ? ' chg' : '') + '"><b>' + M.regName(r) + '</b><span>' + snap[r] + '</span></div>').join('');
       if (memList.length) {
         const mem = idx < 0 ? res.initialMem : rec.mem;
+        if (regsList.indexOf(29) > -1) {
+          const spv = snap[29], rows = memList.slice();
+          if (rows.indexOf(spv) === -1) rows.push(spv);
+          rows.sort((a, b) => b - a);
+          memWrap.innerHTML = '<div class="rh" style="margin-top:12px">The stack</div><div class="stk"><div class="e">higher addresses</div>' + rows.map(a => '<div class="r' + (rec && rec.memWrite && rec.memWrite.addr === a ? ' chg' : '') + (a === spv ? ' top' : '') + '"><span>' + a + '</span><span class="v">' + (memList.indexOf(a) > -1 ? (mem[a] != null ? mem[a] : 0) : '') + '</span><span class="m">' + (a === spv ? '\u25c2 $sp' : '') + '</span></div>').join('') + '<div class="e">lower addresses</div></div>';
+        } else
         memWrap.innerHTML = '<div class="rh" style="margin-top:12px">Memory (byte address: word)</div><div class="memtab">' + memList.map(a => '<span class="' + (rec && rec.memWrite && rec.memWrite.addr === a ? 'chg' : '') + '">' + a + ': ' + (mem[a] != null ? mem[a] : 0) + '</span>').join('') + '</div>';
       } else memWrap.innerHTML = '';
       $$('.ln', pre).forEach(l => l.classList.remove('cur', 'ran'));
@@ -221,11 +227,14 @@
   function addressTool(el) {
     const p = 'ad' + (++uid);
     tool(el, 'Calculator · where is arr[i]?',
-      '<div class="fields">' + field(p + 'b', 'Base address (in $s0)', '1000') + field(p + 'i', 'Index i', '5') + field(p + 's', 'Bytes per element', '4') + '</div><div class="out"></div>',
+      '<div class="fields">' + field(p + 'b', 'Base address (in $s0)', '1000') + field(p + 'i', 'Index i', '5') + field(p + 's', 'Bytes per element', '4') + '</div><div class="out"></div><div class="memstrip" aria-label="Array elements in memory"></div>',
       () => {
         const b = v(el, '#' + p + 'b'), i = v(el, '#' + p + 'i'), s = v(el, '#' + p + 's');
         if ([b, i, s].some(x => !isFinite(x))) { $('.out', el).innerHTML = '<div><small>Check the numbers</small><b>?</b></div>'; return; }
         const off = i * s;
+        const last = Math.min(Math.max(5, i), 11), cells = [];
+        for (let k = 0; k <= last; k++) cells.push('<div' + (k === i ? ' class="cur"' : '') + '><small>arr[' + k + ']</small><b>' + (b + k * s) + '</b><small>+' + k * s + '</small></div>');
+        $('.memstrip', el).innerHTML = cells.join('');
         $('.out', el).innerHTML = '<div class="hi"><small>Offset (i × ' + s + ')</small><b>' + off + '</b></div><div class="hi"><small>Address</small><b>' + (b + off) + '</b></div><div><small>MIPS</small><b>lw $t0, ' + off + '($s0)</b></div>' + (off % 4 ? '<div><small>Warning</small><b>not word-aligned</b></div>' : '');
       });
   }

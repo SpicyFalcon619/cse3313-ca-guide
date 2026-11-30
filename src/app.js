@@ -1,119 +1,390 @@
-/* Navigation, contents, progress and theme. */
+/* Pages, hero bands, top navigation, one-idea cards, progress and theme. */
 (function () {
   'use strict';
-  const $ = (s, r) => (r || document).querySelector(s);
-  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
-  const KEY = 'cse3313-tasmin-done', THEME = 'cse3313-theme';
-  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-  const done = () => { try { return JSON.parse(store(KEY) || '{}'); } catch (e) { return {}; } };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var KEY = 'cse3313-tasmin-done', THEME = 'cse3313-theme', CALMKEY = 'cse3313-calm', ALLKEY = 'cse3313-showall';
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function done() { try { return JSON.parse(store(KEY) || '{}'); } catch (e) { return {}; } }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var main = $('main');
 
-  const chapters = $$('article.chapter');
-  const pages = $$('.page');
-  const total = chapters.reduce((n, c) => n + $$('section.topic', c).length, 0);
+  /* ================= 1. turn each chapter into an overview page plus one page per sub-topic ================= */
+  var chapters = $$('article.chapter'), topics = [], seq = [];
 
-  /* ----- build each chapter: header, contents, section headers ----- */
-  chapters.forEach((ch, ci) => {
-    const num = ch.dataset.num, topics = $$('section.topic', ch), col = ch.querySelector(':scope > .col');
-    const head = document.createElement('header'); head.className = 'c-head';
-    head.innerHTML = '<div class="col"><div class="kick">Tasmin Sanjida · Content ' + num + '</div><div class="num-big">' + num + '</div><h1>' + ch.dataset.title + '</h1><p class="lede">' + ch.dataset.lede + '</p><p class="meta">' + ch.dataset.meta + '</p></div>';
-    ch.insertBefore(head, ch.firstChild);
-    const toc = document.createElement('nav'); toc.className = 'contents'; toc.setAttribute('aria-label', 'Sub-topics in Content ' + num);
-    toc.innerHTML = '<h2>In this deck, in slide order</h2><ol>' + topics.map((t, i) => '<li><a href="#' + t.id + '" data-sec="' + t.id + '"><span class="cn">' + (ci + 1) + '.' + (i + 1) + '</span><span>' + t.dataset.title + '</span><span class="cs">' + t.dataset.slides + '</span></a></li>').join('') + '</ol>';
-    col.insertBefore(toc, col.firstChild);
-    topics.forEach((t, i) => {
-      const h = document.createElement('div'); h.className = 'topic-h';
-      h.innerHTML = '<span class="tn">' + (ci + 1) + '.' + (i + 1) + '</span><h2>' + t.dataset.title + '</h2><span class="sl">' + (/^\d/.test(t.dataset.slides) ? (/[–,]/.test(t.dataset.slides) ? 'Slides ' : 'Slide ') : '') + t.dataset.slides + '</span>';
-      t.insertBefore(h, t.firstChild);
-      const row = document.createElement('div'); row.className = 'done-row';
-      row.innerHTML = '<button type="button" class="done-btn" data-done="' + t.id + '" aria-pressed="false" data-label="Mark ' + (ci + 1) + '.' + (i + 1) + ' as understood">Mark ' + (ci + 1) + '.' + (i + 1) + ' as understood</button>';
-      t.appendChild(row);
+  function words(el) { return (el.textContent || '').trim().split(/\s+/).length; }
+
+  function isHeavy(el) { return el.matches('table, pre, figure, .worked, .grid2, .tool, [data-tool]'); }
+
+  function buildCards(kids) {
+    var cards = [], cur = null;
+    function open(title) { cur = { title: title || '', els: [], heavy: 0, light: 0 }; cards.push(cur); }
+    kids.forEach(function (el) {
+      var startsNew = false, title = '';
+      if (el.tagName === 'H3') { startsNew = true; title = el.textContent; el = null; }
+      else if (el.matches('.worked, .tool, [data-tool]')) startsNew = true;
+      else if (cur && isHeavy(el) && cur.heavy >= 1 && !(el.tagName === 'PRE' && cur.heavy === 1 && cur.firstWorked)) startsNew = true;
+      else if (cur && !el.matches('details') && cur.light >= 3 && (isHeavy(el) || el.tagName === 'P')) startsNew = true;
+      if (!cur || startsNew) {
+        if (cur && !cur.els.length) { if (title) cur.title = title; } else open(title);
+      }
+      if (!el) return;
+      cur.els.push(el);
+      if (isHeavy(el)) { if (cur.heavy === 0 && el.matches('.worked')) cur.firstWorked = true; cur.heavy += el.matches('.tool, [data-tool]') ? 2 : 1; }
+      else if (!el.matches('details')) cur.light++;
     });
-    const prev = chapters[ci - 1], next = chapters[ci + 1];
-    const pg = document.createElement('nav'); pg.className = 'pager'; pg.setAttribute('aria-label', 'Deck navigation');
-    pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>Previous deck</span><b>' + prev.dataset.num + ' · ' + prev.dataset.short + '</b></a>' : '<a href="#home"><span>Back to</span><b>All nine decks</b></a>') +
-      (next ? '<a class="nx" href="#' + next.id + '"><span>Next deck</span><b>' + next.dataset.num + ' · ' + next.dataset.short + '</b></a>' : '<a class="nx" href="#cheat"><span>Next</span><b>Exam cheat sheet</b></a>');
-    col.appendChild(pg);
+    return cards.filter(function (c) { return c.els.length; });
+  }
+
+  chapters.forEach(function (ch, ci) {
+    var col = ch.querySelector(':scope > .col');
+    var sections = $$('section.topic', col);
+    ch._topics = [];
+    sections.forEach(function (sec, i) {
+      var page = document.createElement('article');
+      page.className = 'page topic-page'; page.id = sec.id; page.hidden = false;
+      var num = (ci + 1) + '.' + (i + 1);
+      page.dataset.deck = ch.id; page.dataset.num = num; page.dataset.title = sec.dataset.title; page.dataset.slides = sec.dataset.slides;
+      var kids = [].slice.call(sec.children);
+      var lede = '', first = kids[0];
+      if (/-check$/.test(sec.id)) lede = 'Questions on this deck. Try each one before you open the answer.';
+      else if (first && first.tagName === 'P' && !first.classList.contains('q') && first.textContent.length <= 300 && first.textContent.length >= 45 && !/[:?]\s*$/.test(first.textContent.trim()) && kids.length > 1) { lede = first.innerHTML; kids.shift(); }
+      page.dataset.lede = lede;
+      var cards = buildCards(kids);
+      page._cards = cards; page._deck = ch; page._i = i;
+      var w = kids.reduce(function (n, k) { return n + words(k); }, 0);
+      page.dataset.min = Math.max(1, Math.round(w / 170));
+      topics.push(page); ch._topics.push(page);
+      page._sec = sec;
+    });
   });
 
-  /* ----- contents rail ----- */
-  const nav = $('#nav');
-  let html = '<a class="nv" href="#home" data-page="home"><span class="n">00</span><span class="t">All nine decks</span></a><div class="nav-h">Tasmin Sanjida’s slides</div>';
-  chapters.forEach((ch, ci) => {
-    const topics = $$('section.topic', ch);
-    html += '<a class="nv" href="#' + ch.id + '" data-page="' + ch.id + '"><span class="n">' + ch.dataset.num + '</span><span class="t">' + ch.dataset.short + '</span><span class="c" data-count="' + ch.id + '"></span></a><div class="subs">' +
-      topics.map((t, i) => '<a href="#' + t.id + '" data-sec="' + t.id + '"><span class="sn">' + (ci + 1) + '.' + (i + 1) + '</span><span>' + t.dataset.title + '</span></a>').join('') + '</div>';
+  /* ================= 2. hero bands ================= */
+  function plateSvg(items, caption, plateNo) {
+    var n = items.length, W = 640, H = 230, padX = 54, dx = n > 1 ? (W - 2 * padX) / (n - 1) : 0, g = '';
+    var pts = items.map(function (it, i) { return { x: padX + i * dx, y: i % 2 ? 140 : 90 }; });
+    for (var i = 1; i < n; i++) g += '<path class="edge' + (items[i - 1].state === 'done' && items[i].state === 'done' ? ' on' : '') + '" d="M' + pts[i - 1].x + ' ' + pts[i - 1].y + ' L' + pts[i].x + ' ' + pts[i].y + '"/>';
+    items.forEach(function (it, i) {
+      var p = pts[i], above = i % 2 === 0, lab = it.label.length > 22 ? it.label.slice(0, 21) + '…' : it.label;
+      g += '<a href="#' + it.id + '"><title>' + esc(it.label) + '</title><g class="node ' + (it.state || '') + (it.cur ? ' cur' : '') + '" data-id="' + it.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="18"/><text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" font-size="14">' + esc(it.mark) + '</text>' +
+        (n <= 9 ? '<text class="lbl" x="' + p.x + '" y="' + (above ? p.y - 30 : p.y + 40) + '" text-anchor="middle">' + esc(lab) + '</text>' : '') + '</g></a>';
+    });
+    return '<figure class="plate"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(caption) + '">' + g + '</svg><figcaption><b>Plate ' + plateNo + '.</b> ' + esc(caption) + '</figcaption></figure>';
+  }
+
+  function chipsHtml(deck, curId) {
+    var d = done();
+    return '<nav class="chips" aria-label="Sub-topics of Content ' + deck.dataset.num + '"><a class="ov" href="#' + deck.id + '"' + (curId === deck.id ? ' aria-current="page"' : '') + '><span class="n">00</span>Overview</a>' +
+      deck._topics.map(function (t) { return '<a href="#' + t.id + '" data-p="' + t.id + '"' + (t.id === curId ? ' aria-current="page"' : '') + (d[t.id] ? ' class="done"' : '') + '><span class="n">' + t.dataset.num + '</span>' + esc(t.dataset.title) + '<span class="ok" aria-hidden="true"></span></a>'; }).join('') + '</nav>';
+  }
+
+  function heroHtml(cfg) {
+    return '<header class="hero' + (cfg.plate ? ' has-plate' : '') + '"><div class="wrapx"><div class="hl">' +
+      '<p class="kick"><span class="num">' + esc(cfg.num) + '</span><span>' + cfg.kick + '</span></p>' +
+      '<h1>' + esc(cfg.title) + '</h1>' + (cfg.lede ? '<p class="lede">' + cfg.lede + '</p>' : '') +
+      (cfg.meta ? '<p class="meta">' + esc(cfg.meta) + '</p>' : '') + (cfg.acts ? '<div class="acts">' + cfg.acts + '</div>' : '') + (cfg.chips || '') +
+      '</div>' + (cfg.plate || '') + '</div></header>';
+  }
+
+  function deckItems(curId) {
+    var d = done();
+    return chapters.map(function (c) {
+      var n = c._topics.filter(function (t) { return d[t.id]; }).length;
+      return { id: c.id, mark: c.dataset.num, label: c.dataset.short, state: n === c._topics.length ? 'done' : n ? 'part' : '', cur: c.id === curId };
+    });
+  }
+
+  function addHero(page, cfg) { page.insertAdjacentHTML('afterbegin', heroHtml(cfg)); }
+
+  /* home and the tool pages */
+  var homeEl = $('#home');
+  addHero(homeEl, {
+    num: '00', kick: '<b>CSE 3313</b> · Computer Architecture', title: 'Nine decks, one at a time',
+    lede: 'This guide follows Tasmin Sanjida’s slides, Content 01 to 09, in the order she taught them. Every deck is split into short topics, and every topic into one-idea cards you step through, the way you step through the slides.',
+    meta: chapters.length + ' decks · ' + chapters.reduce(function (n, c) { return n + c._topics.length; }, 0) + ' topics · worked examples you can run',
+    acts: '<a class="hbtn cream" href="#c01">Start with Content 01</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
+    plate: plateSvg(deckItems(), 'The course as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.', '00')
   });
-  html += '<div class="nav-h">Tools</div><a class="nv" href="#cheat" data-page="cheat"><span class="n">∑</span><span class="t">Exam cheat sheet</span></a><a class="nv" href="#lab" data-page="lab"><span class="n">&gt;_</span><span class="t">MIPS lab</span></a>';
-  nav.innerHTML = html;
+  ['cheat', 'lab'].forEach(function (id) {
+    var p = $('#' + id), h = $('header.c-head', p), t = h ? $('h1', h).textContent : p.dataset.name, l = h ? $('.lede', h).textContent : '';
+    if (h) h.remove();
+    addHero(p, { num: id === 'cheat' ? 'Σ' : '>_', kick: '<b>Tool</b>', title: t, lede: esc(l) });
+  });
+
+  /* chapter overview pages */
+  chapters.forEach(function (ch, ci) {
+    var col = ch.querySelector(':scope > .col');
+    ch.classList.add('page');
+    var sections = ch._topics;
+    var toc = document.createElement('nav'); toc.className = 'contents'; toc.setAttribute('aria-label', 'Topics in Content ' + ch.dataset.num);
+    toc.innerHTML = '<h2>In this deck, in slide order</h2><ol>' + sections.map(function (t) {
+      return '<li><a href="#' + t.id + '" data-p="' + t.id + '"><span class="cn">' + t.dataset.num + '</span><span>' + esc(t.dataset.title) + '</span><span class="cs">' + (/^\d/.test(t.dataset.slides) ? 'slides ' : '') + esc(t.dataset.slides) + '</span></a></li>';
+    }).join('') + '</ol>';
+    col.appendChild(toc);
+    var minutes = sections.reduce(function (n, t) { return n + (+t.dataset.min); }, 0);
+    addHero(ch, {
+      num: ch.dataset.num, kick: '<b>Tasmin Sanjida</b> · Content ' + ch.dataset.num, title: ch.dataset.title, lede: esc(ch.dataset.lede),
+      meta: ch.dataset.meta + ' · ' + sections.length + ' topics · about ' + minutes + ' min',
+      acts: '<a class="hbtn cream" href="#' + sections[0].id + '"><span style="font-family:var(--mono);font-size:.8em;opacity:.7">' + sections[0].dataset.num + '</span> Start the deck</a><a class="hbtn" href="#cheat">Cheat sheet</a>',
+      chips: chipsHtml(ch, ch.id), plate: plateSvg(sections.map(function (t, i) { return { id: t.id, mark: String(i + 1), label: t.dataset.title, state: '' }; }), 'The deck as a route, topic by topic, in slide order. Nodes fill in as you mark topics understood.', ch.dataset.num)
+    });
+    ch.dataset.title = ch.dataset.title;
+  });
+
+  /* topic pages: hero + cards */
+  topics.forEach(function (page) {
+    var ch = page._deck, cards = page._cards, n = cards.length;
+    var slides = (/^\d/.test(page.dataset.slides) ? (/[–,]/.test(page.dataset.slides) ? 'Slides ' : 'Slide ') : '') + page.dataset.slides;
+    var hasTry = cards.some(function (c) { return c.els.some(function (e) { return e.matches('pre[data-run], .tool, [data-tool]') || e.querySelector('pre[data-run], [data-tool]'); }); });
+    addHero(page, {
+      num: page.dataset.num, kick: '<b>' + esc(ch.dataset.short) + '</b> · ' + esc(slides), title: page.dataset.title, lede: page.dataset.lede,
+      meta: 'Content ' + ch.dataset.num + ' · ' + n + (n === 1 ? ' card' : ' cards') + ' · about ' + page.dataset.min + ' min',
+      acts: (hasTry ? '<button type="button" class="hbtn cream" data-try>Try it</button>' : '') + '<button type="button" class="hbtn" data-done="' + page.id + '" data-hero-done></button>',
+      chips: chipsHtml(ch, page.id)
+    });
+    var wrap = document.createElement('div'); wrap.className = 'col';
+    var dw = document.createElement('div'); dw.className = 'deckwrap';
+    dw.innerHTML = '<div class="cardbar"><div class="dots" role="tablist" aria-label="Cards in this topic">' + cards.map(function (c, i) { return '<button type="button" role="tab" data-go="' + i + '" aria-label="Card ' + (i + 1) + (c.title ? ': ' + esc(c.title) : '') + '"></button>'; }).join('') + '</div><span class="cnt"></span><button type="button" class="allbtn" aria-pressed="false">Show all</button></div><div class="cards"></div>' +
+      '<div class="cardnav"><button type="button" class="btn" data-step="-1">Back</button><span class="hint">use the arrow keys</span><button type="button" class="btn pri" data-step="1">Next</button></div>' +
+      '<div class="finish" hidden><b>That is the whole topic.</b><button type="button" class="hbtn cream" data-done="' + page.id + '"></button></div>';
+    var holder = $('.cards', dw);
+    cards.forEach(function (c, i) {
+      var card = document.createElement('section'); card.className = 'card'; card.dataset.i = i;
+      if (c.title) { var h = document.createElement('h2'); h.className = 'ctitle'; h.textContent = c.title; card.appendChild(h); }
+      c.els.forEach(function (e) { card.appendChild(e); });
+      holder.appendChild(card);
+    });
+    wrap.appendChild(dw);
+    page.appendChild(wrap);
+    page._idx = 0;
+    page._sec.remove();
+    main.appendChild(page);
+  });
+
+  /* ordering for the bottom pager */
+  var order = [];
+  chapters.forEach(function (c) { order.push(c); c._topics.forEach(function (t) { order.push(t); }); });
+  order.forEach(function (p, i) {
+    var prev = order[i - 1], next = order[i + 1];
+    function label(pg) { return pg.classList.contains('topic-page') ? pg.dataset.num + ' · ' + pg.dataset.title : 'Content ' + pg.dataset.num + ' · overview'; }
+    var pg = document.createElement('nav'); pg.className = 'pager'; pg.setAttribute('aria-label', 'Previous and next');
+    pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>← Previous</span><b>' + esc(label(prev)) + '</b></a>' : '<a href="#home"><span>← Back to</span><b>All nine decks</b></a>') +
+      (next ? '<a class="nx" href="#' + next.id + '"><span>Next →</span><b>' + esc(label(next)) + '</b></a>' : '<a class="nx" href="#cheat"><span>Next →</span><b>Exam cheat sheet</b></a>');
+    var host = p.classList.contains('topic-page') ? $('.col', p) : p.querySelector(':scope > .col');
+    host.appendChild(pg);
+  });
 
   /* home deck cards */
-  const grid = $('#deckGrid');
-  if (grid) grid.innerHTML = chapters.map((ch, ci) => {
-    const topics = $$('section.topic', ch);
-    return '<a class="deck" href="#' + ch.id + '"><span class="dn">' + ch.dataset.num + '</span><h3>' + ch.dataset.title + '</h3><span class="meta">' + ch.dataset.meta + '</span><ul>' + topics.map(t => '<li>' + t.dataset.title + '</li>').join('') + '</ul><span class="bar"><i><b data-bar="' + ch.id + '"></b></i><span data-barn="' + ch.id + '"></span></span></a>';
+  var grid = $('#deckGrid');
+  if (grid) grid.innerHTML = chapters.map(function (ch) {
+    return '<a class="deck" href="#' + ch.id + '"><span class="dn">' + ch.dataset.num + '</span><h3>' + esc(ch.dataset.title) + '</h3><span class="meta">' + esc(ch.dataset.meta) + '</span><ul>' + ch._topics.map(function (t) { return '<li>' + esc(t.dataset.title) + '</li>'; }).join('') + '</ul><span class="bar"><i><b data-bar="' + ch.id + '"></b></i><span data-barn="' + ch.id + '"></span></span></a>';
   }).join('');
 
-  /* ----- progress ----- */
+  /* top navigation */
+  var groups = $('#groups');
+  groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + chapters.map(function (c) { return '<a href="#' + c.id + '" data-tab="' + c.id + '"><span class="ct">' + c.dataset.num + '</span>' + esc(c.dataset.short) + '</a>'; }).join('') + '<a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
+
+  /* ================= 3. progress ================= */
+  var total = topics.length;
   function refresh() {
-    const d = done();
-    $$('[data-done]').forEach(b => { const on = !!d[b.dataset.done]; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Understood' : b.dataset.label; });
-    let all = 0;
-    chapters.forEach((ch, ci) => {
-      const topics = $$('section.topic', ch), n = topics.filter(t => d[t.id]).length; all += n;
-      const c = $('[data-count="' + ch.id + '"]'); if (c) { c.textContent = n + '/' + topics.length; c.parentNode.classList.toggle('all-done', n === topics.length); }
-      const bar = $('[data-bar="' + ch.id + '"]'); if (bar) bar.style.width = n / topics.length * 100 + '%';
-      const bn = $('[data-barn="' + ch.id + '"]'); if (bn) bn.textContent = n + '/' + topics.length;
-      topics.forEach(t => { $$('a[data-sec="' + t.id + '"]').forEach(a => a.classList.toggle('done', !!d[t.id])); });
+    var d = done(), all = 0;
+    $$('[data-done]').forEach(function (b) {
+      var on = !!d[b.dataset.done]; b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? 'Understood' : (b.hasAttribute('data-hero-done') ? 'Mark this page as understood' : 'Mark as understood');
     });
-    $('#progT').textContent = all + ' of ' + total + ' topics understood';
+    chapters.forEach(function (ch) {
+      var n = ch._topics.filter(function (t) { return d[t.id]; }).length; all += n;
+      var bar = $('[data-bar="' + ch.id + '"]'); if (bar) bar.style.width = n / ch._topics.length * 100 + '%';
+      var bn = $('[data-barn="' + ch.id + '"]'); if (bn) bn.textContent = n + '/' + ch._topics.length;
+      var tab = $('#groups [data-tab="' + ch.id + '"]'); if (tab) tab.classList.toggle('fin', n === ch._topics.length);
+    });
+    $$('.chips a[data-p], .contents a[data-p]').forEach(function (a) { a.classList.toggle('done', !!d[a.dataset.p]); });
+    $$('.plate .node').forEach(function (g) {
+      var id = g.dataset.id, ch = chapters.filter(function (c) { return c.id === id; })[0];
+      if (ch) { var n = ch._topics.filter(function (t) { return d[t.id]; }).length; g.classList.toggle('done', n === ch._topics.length); g.classList.toggle('part', n > 0 && n < ch._topics.length); }
+      else { g.classList.toggle('done', !!d[id]); }
+    });
+    $('#progT').textContent = all + '/' + total;
     $('#progB').style.width = all / total * 100 + '%';
   }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-done]'); if (!b) return;
-    const d = done(); d[b.dataset.done] = !d[b.dataset.done]; store(KEY, JSON.stringify(d)); refresh();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-done]'); if (!b) return;
+    var d = done(); d[b.dataset.done] = !d[b.dataset.done]; store(KEY, JSON.stringify(d)); refresh();
   });
 
-  /* ----- routing ----- */
-  let spy = null;
-  function setSpy(ch) {
-    if (spy) spy.disconnect();
-    if (!ch || !('IntersectionObserver' in window)) return;
-    spy = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) mark(en.target.id); });
-    }, { rootMargin: '-12% 0px -78% 0px' });
-    $$('section.topic', ch).forEach(t => spy.observe(t));
+  /* ================= 4. cards ================= */
+  var showAll = store(ALLKEY) === '1';
+  function paintCards(page) {
+    var cards = $$('.card', page), n = cards.length, i = Math.min(page._idx, n - 1);
+    var dw = $('.deckwrap', page);
+    dw.classList.toggle('all', showAll);
+    cards.forEach(function (c, k) { c.classList.toggle('cur', k === i); c.classList.toggle('last', k === n - 1); });
+    $$('.dots button', page).forEach(function (b, k) { b.classList.toggle('cur', k === i); b.classList.toggle('seen', k < i); b.setAttribute('aria-selected', String(k === i)); });
+    $('.cnt', page).textContent = showAll ? n + ' cards' : (i + 1) + ' / ' + n;
+    var allb = $('.allbtn', page); allb.setAttribute('aria-pressed', String(showAll)); allb.textContent = showAll ? 'One at a time' : 'Show all';
+    $('[data-step="-1"]', page).disabled = i === 0;
+    var nx = $('[data-step="1"]', page); nx.disabled = i === n - 1; nx.textContent = i === n - 1 ? 'Done' : 'Next';
+    $('.finish', page).hidden = !(showAll || i === n - 1);
   }
-  function mark(id) { $$('.subs a').forEach(a => a.classList.toggle('on', a.dataset.sec === id)); }
+  function go(page, i, scroll) {
+    var n = page._cards.length; page._idx = Math.max(0, Math.min(n - 1, i)); paintCards(page);
+    if (scroll && !showAll) { var dw = $('.deckwrap', page), r = dw.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) window.scrollTo({ top: window.scrollY + r.top - 78, behavior: RM ? 'auto' : 'smooth' }); }
+  }
+  document.addEventListener('click', function (e) {
+    var page = e.target.closest('.topic-page'); if (!page) return;
+    var s = e.target.closest('[data-step]'), g = e.target.closest('[data-go]'), a = e.target.closest('.allbtn'), t = e.target.closest('[data-try]');
+    if (s) go(page, page._idx + +s.dataset.step, true);
+    else if (g) go(page, +g.dataset.go, true);
+    else if (a) { showAll = !showAll; store(ALLKEY, showAll ? '1' : '0'); topics.forEach(function (p) { paintCards(p); }); }
+    else if (t) {
+      var idx = -1; $$('.card', page).some(function (c, k) { if (c.querySelector('pre[data-run], .runbox, .tool')) { idx = k; return true; } });
+      if (idx > -1) { go(page, idx, true); if (showAll) $$('.card', page)[idx].scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var tg = e.target; if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+    var page = $('.page.topic-page.on'); if (!page || showAll) return;
+    if (e.key === 'ArrowRight') { go(page, page._idx + 1, true); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { go(page, page._idx - 1, true); e.preventDefault(); }
+  });
+
+  /* ================= 5. hero background field (moving graph) ================= */
+  function CALM() { return document.documentElement.classList.contains('calm'); }
+  function HeroField(hero) {
+    var cv = document.createElement('canvas'); cv.className = 'field'; cv.setAttribute('aria-hidden', 'true');
+    hero.insertBefore(cv, hero.firstChild);
+    this.cv = cv; this.hero = hero; this.ctx = cv.getContext('2d'); this.t0 = 0; this.reset();
+  }
+  HeroField.prototype.reset = function () {
+    var r = this.hero.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(320, r.width); this.h = Math.max(200, r.height);
+    this.cv.width = this.w * dpr; this.cv.height = this.h * dpr; this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cols = Math.ceil(this.w / 120), rows = Math.ceil(this.h / 110), N = [], E = [];
+    for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) N.push({ x: (i + .5) * this.w / cols + (Math.random() - .5) * 60, y: (j + .5) * this.h / rows + (Math.random() - .5) * 50, d: Infinity });
+    N.forEach(function (a, ia) {
+      var near = N.map(function (b, ib) { return [ib, Math.hypot(a.x - b.x, a.y - b.y)]; }).filter(function (x) { return x[0] !== ia; }).sort(function (x, y) { return x[1] - y[1]; }).slice(0, 3);
+      near.forEach(function (nn) { if (nn[1] < 190 && !E.some(function (e) { return (e[0] === ia && e[1] === nn[0]) || (e[1] === ia && e[0] === nn[0]); })) E.push([ia, nn[0]]); });
+    });
+    var adj = N.map(function () { return []; }); E.forEach(function (e) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+    var s = Math.floor(Math.random() * N.length); if (N[s]) { N[s].d = 0; var q = [s]; while (q.length) { var u = q.shift(); adj[u].forEach(function (v) { if (N[v].d === Infinity) { N[v].d = N[u].d + 1; q.push(v); } }); } }
+    this.N = N; this.E = E; this.max = Math.max.apply(null, N.map(function (n) { return n.d === Infinity ? 0 : n.d; })); this.t0 = performance.now();
+  };
+  HeroField.prototype.draw = function (now) {
+    var c = this.ctx, N = this.N, step = 520, t = RM ? this.max + .9 : (now - this.t0) / step, wave = t, fade = this.max + 4;
+    if (!RM && t > fade + 3) { this.reset(); return; }
+    c.clearRect(0, 0, this.w, this.h);
+    this.E.forEach(function (e) {
+      var a = N[e[0]], b = N[e[1]], lit = Math.min(a.d, b.d) < wave - .4 && Math.max(a.d, b.d) <= wave;
+      c.strokeStyle = lit ? 'rgba(142,173,255,' + (t > fade ? .28 * Math.max(0, 1 - (t - fade) / 3) : .28) + ')' : 'rgba(238,242,243,.07)';
+      c.lineWidth = lit ? 1.4 : 1; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    });
+    N.forEach(function (n) {
+      var k = wave - n.d, r = 3.2, col = 'rgba(238,242,243,.14)';
+      if (n.d === 0) r = 5;
+      if (k >= 0 && k < 1) { col = 'rgba(142,173,255,' + (.85 - k * .4) + ')'; r = 4 + (1 - k) * 4; c.beginPath(); c.arc(n.x, n.y, 10 + k * 18, 0, 7); c.strokeStyle = 'rgba(142,173,255,' + (.35 * (1 - k)) + ')'; c.lineWidth = 1.2; c.stroke(); }
+      else if (k >= 1) col = 'rgba(102,189,177,' + (t > fade ? .45 * Math.max(0, 1 - (t - fade) / 3) : .45) + ')';
+      c.fillStyle = col; c.beginPath(); c.arc(n.x, n.y, r, 0, 7); c.fill();
+    });
+  };
+  var fields = [], rafOn = false;
+  function tick(now) {
+    var any = false;
+    fields.forEach(function (f) { if (f.hero.closest('.page').classList.contains('on') && f.hero.getBoundingClientRect().bottom > 0) { f.draw(now); any = true; } });
+    if (any && !RM && !document.hidden && !CALM()) requestAnimationFrame(tick); else rafOn = false;
+  }
+  function wakeFields() { if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }
+  window.addEventListener('scroll', wakeFields, { passive: true });
+  document.addEventListener('visibilitychange', wakeFields);
+  window.addEventListener('resize', function () { fields.forEach(function (f) { if (f.hero.closest('.page').classList.contains('on')) f.reset(); }); });
+  function ensureField(page) {
+    var hero = $('header.hero', page); if (!hero) return;
+    var f = hero.__f; if (!f) { f = hero.__f = new HeroField(hero); fields.push(f); } else f.reset();
+    wakeFields();
+  }
+
+  /* ================= 6. routing ================= */
+  var pages = $$('main > .page');
+  var current = null;
   function show() {
-    const id = decodeURIComponent(location.hash.slice(1)) || 'home';
-    let el = document.getElementById(id);
-    if (!el) { el = document.getElementById('home'); }
-    const page = el.classList.contains('page') ? el : el.closest('.page');
-    const changed = !page.classList.contains('on');
-    pages.forEach(p => p.classList.toggle('on', p === page));
-    $$('.nv').forEach(a => a.setAttribute('aria-current', a.dataset.page === page.id ? 'page' : 'false'));
-    $('#crumb').textContent = page.dataset.short ? page.dataset.num + ' · ' + page.dataset.short : (page.dataset.name || 'CSE 3313');
-    document.title = (page.dataset.short ? 'Content ' + page.dataset.num + ' · ' + page.dataset.short : page.dataset.name || 'Computer Architecture') + ' | CSE 3313 guide';
-    setSpy(page.classList.contains('chapter') ? page : null);
-    if (page === el) { window.scrollTo({ top: 0, behavior: 'instant' }); mark(''); }
-    else { requestAnimationFrame(() => { el.scrollIntoView({ block: 'start', behavior: changed ? 'instant' : 'smooth' }); }); mark(el.id); }
-    document.body.classList.remove('menu');
-    const cur = $('.nv[aria-current="page"]'); if (cur && changed) cur.scrollIntoView({ block: 'nearest' });
+    var id = decodeURIComponent(location.hash.slice(1)) || 'home';
+    var p = document.getElementById(id);
+    if (!p || !p.classList.contains('page')) { id = 'home'; p = homeEl; }
+    var changed = current !== id; current = id;
+    pages.forEach(function (x) { x.classList.toggle('on', x === p); });
+    var tab = p.classList.contains('topic-page') ? p.dataset.deck : p.id;
+    $$('#groups a').forEach(function (a) {
+      var on = a.dataset.tab === tab; a.setAttribute('aria-current', String(on));
+      if (on) { groups.scrollTo({ left: a.offsetLeft - groups.offsetLeft - groups.clientWidth / 2 + a.clientWidth / 2 }); }
+    });
+    document.title = (p.dataset.title || p.dataset.name || 'Computer Architecture') + ' | CSE 3313 guide';
+    if (p.classList.contains('topic-page')) { if (changed) p._idx = 0; paintCards(p); }
+    p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
+    ensureField(p);
+    if (changed) window.scrollTo(0, 0);
+    lastY = 0; setHidden(false); setTimeout(adaptNav, 80);
   }
-  window.addEventListener('hashchange', show);
 
-  /* ----- menu and theme ----- */
-  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu'));
-  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu'));
-  function theme(t) {
-    if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
-    $$('.theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
-    store(THEME, t);
+  /* ================= 7. floating nav: adapts to what is behind it, hides while scrolling down ================= */
+  var topBar = $('.top'), handle = $('.nav-handle'), lastY = 0;
+  function setHidden(h) { topBar.classList.toggle('hide', h); document.body.classList.toggle('nav-off', h); }
+  function adaptNav() {
+    var r = topBar.getBoundingClientRect(); if (r.bottom < 0) return;
+    var y = r.top + r.height / 2, d = 0, l = 0;
+    for (var i = 0; i < 7; i++) {
+      var x = r.left + r.width * (i + .5) / 7;
+      var el = (document.elementsFromPoint ? document.elementsFromPoint(x, y) : []).filter(function (e) { return !topBar.contains(e) && e !== handle && e !== document.documentElement && e !== document.body; })[0];
+      if (!el) continue;
+      if (el.closest('header.hero')) d++; else l++;
+    }
+    topBar.classList.toggle('light', d === 0 && l > 0);
+    topBar.classList.toggle('scrolled', window.scrollY > 10);
   }
-  $$('.theme button').forEach(b => b.addEventListener('click', () => theme(b.dataset.t)));
-  theme(store(THEME) || 'auto');
+  function onScroll() {
+    var y = window.scrollY;
+    if (y < 90) setHidden(false);
+    else if (Math.abs(y - lastY) > 6) { if (y > lastY) { if (!topBar.matches(':hover') && !topBar.querySelector(':focus-visible')) setHidden(true); } else setHidden(false); }
+    if (Math.abs(y - lastY) > 6 || y < 90) lastY = y;
+    adaptNav();
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', adaptNav);
+  handle.addEventListener('click', function () { setHidden(false); lastY = window.scrollY; });
+  topBar.addEventListener('focusin', function () { setHidden(false); });
 
-  refresh();
+  /* ================= 8. theme (paper, dark, charcoal) and background animation ================= */
+  function themeInit() {
+    var t = store(THEME); if (t === 'light' || t === 'dark' || t === 'black') document.documentElement.setAttribute('data-theme', t);
+    var btn = $('#themeBtn'), mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+    var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+    var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+    var BLACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
+    function cur() { return document.documentElement.getAttribute('data-theme') || (mq && mq.matches ? 'dark' : 'light'); }
+    var NEXT = { light: 'dark', dark: 'black', black: 'light' }, NAME = { light: 'paper', dark: 'dark', black: 'charcoal' };
+    function paint() {
+      var nx = NEXT[cur()] || 'dark';
+      btn.innerHTML = nx === 'light' ? SUN : nx === 'black' ? BLACK : MOON;
+      btn.setAttribute('aria-label', 'Switch to ' + NAME[nx] + ' theme'); btn.title = 'Theme: ' + NAME[cur()] + ' (next: ' + NAME[nx] + ')';
+    }
+    btn.addEventListener('click', function () { var nx = NEXT[cur()] || 'dark'; document.documentElement.setAttribute('data-theme', nx); store(THEME, nx); paint(); });
+    if (mq && mq.addEventListener) mq.addEventListener('change', paint);
+    paint();
+  }
+  function calmInit() {
+    var btn = $('#calmBtn');
+    var ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="9" r="1.6"/><circle cx="8" cy="17" r="1.6"/><circle cx="17" cy="18" r="1.6"/><path d="M6.4 6.6l4.2-1.2M13.5 5.6l4.1 2.6M5.8 8.4l1.6 7.1M9.6 17.2l5.8.7M18.6 10.5l-1.2 6"/></svg>';
+    var OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="9" r="1.6"/><circle cx="8" cy="17" r="1.6"/><circle cx="17" cy="18" r="1.6"/><path d="M3.5 3.5l17 17"/></svg>';
+    function paint() { var c = CALM(); btn.innerHTML = c ? OFF : ON; btn.setAttribute('aria-pressed', String(c)); btn.setAttribute('aria-label', c ? 'Turn background animation on' : 'Turn background animation off'); btn.title = c ? 'Background: off' : 'Background: on'; }
+    if (store(CALMKEY) === '1') document.documentElement.classList.add('calm');
+    btn.addEventListener('click', function () { var c = !CALM(); document.documentElement.classList.toggle('calm', c); store(CALMKEY, c ? '1' : '0'); paint(); if (!c) wakeFields(); });
+    paint();
+  }
+
+  /* ================= start ================= */
+  topics.forEach(paintCards);
+  themeInit(); calmInit(); refresh();
   if (window.CaTools) window.CaTools.init();
+  window.addEventListener('hashchange', show);
   show();
 })();

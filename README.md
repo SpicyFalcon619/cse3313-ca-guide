@@ -2,7 +2,7 @@
 
 **[Open the live guide](https://spicyfalcon619.github.io/cse3313-ca-guide/)**
 
-A study guide for CSE 3313 built entirely from Tasmin Sanjida's lecture slides, Content 01 to Content 09. Each deck is one chapter. Inside a chapter every sub-topic is numbered, tagged with the slides it comes from, and kept in slide order, so you can read it with the slide deck open beside it.
+A study guide for CSE 3313 built entirely from Tasmin Sanjida's lecture slides, Content 01 to Content 09. It uses the same navigation as the [CSE 3811 AI guide](https://spicyfalcon619.github.io/cse3811-ai-guide/): a floating top bar with one tab per deck, and a hero band on every page that lists the deck's sub-topics as chips. Each sub-topic is its own page, tagged with the slides it comes from and kept in slide order, so you can read it with the slide deck open beside it. Inside a page the content is a short run of one-idea cards that you step through with Next or the arrow keys, the way you step through slides.
 
 ## The nine decks
 
@@ -22,7 +22,8 @@ Two extra pages: an [exam cheat sheet](https://spicyfalcon619.github.io/cse3313-
 
 ## What is in each chapter
 
-- A "deck in five lines" summary, then numbered sub-topics with their slide numbers.
+- An overview page with a "deck in five lines" summary and the sub-topics in slide order, then one page per sub-topic (3.1, 3.2 and so on) made of cards.
+- Diagrams where the slides use them: the five components, a function call and return, loop shapes, an array in memory and the stack as it changes.
 - The slide's own examples, worked line by line.
 - Every MIPS listing can be stepped through: registers and memory change as it runs, and the starting values are editable.
 - Calculators for CPU time, weighted CPI, Amdahl's law, power and array addresses; an encoder and decoder; step-by-step multiplication and division.
@@ -57,7 +58,7 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | --- | --- |
 | `src/c01.html` to `src/c09.html` | One chapter per deck |
 | `src/home.html`, `src/cheat.html`, `src/lab.html` | The start page, cheat sheet and MIPS lab |
-| `src/shell.html`, `src/style.css`, `src/app.js` | Page frame, design, contents rail, routing and progress |
+| `src/shell.html`, `src/style.css`, `src/app.js` | Page frame, design, top navigation, hero bands, cards, routing and progress |
 | `src/tools.js` | Runnable listings, calculators, encoder and steppers |
 | `src/mipsrun.js`, `src/mips.js`, `src/perf.js`, `src/arith.js` | MIPS interpreter, encoder and decoder, performance maths, multiplication and division |
 | `build.py` | Builds `dist/index.html` |

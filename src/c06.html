@@ -14,6 +14,27 @@
 <section class="topic" id="c06-recipe" data-title="The anatomy of a loop" data-slides="2–3">
   <p>Slide 2 repeats the instruction table from Content 05: you need <code>lw</code>, <code>slt</code>/<code>slti</code>, <code>beq</code>/<code>bne</code>, <code>j</code> and <code>addi</code>. There is nothing new to learn, only a new way to arrange them.</p>
   <p>A loop repeats a block while a condition holds. In MIPS you build it from two jumps:</p>
+  <figure class="fig" aria-label="While and do-while loop shapes">
+    <svg viewBox="0 0 680 300" role="img" aria-label="A while loop tests first and jumps back at the bottom. A do-while loop runs the body first and tests last.">
+      <text class="cap" x="20" y="24">WHILE / FOR  (test first)</text>
+      <rect class="bx" x="60" y="44" width="150" height="34" rx="6"/><text x="135" y="66" text-anchor="middle">set up</text>
+      <path class="ar" d="M135 78 V100"/>
+      <path class="dm" d="M135 100 L205 134 L135 168 L65 134 Z"/><text x="135" y="139" text-anchor="middle">test</text>
+      <path class="ar" d="M205 134 H270"/><text class="lb" x="238" y="126" text-anchor="middle">false</text><rect class="ok" x="270" y="116" width="70" height="36" rx="6"/><text x="305" y="139" text-anchor="middle">Exit</text>
+      <path class="ar" d="M135 168 V196"/><text class="lb" x="146" y="186">true</text>
+      <rect class="hl" x="60" y="196" width="150" height="34" rx="6"/><text x="135" y="218" text-anchor="middle">body + update</text>
+      <path class="ar" d="M60 213 H34 V134 H65"/><text class="lb" x="22" y="258">j Loop</text>
+      <text class="cap" x="380" y="24">DO-WHILE  (test last)</text>
+      <rect class="bx" x="440" y="44" width="150" height="34" rx="6"/><text x="515" y="66" text-anchor="middle">set up</text>
+      <path class="ar" d="M515 78 V100"/>
+      <rect class="hl" x="440" y="100" width="150" height="34" rx="6"/><text x="515" y="122" text-anchor="middle">body + update</text>
+      <path class="ar" d="M515 134 V156"/>
+      <path class="dm" d="M515 156 L585 190 L515 224 L445 190 Z"/><text x="515" y="195" text-anchor="middle">test</text>
+      <path class="ar" d="M445 190 H410 V117 H440"/><text class="lb" x="395" y="260">true: bne ... Loop</text>
+      <path class="ar" d="M585 190 H630"/><text class="lb" x="607" y="180" text-anchor="middle">false</text><rect class="ok" x="630" y="172" width="46" height="36" rx="6"/><text x="653" y="195" text-anchor="middle">Exit</text>
+    </svg>
+    <figcaption>While and for: the exit branch is at the top and a plain jump goes back. Do-while: the body always runs once, and the branch at the bottom goes back when the condition is true.</figcaption>
+  </figure>
   <table class="t">
     <thead><tr><th>Part</th><th>While / for loop (test first)</th><th>Do-while loop (test last)</th></tr></thead>
     <tbody>

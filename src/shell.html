@@ -16,19 +16,15 @@
 </style>
 </head>
 <body>
-<div class="topbar"><button type="button" id="menuBtn" aria-label="Open the contents">Contents</button><b id="crumb">CSE 3313</b></div>
-<div class="scrim"></div>
-<aside class="rail" aria-label="Contents">
-  <a class="brand" href="#home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#8EADFF"/><rect x="10" y="10" width="12" height="12" rx="2" fill="none" stroke="#16223A" stroke-width="2"/><path d="M13 7v3m6-3v3M13 22v3m6-3v3M7 13h3m-3 6h3m12-6h3m-3 6h3" stroke="#16223A" stroke-width="1.6" stroke-linecap="round"/></svg>
-    <span><b>Computer Architecture</b><small>CSE 3313 · study guide</small></span>
-  </a>
-  <nav class="nav" id="nav" aria-label="Decks and sub-topics"></nav>
-  <div class="rail-foot">
-    <div class="prog"><span id="progT"></span><i><b id="progB"></b></i></div>
-    <div class="theme" role="group" aria-label="Theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Paper</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
-  </div>
-</aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs></svg>
+<header class="top" role="banner">
+  <a class="crest" href="#home" aria-label="CSE 3313 Computer Architecture guide, start page"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#8EADFF"/><rect x="10" y="10" width="12" height="12" rx="2" fill="none" stroke="#16223A" stroke-width="2"/><path d="M13 7v3m6-3v3M13 22v3m6-3v3M7 13h3m-3 6h3m12-6h3m-3 6h3" stroke="#16223A" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+  <nav class="groups" id="groups" aria-label="Decks"></nav>
+  <div class="prog" title="Topics marked as understood"><i><b id="progB"></b></i><span id="progT"></span></div>
+  <button id="calmBtn" class="tbtn" type="button" aria-pressed="false" aria-label="Turn background animation off"></button>
+  <button id="themeBtn" class="tbtn" type="button" aria-label="Switch theme"></button>
+</header>
+<button class="nav-handle" type="button" aria-label="Show navigation"></button>
 <main>
 <!--HOME-->
 <!--CHAPTERS-->
