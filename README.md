@@ -1,53 +1,70 @@
 # CSE 3313 · Computer Architecture Study Guide
 
-**[Open the live Computer Architecture guide](https://spicyfalcon619.github.io/cse3313-ca-guide/)**
+**[Open the live guide](https://spicyfalcon619.github.io/cse3313-ca-guide/)**
 
-A beginner study guide for the CSE 3313 midterm. Learn how a processor runs instructions, work through performance calculations, then use MIPS to write and trace small programs.
+A study guide for CSE 3313 built entirely from Tasmin Sanjida's lecture slides, Content 01 to Content 09. Each deck is one chapter. Inside a chapter every sub-topic is numbered, tagged with the slides it comes from, and kept in slide order, so you can read it with the slide deck open beside it.
 
-## Study by topic
+## The nine decks
 
-| Topic | Where to start |
+| Deck | Topics (in slide order) |
 | --- | --- |
-| Computer and MIPS basics | [CPU, registers and memory](https://spicyfalcon619.github.io/cse3313-ca-guide/#earlier) · [First MIPS instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-registers) · [Binary, bits and bytes](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-bits) |
-| Processor performance | [Performance study order](https://spicyfalcon619.github.io/cse3313-ca-guide/#performance-review) · [CPI](https://spicyfalcon619.github.io/cse3313-ca-guide/#s-cpi) · [Power](https://spicyfalcon619.github.io/cse3313-ca-guide/#s-power) · [Amdahl’s law](https://spicyfalcon619.github.io/cse3313-ca-guide/#s-amdahl) |
-| Memory and control flow | [Arrays and word addresses](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-arrays) · [Branches](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-branches) · [Loops](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-loops) |
-| Functions and the stack | [Arguments and return addresses](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-call) · [Stack frames](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-stack) · [Recursion](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-recursion) |
-| Machine language | [R, I and J formats](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-encode) · [Instruction encoder and decoder](https://spicyfalcon619.github.io/cse3313-ca-guide/#mips-machine) |
-| Computer arithmetic | [Binary multiplication](https://spicyfalcon619.github.io/cse3313-ca-guide/#midterm-multiply) · [Restoring binary division](https://spicyfalcon619.github.io/cse3313-ca-guide/#binary-division) |
+| [01 · Introduction](https://spicyfalcon619.github.io/cse3313-ca-guide/#c01) | Course map, software and hardware, the operating system, compiler and assembler, the five components, SRAM and DRAM |
+| [02 · MIPS basics](https://spicyfalcon619.github.io/cse3313-ca-guide/#c02) | ISA and RISC, the three-operand format, the 32 registers, the instruction table, first translations |
+| [03 · Performance 1](https://spicyfalcon619.github.io/cse3313-ca-guide/#c03) | Response time and throughput, relative performance, CPU time, the clock, CPI and weighted CPI |
+| [04 · Performance 2](https://spicyfalcon619.github.io/cse3313-ca-guide/#c04) | Power and the power wall, multicore, Amdahl's law (five examples), the MIPS-rate pitfall |
+| [05 · Memory and branches](https://spicyfalcon619.github.io/cse3313-ca-guide/#c05) | Shifts, arrays with `lw` and `sw`, spilling, `beq`, `bne`, `slt`, `j`, `jal`, `jr` |
+| [06 · Loops](https://spicyfalcon619.github.io/cse3313-ca-guide/#c06) | While, for and do-while loops, remainder by a power of two |
+| [07 · Functions and stack](https://spicyfalcon619.github.io/cse3313-ca-guide/#c07) | Argument and result registers, `jal` and `jr`, the 11-step Practice 2, spilling to the stack |
+| [08 · Machine language](https://spicyfalcon619.github.io/cse3313-ca-guide/#c08) | R, I and J formats, lookup tables, every encoding from the slides |
+| [09 · Arithmetic](https://spicyfalcon619.github.io/cse3313-ca-guide/#c09) | Shift-and-add multiplication, the optimised multiplier, restoring division |
 
-Follow the [midterm study path](https://spicyfalcon619.github.io/cse3313-ca-guide/#midterm) to move from Foundations through Performance, MIPS and Arithmetic. Try [mixed midterm practice](https://spicyfalcon619.github.io/cse3313-ca-guide/#midterm-practice), trace examples in the [simulator lab](https://spicyfalcon619.github.io/cse3313-ca-guide/#ct2-simulator), and practise on [solved past midterms](https://spicyfalcon619.github.io/cse3313-ca-guide/#s-past).
+Two extra pages: an [exam cheat sheet](https://spicyfalcon619.github.io/cse3313-ca-guide/#cheat) (formulas, registers, opcodes, code patterns, and the slide errors to watch for) and a [MIPS lab](https://spicyfalcon619.github.io/cse3313-ca-guide/#lab) for running your own programs.
 
-Worked examples draw on lecture materials, including Tasmin Sanjida’s slides, class tests and the course textbook. The relevant lessons credit their sources.
+## What is in each chapter
 
-The guide runs in your browser. It saves your progress and your choice of paper, dark or charcoal theme on that device.
+- A "deck in five lines" summary, then numbered sub-topics with their slide numbers.
+- The slide's own examples, worked line by line.
+- Every MIPS listing can be stepped through: registers and memory change as it runs, and the starting values are editable.
+- Calculators for CPU time, weighted CPI, Amdahl's law, power and array addresses; an encoder and decoder; step-by-step multiplication and division.
+- Amber "slide note" boxes where a slide has a typo or leaves a question unanswered, and teal "beyond the slides" boxes where this guide adds something the slide does not say.
+- "Check yourself" questions with hidden answers, and a per-topic "understood" tick saved in your browser.
 
 ## Build and test locally
 
-Use Python 3.12 or later and Node.js 24. The build and tests use their standard libraries.
+Python 3.12 or later and Node.js 24. Neither needs any packages.
 
 ```sh
 node --test 'tests/*.test.js'
 python build.py
 ```
 
-Open `dist/index.html` in your browser. The build bundles the lessons, styles and scripts into that one file.
+Open `dist/index.html`. The build inlines the styles, chapters and scripts into that one file.
+
+## How the answers are checked
+
+The tests run every runnable MIPS listing in the chapters and compare the result with the answer the page states. They also check each encoding against the slides, and every performance, Amdahl, power, multiplication and division number.
+
+| Test | Checks |
+| --- | --- |
+| `tests/examples.test.js` | Every `data-run` listing in `src/c0*.html` and the expected registers and memory |
+| `tests/encoding.test.js` | R, I and J encodings from Content 08, including the decoder |
+| `tests/performance.test.js` | Contents 03 and 04: CPU time, CPI, power ratio, Amdahl, MIPS rate |
+| `tests/arithmetic.test.js` | Content 09: both multipliers and restoring division, with the step tables |
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/arithmetic.html` | Restoring binary division lesson |
-| `src/pages.html`, `src/ct2-*.html`, `src/midterm-review.html` | Topic lessons, worked questions and the midterm study path |
-| `src/engine.js`, `src/practice.js` | Performance calculations, drills and quiz |
-| `src/mips.js`, `src/mips-ui.js` | MIPS instruction fields, memory and stack traces, and visualisers |
-| `src/style.css`, `src/ui.js`, `src/dropdown.js` | Themes, navigation and browser interactions |
-| `tests/`, `build.py` | Checks against the course examples and the static HTML build |
-
-The tests check calculations and instruction encodings against worked examples from the lecture slides, class tests and course textbook. The call visualiser follows the lecture model in which `jal` saves `PC + 4`.
+| `src/c01.html` to `src/c09.html` | One chapter per deck |
+| `src/home.html`, `src/cheat.html`, `src/lab.html` | The start page, cheat sheet and MIPS lab |
+| `src/shell.html`, `src/style.css`, `src/app.js` | Page frame, design, contents rail, routing and progress |
+| `src/tools.js` | Runnable listings, calculators, encoder and steppers |
+| `src/mipsrun.js`, `src/mips.js`, `src/perf.js`, `src/arith.js` | MIPS interpreter, encoder and decoder, performance maths, multiplication and division |
+| `build.py` | Builds `dist/index.html` |
 
 ## GitHub Pages
 
-The [Pages workflow](.github/workflows/pages.yml) runs on manual dispatch. It runs the tests, builds `dist/index.html`, and publishes the result. [Deployment history](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml)
+The [Pages workflow](.github/workflows/pages.yml) runs on manual dispatch. It runs the tests, builds `dist/index.html` and publishes it.
 
 ## Author
 

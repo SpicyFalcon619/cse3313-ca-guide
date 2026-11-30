@@ -1,0 +1,134 @@
+<section class="page" id="cheat" data-name="Exam cheat sheet">
+  <header class="c-head"><div class="col"><div class="kick">Reference</div><h1>Exam cheat sheet</h1><p class="lede">Everything from Tasmin Sanjida's nine decks that you would want on one page: formulas, registers, instructions, code patterns and the slide errors to watch for.</p></div></header>
+  <div class="col cheat" style="padding-bottom:40px">
+
+    <h2>Performance <small style="font:500 13px var(--mono);color:var(--muted)">Contents 03 and 04</small></h2>
+    <table class="t">
+      <thead><tr><th>Quantity</th><th>Formula</th><th>Topic</th></tr></thead>
+      <tbody>
+        <tr><td>Performance</td><td>1 ÷ execution time</td><td><a href="#c03-relative">3.2</a></td></tr>
+        <tr><td>"A is n times faster than B"</td><td>n = time of B ÷ time of A</td><td><a href="#c03-relative">3.2</a></td></tr>
+        <tr><td>Elapsed time</td><td>CPU time + I/O time + OS overhead + waiting time</td><td><a href="#c03-time">3.3</a></td></tr>
+        <tr><td>Clock period / rate</td><td>period = 1 ÷ rate; 4 GHz = 0.25 ns = 250 ps</td><td><a href="#c03-clock">3.4</a></td></tr>
+        <tr><td>CPU time</td><td>cycles ÷ clock rate = cycles × period</td><td><a href="#c03-cputime">3.5</a></td></tr>
+        <tr><td>Clock cycles</td><td>instruction count × CPI = Σ (CPI<sub>i</sub> × IC<sub>i</sub>)</td><td><a href="#c03-cpi">3.7</a>, <a href="#c03-weighted">3.9</a></td></tr>
+        <tr><td>CPU time (full)</td><td>IC × CPI × cycle time = IC × CPI ÷ clock rate</td><td><a href="#c03-cpi">3.7</a></td></tr>
+        <tr><td>Average CPI</td><td>total cycles ÷ total instructions</td><td><a href="#c03-weighted">3.9</a></td></tr>
+        <tr><td>Dynamic power</td><td>C × V² × f. Use new ÷ old ratios; a 15% cut is 0.85</td><td><a href="#c04-power">4.2</a>, <a href="#c04-reduce">4.3</a></td></tr>
+        <tr><td>Amdahl's law</td><td>T<sub>improved</sub> = T<sub>affected</sub> ÷ factor + T<sub>unaffected</sub></td><td><a href="#c04-amdahl">4.6</a></td></tr>
+        <tr><td>Factor for a target time</td><td>factor = T<sub>affected</sub> ÷ (target − T<sub>unaffected</sub>); impossible if target ≤ T<sub>unaffected</sub></td><td><a href="#c04-ex45">4.9</a></td></tr>
+        <tr><td>Best overall speedup</td><td>T<sub>original</sub> ÷ T<sub>unaffected</sub></td><td><a href="#c04-amdahl">4.6</a></td></tr>
+        <tr><td>MIPS rate</td><td>IC ÷ (time × 10<sup>6</sup>) = clock rate ÷ (CPI × 10<sup>6</sup>)</td><td><a href="#c04-mips">4.10</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Registers <small style="font:500 13px var(--mono);color:var(--muted)">Content 02</small></h2>
+    <table class="t">
+      <thead><tr><th>$zero</th><th>$at</th><th>$v0–$v1</th><th>$a0–$a3</th><th>$t0–$t7</th><th>$s0–$s7</th><th>$t8–$t9</th><th>$k0–$k1</th><th>$gp</th><th>$sp</th><th>$fp</th><th>$ra</th></tr></thead>
+      <tbody><tr><td class="n">0</td><td class="n">1</td><td class="n">2–3</td><td class="n">4–7</td><td class="n">8–15</td><td class="n">16–23</td><td class="n">24–25</td><td class="n">26–27</td><td class="n">28</td><td class="n">29</td><td class="n">30</td><td class="n">31</td></tr>
+      <tr><td>always 0</td><td>assembler</td><td>results</td><td>arguments</td><td>temporaries</td><td>saved</td><td>more temps</td><td>kernel</td><td>global ptr</td><td>stack ptr</td><td>frame ptr</td><td>return addr</td></tr></tbody>
+    </table>
+
+    <h2>Instructions with their machine codes <small style="font:500 13px var(--mono);color:var(--muted)">Contents 02, 05, 08</small></h2>
+    <table class="t">
+      <thead><tr><th>Instruction</th><th>Type</th><th class="n">Opcode</th><th class="n">Funct</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>add rd, rs, rt</code></td><td>R</td><td class="n">0</td><td class="n">32</td><td>rd = rs + rt</td></tr>
+        <tr><td><code>sub rd, rs, rt</code></td><td>R</td><td class="n">0</td><td class="n">34</td><td>rd = rs − rt</td></tr>
+        <tr><td><code>and rd, rs, rt</code></td><td>R</td><td class="n">0</td><td class="n">36</td><td>bitwise AND</td></tr>
+        <tr><td><code>or rd, rs, rt</code></td><td>R</td><td class="n">0</td><td class="n">37</td><td>bitwise OR</td></tr>
+        <tr><td><code>nor rd, rs, rt</code></td><td>R</td><td class="n">0</td><td class="n">39</td><td>rd = ~(rs | rt); NOT is nor with $zero</td></tr>
+        <tr><td><code>slt rd, rs, rt</code></td><td>R</td><td class="n">0</td><td class="n">42</td><td>rd = 1 if rs &lt; rt, else 0</td></tr>
+        <tr><td><code>sll rd, rt, shamt</code></td><td>R</td><td class="n">0</td><td class="n">0</td><td>rd = rt × 2<sup>shamt</sup></td></tr>
+        <tr><td><code>srl rd, rt, shamt</code></td><td>R</td><td class="n">0</td><td class="n">2</td><td>rd = rt ÷ 2<sup>shamt</sup> (logical)</td></tr>
+        <tr><td><code>jr rs</code></td><td>R</td><td class="n">0</td><td class="n">8</td><td>PC = rs (return: <code>jr $ra</code>)</td></tr>
+        <tr><td><code>addi rt, rs, imm</code></td><td>I</td><td class="n">8</td><td class="n">–</td><td>rt = rs + imm (imm may be negative: no subi)</td></tr>
+        <tr><td><code>andi rt, rs, imm</code></td><td>I</td><td class="n">12</td><td class="n">–</td><td>rt = rs &amp; imm</td></tr>
+        <tr><td><code>ori rt, rs, imm</code></td><td>I</td><td class="n">13</td><td class="n">–</td><td>rt = rs | imm</td></tr>
+        <tr><td><code>slti rt, rs, imm</code></td><td>I</td><td class="n">10*</td><td class="n">–</td><td>rt = 1 if rs &lt; imm, else 0</td></tr>
+        <tr><td><code>lw rt, offset(rs)</code></td><td>I</td><td class="n">35</td><td class="n">–</td><td>rt = Memory[rs + offset]; offset in bytes</td></tr>
+        <tr><td><code>sw rt, offset(rs)</code></td><td>I</td><td class="n">43</td><td class="n">–</td><td>Memory[rs + offset] = rt</td></tr>
+        <tr><td><code>beq rs, rt, label</code></td><td>I</td><td class="n">4</td><td class="n">–</td><td>branch if rs == rt; field = distance ÷ 4</td></tr>
+        <tr><td><code>bne rs, rt, label</code></td><td>I</td><td class="n">5</td><td class="n">–</td><td>branch if rs != rt; field = distance ÷ 4</td></tr>
+        <tr><td><code>j address</code></td><td>J</td><td class="n">2</td><td class="n">–</td><td>PC = address; field = address ÷ 4</td></tr>
+        <tr><td><code>jal address</code></td><td>J</td><td class="n">3</td><td class="n">–</td><td>$ra = PC + 4; PC = address</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--muted);font-size:15px">* slti is not on slide 7; the textbook gives opcode 10.</p>
+    <div class="bits r2" style="grid-template-columns: 6fr 5fr 5fr 5fr 5fr 6fr"><div><small>R-type</small><b>op</b></div><div><small>5</small><b>rs</b></div><div><small>5</small><b>rt</b></div><div><small>5</small><b>rd</b></div><div><small>5</small><b>shamt</b></div><div><small>6</small><b>funct</b></div></div>
+    <div class="bits" style="grid-template-columns: 6fr 5fr 5fr 16fr"><div><small>I-type</small><b>op</b></div><div><small>5</small><b>rs</b></div><div><small>5</small><b>rt</b></div><div><small>16</small><b>constant or address</b></div></div>
+    <div class="bits" style="grid-template-columns: 6fr 26fr"><div><small>J-type</small><b>op</b></div><div><small>26</small><b>address</b></div></div>
+
+    <h2>Code patterns</h2>
+    <div class="grid2">
+      <div>
+        <h3>Array element</h3>
+        <pre class="code">arr[i] is at base + i*4
+constant i:  lw $t0, 4*i($s0)
+variable i:  sll $t1, $s1, 2
+             add $t1, $s0, $t1
+             lw  $t0, 0($t1)</pre>
+        <h3>Comparisons</h3>
+        <pre class="code">a &lt; b   slt $t,a,b ; bne $t,$zero,TRUE
+a &gt; b   slt $t,b,a ; bne $t,$zero,TRUE
+a &lt;= b  slt $t,b,a ; beq $t,$zero,TRUE
+a &gt;= b  slt $t,a,b ; beq $t,$zero,TRUE</pre>
+        <h3>Remainder by 2<sup>n</sup></h3>
+        <pre class="code">srl $t0, $a, n
+sll $t0, $t0, n
+sub $r, $a, $t0</pre>
+      </div>
+      <div>
+        <h3>While / for loop</h3>
+        <pre class="code">Loop: slt $t,i,limit
+      beq $t,$zero,Exit
+      ...body, update...
+      j   Loop
+Exit:</pre>
+        <h3>Do-while loop</h3>
+        <pre class="code">Loop: ...body, update...
+      slt $t,i,limit
+      bne $t,$zero,Loop</pre>
+        <h3>Function call and stack frame</h3>
+        <pre class="code">caller:  add $a0,x,$zero   # args
+         jal func           # $ra = PC+4
+         add z,$v0,$zero    # result
+func:    addi $sp,$sp,-4n   # n regs
+         sw $s0,4(n-1)($sp) ... sw $s3,0($sp)
+         ...body...
+         add $v0,f,$zero
+         lw ... ; addi $sp,$sp,4n
+         jr $ra</pre>
+      </div>
+    </div>
+
+    <h2>Arithmetic <small style="font:500 13px var(--mono);color:var(--muted)">Content 09</small></h2>
+    <table class="t">
+      <thead><tr><th>Algorithm</th><th>One repetition (repeated n times)</th></tr></thead>
+      <tbody>
+        <tr><td>Basic multiply</td><td>If Multiplier0 = 1, product += multiplicand. Shift multiplicand left. Shift multiplier right.</td></tr>
+        <tr><td>Optimised multiply</td><td>If Product0 = 1, add multiplicand to the left half of the product. Shift the product right. (Multiplier starts in the right half.)</td></tr>
+        <tr><td>Restoring divide</td><td>A = 0, M = divisor, Q = dividend. Shift A:Q left. A −= M. If A &lt; 0: Q0 = 0 and A += M, else Q0 = 1. Quotient in Q, remainder in A.</td></tr>
+        <tr><td>Sizes</td><td>Product length = sum of operand lengths. n-bit operands give an n-bit quotient and remainder. Check for a zero divisor first.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Slide errors to know about</h2>
+    <p>These are places where a slide has a typo or leaves something unanswered. Each is marked with an amber box in its topic.</p>
+    <table class="t">
+      <thead><tr><th>Where</th><th>What the slide says</th><th>What is right</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#c05-array">5.4</a> · Content 05 slide 13</td><td><code>lw $t1, $t0($s1)</code></td><td>Not valid MIPS. Add first (<code>add $t1, $s1, $t0</code>), then <code>lw $t2, 0($t1)</code>.</td></tr>
+        <tr><td><a href="#c05-if">5.6</a> · Content 05 slides 17–18</td><td>Result in <code>$s3</code>, code writes <code>$s2</code>; a comment says "sumup"</td><td>Use <code>$s3</code>; the label is <code>if</code>.</td></tr>
+        <tr><td><a href="#c06-while">6.2</a> · Content 06 slide 6</td><td><code>slt $t2, $s0, $t1</code> then branch to k++</td><td>That tests i &lt; 10, the opposite of the C <code>i &gt; 10</code>. Use <code>slt $t2, $t1, $s0</code>.</td></tr>
+        <tr><td><a href="#c07-p2b">7.7</a> · Content 07 slides 26–35</td><td><code>addi $s3, $zero, 20</code> for c</td><td>The C says <code>c = 30</code>. With 30 the function returns 38.</td></tr>
+        <tr><td><a href="#c08-iex">8.6</a> · Content 08 slide 14</td><td>bne $s1, $s2 with rs = $s2, rt = $s1</td><td>Written order puts $s1 in rs: 5 | 17 | 18 | 25. Both behave the same.</td></tr>
+        <tr><td><a href="#c08-i">8.5</a> · Content 08 slide 12</td><td>Maximum offset is 32767 words = 131068 bytes</td><td>True for the branch field (counted in words). A <code>lw</code>/<code>sw</code> offset is in bytes: −32768 to 32767.</td></tr>
+        <tr><td><a href="#c08-j">8.8</a> · Content 08 slide 20</td><td>jal 10000 binary <code>…010011100010</code></td><td>That equals 1250. The field for 2500 is <code>00000000000000100111000100</code>.</td></tr>
+        <tr><td><a href="#c04-ex3">4.8</a> · Content 04 slide 14</td><td>"reduced by 20"</td><td>The working treats it as a factor of 20 (80 ÷ 20 = 4 ns).</td></tr>
+        <tr><td><a href="#c04-ex45">4.9</a> · Content 04 slide 18</td><td>No answer printed</td><td>Can't be done: the unaffected 60 ns exceeds the target 53.3 ns.</td></tr>
+        <tr><td><a href="#c02-table">2.4</a> · Content 02 slide 7</td><td>srl example printed <code>$$s1</code></td><td><code>srl $s1, $s2, 10</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

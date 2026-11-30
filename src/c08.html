@@ -1,0 +1,304 @@
+<article class="page chapter" id="c08" data-num="08" data-title="MIPS Machine Language" data-short="Machine language" data-lede="How every MIPS instruction becomes exactly 32 bits, in three layouts: R, I and J." data-meta="Week 06 · 22 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li>Every MIPS instruction is <b>32 bits</b>, in one of three formats: <b>R</b> (register), <b>I</b> (immediate) or <b>J</b> (jump).</li>
+    <li><b>R:</b> op 6 | rs 5 | rt 5 | rd 5 | shamt 5 | funct 6. The opcode is 0 and <b>funct</b> picks the operation.</li>
+    <li><b>I:</b> op 6 | rs 5 | rt 5 | constant or address 16. Used for <code>lw, sw, addi, andi, ori, beq, bne</code>.</li>
+    <li><b>J:</b> op 6 | address 26. Used for <code>j</code> and <code>jal</code>; the address is the target ÷ 4.</li>
+    <li>To encode: find the format, look up opcode and function code, convert registers to numbers, write each field in binary at its width.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c08-types" data-title="The three instruction types" data-slides="2–3">
+  <p>Slide 2 is the "machine language" table: each instruction with its format and a worked example of the fields. Slide 3 sorts the instructions into three types by their layout.</p>
+  <table class="t">
+    <thead><tr><th>Type</th><th>Short for</th><th>Used by</th><th>Instructions on the slide</th></tr></thead>
+    <tbody>
+      <tr><td><b>R</b></td><td>Register</td><td>Instructions that work mainly with registers</td><td><code>add, sub, and, or, nor, sll, srl, slt, jr</code></td></tr>
+      <tr><td><b>I</b></td><td>Immediate</td><td>Constants (immediates) or memory addresses together with registers</td><td><code>lw, sw, andi, ori, addi, beq, bne</code></td></tr>
+      <tr><td><b>J</b></td><td>Jump</td><td>Direct jumps to a target address</td><td><code>j, jal</code></td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><b class="lab">Quick test</b><p>Does it have a constant or an offset in its operands? Then it is I-type. Does it name a label or address with no register? J-type. Three registers or <code>jr</code>? R-type. The odd ones: the shifts <code>sll</code> and <code>srl</code> have a constant but are <b>R-type</b> (the constant goes in the shamt field), and <code>slti</code> (not on the slide) is I-type.</p></div>
+  <div class="bits r2" style="grid-template-columns: 6fr 5fr 5fr 5fr 5fr 6fr"><div><small>R-type</small><b>op</b></div><div><small>5</small><b>rs</b></div><div><small>5</small><b>rt</b></div><div><small>5</small><b>rd</b></div><div><small>5</small><b>shamt</b></div><div><small>6</small><b>funct</b></div></div>
+  <div class="bits" style="grid-template-columns: 6fr 5fr 5fr 16fr"><div><small>I-type</small><b>op</b></div><div><small>5</small><b>rs</b></div><div><small>5</small><b>rt</b></div><div><small>16</small><b>constant or address</b></div></div>
+  <div class="bits" style="grid-template-columns: 6fr 26fr"><div><small>J-type</small><b>op</b></div><div><small>26</small><b>address</b></div></div>
+  <p style="color:var(--muted);font-size:15px">All three add up to 6 + 5 + 5 + 5 + 5 + 6 = 6 + 5 + 5 + 16 = 6 + 26 = 32 bits.</p>
+</section>
+
+<section class="topic" id="c08-tables" data-title="The lookup tables: opcodes, function codes, register numbers" data-slides="6–7">
+  <p>Encoding is mostly looking things up. Slide 7 gives the two tables you need. They are printed on the exam paper only if the question says so, so it is worth being able to rebuild them.</p>
+  <div class="grid2">
+    <div>
+      <h3>(a) Machine codes</h3>
+      <table class="t">
+        <thead><tr><th>Instruction</th><th class="n">Opcode</th><th class="n">Function code</th></tr></thead>
+        <tbody>
+          <tr><td>add</td><td class="n">0</td><td class="n">32</td></tr>
+          <tr><td>sub</td><td class="n">0</td><td class="n">34</td></tr>
+          <tr><td>and</td><td class="n">0</td><td class="n">36</td></tr>
+          <tr><td>or</td><td class="n">0</td><td class="n">37</td></tr>
+          <tr><td>nor</td><td class="n">0</td><td class="n">39</td></tr>
+          <tr><td>sll</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>srl</td><td class="n">0</td><td class="n">2</td></tr>
+          <tr><td>slt</td><td class="n">0</td><td class="n">42</td></tr>
+          <tr><td>jr</td><td class="n">0</td><td class="n">8</td></tr>
+          <tr><td>lw</td><td class="n">35</td><td class="n">–</td></tr>
+          <tr><td>sw</td><td class="n">43</td><td class="n">–</td></tr>
+          <tr><td>addi</td><td class="n">8</td><td class="n">–</td></tr>
+          <tr><td>andi</td><td class="n">12</td><td class="n">–</td></tr>
+          <tr><td>ori</td><td class="n">13</td><td class="n">–</td></tr>
+          <tr><td>beq</td><td class="n">4</td><td class="n">–</td></tr>
+          <tr><td>bne</td><td class="n">5</td><td class="n">–</td></tr>
+          <tr><td>j</td><td class="n">2</td><td class="n">–</td></tr>
+          <tr><td>jal</td><td class="n">3</td><td class="n">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>(b) Register numbers</h3>
+      <table class="t">
+        <thead><tr><th>Name</th><th class="n">Number</th></tr></thead>
+        <tbody>
+          <tr><td>$zero</td><td class="n">0</td></tr>
+          <tr><td>$at</td><td class="n">1</td></tr>
+          <tr><td>$v0–$v1</td><td class="n">2–3</td></tr>
+          <tr><td>$a0–$a3</td><td class="n">4–7</td></tr>
+          <tr><td>$t0–$t7</td><td class="n">8–15</td></tr>
+          <tr><td>$s0–$s7</td><td class="n">16–23</td></tr>
+          <tr><td>$t8–$t9</td><td class="n">24–25</td></tr>
+          <tr><td>$k0–$k1</td><td class="n">26–27</td></tr>
+          <tr><td>$gp</td><td class="n">28</td></tr>
+          <tr><td>$sp</td><td class="n">29</td></tr>
+          <tr><td>$fp</td><td class="n">30</td></tr>
+          <tr><td>$ra</td><td class="n">31</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="box key"><b class="lab">The pattern in the opcode column</b><p>Every R-type instruction has opcode <b>0</b>; its function code says which one. Every other instruction has its own opcode. Notice that <code>j</code> (2) and <code>srl</code>'s function code (2) are different fields, so no clash.</p></div>
+  <div class="box warn"><b class="lab">Slide note</b><p>Slide 7 does not list <code>slti</code>. It is I-type, and the textbook gives its opcode as 10. Slide 6 (a second printing of the register table) is identical to slide 7(b) with the usage column added: <code>$zero</code> the constant 0, <code>$v</code> results, <code>$a</code> arguments, <code>$t</code> temporaries, <code>$s</code> saved, <code>$gp</code> global pointer, <code>$sp</code> stack pointer, <code>$fp</code> frame pointer, <code>$ra</code> return address.</p></div>
+</section>
+
+<section class="topic" id="c08-r" data-title="R-type: the six fields" data-slides="4–5">
+  <div class="bits r2" style="grid-template-columns: 6fr 5fr 5fr 5fr 5fr 6fr"><div><small>6 bits</small><b>op</b></div><div><small>5 bits</small><b>rs</b></div><div><small>5 bits</small><b>rt</b></div><div><small>5 bits</small><b>rd</b></div><div><small>5 bits</small><b>shamt</b></div><div><small>6 bits</small><b>funct</b></div></div>
+  <table class="t">
+    <thead><tr><th>Field</th><th>Meaning (slide 4)</th></tr></thead>
+    <tbody>
+      <tr><td><b>op</b></td><td>The basic operation of the instruction, traditionally called the <b>opcode</b>.</td></tr>
+      <tr><td><b>rs</b></td><td>The <b>first register source</b> operand.</td></tr>
+      <tr><td><b>rt</b></td><td>The <b>second register source</b> operand.</td></tr>
+      <tr><td><b>rd</b></td><td>The <b>register destination</b> operand. It gets the result.</td></tr>
+      <tr><td><b>shamt</b></td><td><b>Shift amount.</b> Zero except for shifts.</td></tr>
+      <tr><td><b>funct</b></td><td><b>Function.</b> Selects the specific variant of the operation in the op field; sometimes called the function code.</td></tr>
+    </tbody>
+  </table>
+  <h3>What is the highest value of shamt? (slide 5)</h3>
+  <p>A field of n bits holds the values 0 to 2<sup>n</sup> − 1. shamt has 5 bits, so the highest value is 2<sup>5</sup> − 1 = <b>31</b>. That makes sense: shifting a 32-bit word by 32 or more would just clear it.</p>
+  <div class="box key"><b class="lab">Reading an R-type assembly line</b><p>For <code>add rd, rs, rt</code>, the <b>assembly order</b> is destination first, but the <b>machine field order</b> is rs, rt, rd. Always write the field values in the machine order. For shifts <code>sll rd, rt, shamt</code> the source goes in <b>rt</b>, <code>rs</code> is unused (0), and the constant goes in <b>shamt</b>.</p></div>
+</section>
+
+<section class="topic" id="c08-rex" data-title="R-type worked examples" data-slides="8–10">
+  <div class="worked"><header>Example 1 <em>slide 8 · add $s1, $s2, $t1</em></header><div>
+    <p>Add: opcode 0, function code 32. Registers: <code>$s2</code> = 18 (first source, rs), <code>$t1</code> = 9 (second source, rt), <code>$s1</code> = 17 (destination, rd). shamt is not used, so 0.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">rd</th><th class="n">shamt</th><th class="n">funct</th></tr></thead>
+      <tbody>
+        <tr><td>Names</td><td class="n">0</td><td class="n">$s2</td><td class="n">$t1</td><td class="n">$s1</td><td class="n">X</td><td class="n">32</td></tr>
+        <tr><td>Decimal</td><td class="n">0</td><td class="n">18</td><td class="n">9</td><td class="n">17</td><td class="n">0</td><td class="n">32</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">000000</td><td class="n">10010</td><td class="n">01001</td><td class="n">10001</td><td class="n">00000</td><td class="n">100000</td></tr>
+      </tbody>
+    </table>
+    <p>As one 32-bit word: <code>0000 0010 0100 1001 1000 1000 0010 0000</code> = hex <b>0x02498820</b>.</p>
+  </div></div>
+  <div class="worked"><header>Example 2 <em>slide 9 · srl $s1, $s2, 20</em></header><div>
+    <p>A shift: opcode 0, function code 2. The source <code>$s2</code> (18) goes in <b>rt</b>, the destination <code>$s1</code> (17) in rd, and the amount 20 in <b>shamt</b>. rs is unused: 0.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">rd</th><th class="n">shamt</th><th class="n">funct</th></tr></thead>
+      <tbody>
+        <tr><td>Names</td><td class="n">0</td><td class="n">X</td><td class="n">$s2</td><td class="n">$s1</td><td class="n">20</td><td class="n">2</td></tr>
+        <tr><td>Decimal</td><td class="n">0</td><td class="n">0</td><td class="n">18</td><td class="n">17</td><td class="n">20</td><td class="n">2</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">000000</td><td class="n">00000</td><td class="n">10010</td><td class="n">10001</td><td class="n">10100</td><td class="n">000010</td></tr>
+      </tbody>
+    </table>
+    <p>Hex: <b>0x00128D02</b>.</p>
+  </div></div>
+  <div class="worked"><header>Example 3 <em>slide 10 · jr $ra</em></header><div>
+    <p><code>jr</code> has opcode 0 and function code 8. The one operand, <code>$ra</code> (31), goes in <b>rs</b>. rt, rd and shamt are all unused: 0.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">rd</th><th class="n">shamt</th><th class="n">funct</th></tr></thead>
+      <tbody>
+        <tr><td>Names</td><td class="n">0</td><td class="n">$ra</td><td class="n">X</td><td class="n">X</td><td class="n">X</td><td class="n">8</td></tr>
+        <tr><td>Decimal</td><td class="n">0</td><td class="n">31</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">8</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">000000</td><td class="n">11111</td><td class="n">00000</td><td class="n">00000</td><td class="n">00000</td><td class="n">001000</td></tr>
+      </tbody>
+    </table>
+    <p>Hex: <b>0x03E00008</b>.</p>
+  </div></div>
+  <p>Check any of these in the tool, and try your own instructions:</p>
+  <div data-tool="encode"></div>
+</section>
+
+<section class="topic" id="c08-i" data-title="I-type: the four fields" data-slides="11–12">
+  <div class="bits" style="grid-template-columns: 6fr 5fr 5fr 16fr"><div><small>6 bits</small><b>op</b></div><div><small>5 bits</small><b>rs</b></div><div><small>5 bits</small><b>rt</b></div><div><small>16 bits</small><b>constant or address</b></div></div>
+  <table class="t">
+    <thead><tr><th>Field</th><th>Meaning (slide 11)</th></tr></thead>
+    <tbody>
+      <tr><td><b>opcode</b></td><td>Specifies the operation being performed.</td></tr>
+      <tr><td><b>rs</b></td><td>Source register, the first operand. <b>It is the base register in both <code>sw</code> and <code>lw</code>.</b></td></tr>
+      <tr><td><b>rt</b></td><td>Destination or target register: the second operand, or the register that receives the result.</td></tr>
+      <tr><td><b>immediate</b></td><td>A 16-bit value used as a constant or as an address offset.</td></tr>
+    </tbody>
+  </table>
+  <p>Where each register lands depends on the instruction:</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>rs</th><th>rt</th><th>16-bit field</th></tr></thead>
+    <tbody>
+      <tr><td><code>addi / andi / ori rt, rs, imm</code></td><td>the source register</td><td>the <b>destination</b></td><td>the constant</td></tr>
+      <tr><td><code>lw rt, offset(rs)</code></td><td>the <b>base</b> register</td><td>the register <b>loaded into</b></td><td>the offset</td></tr>
+      <tr><td><code>sw rt, offset(rs)</code></td><td>the <b>base</b> register</td><td>the register <b>stored from</b></td><td>the offset</td></tr>
+      <tr><td><code>beq / bne rs, rt, label</code></td><td>first register compared</td><td>second register compared</td><td>the branch distance, counted in words</td></tr>
+    </tbody>
+  </table>
+  <h3>What is the maximum value of address? (slide 12)</h3>
+  <p>The immediate field is a signed 16-bit number, so it holds values from −2<sup>15</sup> to 2<sup>15</sup> − 1, that is <b>−32768 to +32767</b>. The slide's answer: the maximum is 32767 <i>words</i>, and since a word is 4 bytes, the byte distance is 32767 × 4 = <b>131068 bytes</b>.</p>
+  <div class="box warn"><b class="lab">Know the nuance</b><p>The 131068-byte figure is the reach of a <b>branch</b>, whose field counts <i>words</i> (bne stores 100 ÷ 4 = 25, topic 8.6). A <code>lw</code> or <code>sw</code> field holds the offset in <i>bytes</i>, exactly as written: <code>lw $s1, 200($s2)</code> stores 200 (slide 15). So a load or store reaches only −32768 to +32767 bytes from the base. For the exam, give the slide's answer to the question as asked, and be ready to say which instruction you mean.</p></div>
+</section>
+
+<section class="topic" id="c08-iex" data-title="I-type worked examples" data-slides="13–16">
+  <div class="worked"><header>Example 1 <em>slide 13 · andi $s1, $s2, 223</em></header><div>
+    <p>andi has opcode 12. The destination <code>$s1</code> (17) goes in <b>rt</b>, the source <code>$s2</code> (18) in <b>rs</b>, and the constant 223 in the 16-bit field.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">const / addr</th></tr></thead>
+      <tbody>
+        <tr><td>Names</td><td class="n">12</td><td class="n">$s2</td><td class="n">$s1</td><td class="n">223</td></tr>
+        <tr><td>Decimal</td><td class="n">12</td><td class="n">18</td><td class="n">17</td><td class="n">223</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">001100</td><td class="n">10010</td><td class="n">10001</td><td class="n">0000000011011111</td></tr>
+      </tbody>
+    </table>
+    <p>Hex: 0x325100DF. (223 = 128 + 64 + 16 + 8 + 4 + 2 + 1 = 11011111 in binary, padded on the left with zeros to 16 bits.)</p>
+  </div></div>
+  <div class="worked"><header>Example 2 <em>slide 14 · bne $s1, $s2, 100</em></header><div>
+    <p>bne has opcode 5. A branch field counts <b>words</b>, not bytes, so the distance 100 bytes is divided by 4: 100 ÷ 4 = <b>25</b>.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">const / addr</th></tr></thead>
+      <tbody>
+        <tr><td>Slide 14</td><td class="n">5</td><td class="n">$s2 = 18</td><td class="n">$s1 = 17</td><td class="n">100 ÷ 4 = 25</td></tr>
+        <tr><td>Binary, slide 14</td><td class="n">000101</td><td class="n">10010</td><td class="n">10001</td><td class="n">0000000000011001</td></tr>
+        <tr class="tot"><td>Binary, in written order</td><td class="n">000101</td><td class="n">10001</td><td class="n">10010</td><td class="n">0000000000011001</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="box warn"><b class="lab">Slide note: the register order in the bne example</b><p>On slide 14 the table puts <code>$s2</code> in rs and <code>$s1</code> in rt, the reverse of the written order <code>bne $s1, $s2</code>. The table on slide 2, and the textbook, put the <b>first written register in rs</b>: 5 | 17 | 18 | 25. Because a branch only tests whether two registers are equal, the swap does not change what the program does. In an exam, write rs = first register you were given (the encoder here does the same), and mention the swap if the marking scheme follows slide 14.</p></div>
+  <div class="worked"><header>Example 3 <em>slide 15 · lw $s1, 200($s2)</em></header><div>
+    <p>lw has opcode 35. For loads, <code>$s2</code>, the <b>base</b>, goes in <b>rs</b> (18), and <code>$s1</code>, the register being <b>loaded</b>, goes in <b>rt</b> (17). The offset 200 is stored as it is.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">const / addr</th></tr></thead>
+      <tbody>
+        <tr><td>Decimal</td><td class="n">35</td><td class="n">18</td><td class="n">17</td><td class="n">200</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">100011</td><td class="n">10010</td><td class="n">10001</td><td class="n">0000000011001000</td></tr>
+      </tbody>
+    </table>
+    <p>Hex: 0x8E5100C8.</p>
+  </div></div>
+  <div class="worked"><header>Example 4 <em>slide 16 · sw $s1, 200($s2)</em></header><div>
+    <p>The same, with opcode 43.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">const / addr</th></tr></thead>
+      <tbody>
+        <tr><td>Decimal</td><td class="n">43</td><td class="n">18</td><td class="n">17</td><td class="n">200</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">101011</td><td class="n">10010</td><td class="n">10001</td><td class="n">0000000011001000</td></tr>
+      </tbody>
+    </table>
+    <p>Hex: 0xAE5100C8.</p>
+  </div></div>
+</section>
+
+<section class="topic" id="c08-lwsw" data-title="lw and sw: the same layout" data-slides="17–18">
+  <table class="t">
+    <thead><tr><th></th><th>lw (load word)</th><th>sw (store word)</th></tr></thead>
+    <tbody>
+      <tr><td>rs</td><td colspan="2">The <b>base register</b>, where the memory address is stored (both).</td></tr>
+      <tr><td>rt</td><td>The <b>destination</b> register: where the word is loaded into.</td><td>The <b>source</b> register: the word that is stored into memory.</td></tr>
+      <tr><td>Offset</td><td colspan="2">The signed offset from the base register rs.</td></tr>
+      <tr><td>Opcode</td><td class="n">35</td><td class="n">43</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Remember (slide 18)</b><p>The <b>only</b> difference between <code>lw</code> and <code>sw</code> is the opcode field: load (35) or store (43). Everything else in the 32 bits is the same, as examples 3 and 4 above show: identical rs, rt and offset. "RS is used as the base register for both SW and LW."</p></div>
+</section>
+
+<section class="topic" id="c08-j" data-title="J-type: jump and jal" data-slides="19–20">
+  <div class="bits" style="grid-template-columns: 6fr 26fr"><div><small>6 bits</small><b>opcode</b></div><div><small>26 bits</small><b>address</b></div></div>
+  <p>A jump has no registers, so there is room for a long address: 26 bits. Instructions always start at a multiple of 4, so the last two bits of an address are always 00 and do not need to be stored. The slides' rule: <b>store the target address ÷ 4</b>.</p>
+  <div class="worked"><header>Example 1 <em>slide 19 · j 2000</em></header><div>
+    <p><code>j</code> has opcode 2. Address = 2000 ÷ 4 = 500, written in 26 bits.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">Opcode</th><th class="n">Address</th></tr></thead>
+      <tbody>
+        <tr><td>Decimal</td><td class="n">2</td><td class="n">500 (2000 ÷ 4)</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">000010</td><td class="n">00000000000000000111110100</td></tr>
+      </tbody>
+    </table>
+    <p>500 = 256 + 128 + 64 + 32 + 16 + 4 = 111110100 in binary. Hex of the whole word: 0x080001F4.</p>
+  </div></div>
+  <div class="worked"><header>Example 2 <em>slide 20 · jal 10000</em></header><div>
+    <p><code>jal</code> has opcode 3. Address = 10000 ÷ 4 = 2500.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">Opcode</th><th class="n">Address</th></tr></thead>
+      <tbody>
+        <tr><td>Decimal</td><td class="n">3</td><td class="n">2500 (10000 ÷ 4)</td></tr>
+        <tr class="tot"><td>Binary</td><td class="n">000011</td><td class="n">00000000000000100111000100</td></tr>
+      </tbody>
+    </table>
+    <p>Hex: 0x0C0009C4.</p>
+  </div></div>
+  <div class="box warn"><b class="lab">Slide note: the binary on slide 20</b><p>Slide 20 prints the address field as <code>00000000000000010011100010</code>. That 26-bit string equals 1250, not 2500: it is the correct pattern shifted one place to the right. The correct field for 2500 is <code>00000000000000100111000100</code>, as above. The decimal working on the slide (10000 ÷ 4 = 2500) is right, and the table on slide 2 also gives 2500.</p></div>
+  <div class="box warn"><b class="lab">Beyond the slides</b><p>Real MIPS has a 32-bit address and only 26 bits to store it. The hardware uses the top 4 bits from the current PC and the stored 26 bits followed by 00. That is why a jump cannot reach every address. The lecture examples use small addresses, where the top 4 bits are 0, so the simple "address ÷ 4" rule is all you need.</p></div>
+</section>
+
+<section class="topic" id="c08-seq" data-title="Encoding a whole sequence" data-slides="21">
+  <p>Slide 21 translates five instructions, the setup you would find at the start of a function that saves registers and then uses one of them. Here they are with the field breakdown.</p>
+  <table class="t">
+    <thead><tr><th>Assembly</th><th class="n">op</th><th class="n">rs</th><th class="n">rt</th><th class="n">16-bit field</th></tr></thead>
+    <tbody>
+      <tr><td><code>addi $sp, $sp, -8</code></td><td class="n">001000</td><td class="n">11101</td><td class="n">11101</td><td class="n">1111111111111000</td></tr>
+      <tr><td><code>sw $ra, 0($sp)</code></td><td class="n">101011</td><td class="n">11101</td><td class="n">11111</td><td class="n">0000000000000000</td></tr>
+      <tr><td><code>sw $s0, 4($sp)</code></td><td class="n">101011</td><td class="n">11101</td><td class="n">10000</td><td class="n">0000000000000100</td></tr>
+      <tr><td><code>addi $v0, $s0, 0</code></td><td class="n">001000</td><td class="n">10000</td><td class="n">00010</td><td class="n">0000000000000000</td></tr>
+      <tr><td><code>addi $s0, $zero, 1</code></td><td class="n">001000</td><td class="n">00000</td><td class="n">10000</td><td class="n">0000000000000001</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>addi $sp, $sp, −8:</b> opcode 8. Both registers are $sp = 29 = 11101. The constant −8 in 16-bit two's complement is 1111111111111000: take 8 = 0000000000001000, flip every bit, add 1.</li>
+    <li><b>sw $ra, 0($sp):</b> opcode 43. rs = the base = $sp (29). rt = the register stored = $ra (31 = 11111). Offset 0.</li>
+    <li><b>sw $s0, 4($sp):</b> the same with rt = $s0 (16 = 10000) and offset 4.</li>
+    <li><b>addi $v0, $s0, 0:</b> a register copy. rs = $s0 (16), rt = $v0 (2 = 00010), constant 0.</li>
+    <li><b>addi $s0, $zero, 1:</b> loading the constant 1: rs = $zero (0), rt = $s0 (16), constant 1.</li>
+  </ul>
+  <div class="box warn"><b class="lab">Slide note</b><p>The slide writes the second instruction as <code>sw $ra , $zero ($sp )</code>. The offset field should be the plain number 0: <code>sw $ra, 0($sp)</code>. The binary printed beside it (101011 11101 11111 0000000000000000) is correct for that.</p></div>
+  <p>Paste any of these into the tool and compare:</p>
+  <div data-tool="encode"></div>
+  <div class="box tip"><b class="lab">Exam habit: an encoding checklist</b><ol>
+    <li>Which type? (R: three registers, shifts and <code>jr</code>. I: constant, memory, branch. J: <code>j</code> and <code>jal</code>.)</li>
+    <li>Write the empty field boxes with their widths.</li>
+    <li>Fill the opcode (and funct for R).</li>
+    <li>Convert registers to numbers, in the <b>machine</b> order for that type.</li>
+    <li>Convert the constant, offset (bytes for lw/sw), branch distance ÷ 4, or jump target ÷ 4.</li>
+    <li>Write each field in binary at its exact width and join them: 32 bits.</li>
+  </ol></div>
+</section>
+
+<section class="topic" id="c08-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. What are the five or six field widths of R, I and J formats?</summary><div class="ans"><p>R: 6, 5, 5, 5, 5, 6. I: 6, 5, 5, 16. J: 6, 26. Each totals 32 bits.</p></div></details>
+  <details class="check"><summary>2. Encode <code>sub $t0, $s1, $s2</code> in decimal fields.</summary><div class="ans"><p>R-type: op 0, rs = $s1 = 17, rt = $s2 = 18, rd = $t0 = 8, shamt 0, funct 34. So 0 | 17 | 18 | 8 | 0 | 34, which is 000000 10001 10010 01000 00000 100010 (hex 0x02324022).</p></div></details>
+  <details class="check"><summary>3. Encode <code>sll $t0, $t1, 4</code> in decimal fields.</summary><div class="ans"><p>R-type: op 0, rs 0, rt = $t1 = 9, rd = $t0 = 8, shamt 4, funct 0. So 0 | 0 | 9 | 8 | 4 | 0.</p></div></details>
+  <details class="check"><summary>4. Encode <code>lw $t0, 12($s0)</code>.</summary><div class="ans"><p>I-type: op 35, rs = $s0 = 16, rt = $t0 = 8, offset 12. So 35 | 16 | 8 | 12, which is 100011 10000 01000 0000000000001100.</p></div></details>
+  <details class="check"><summary>5. Encode <code>addi $s0, $s1, −1</code>. What is the 16-bit field?</summary><div class="ans"><p>op 8, rs = $s1 = 17, rt = $s0 = 16. −1 in 16-bit two's complement is 1111111111111111.</p></div></details>
+  <details class="check"><summary>6. Encode <code>jal 4000</code>.</summary><div class="ans"><p>op 3, address = 4000 ÷ 4 = 1000 = 1111101000, written in 26 bits: 00000000000000001111101000.</p></div></details>
+  <details class="check"><summary>7. What is the largest shamt, and why?</summary><div class="ans"><p>31, because shamt is 5 bits and 2<sup>5</sup> − 1 = 31.</p></div></details>
+  <details class="check"><summary>8. Which fields differ between <code>lw $s1, 200($s2)</code> and <code>sw $s1, 200($s2)</code>?</summary><div class="ans"><p>Only the opcode: 35 for lw and 43 for sw.</p></div></details>
+</section>
+</div>
+</article>

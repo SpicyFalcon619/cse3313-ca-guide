@@ -1,0 +1,171 @@
+<article class="page chapter" id="c01" data-num="01" data-title="Introduction to Computer Architecture" data-short="Introduction" data-lede="What a computer is made of, what software and hardware each do, and how a program you write becomes something the processor can run." data-meta="Week 01 · Class 01 · 20 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li>Computers have <b>software</b> (programs) and <b>hardware</b> (the physical parts).</li>
+    <li>A <b>compiler</b> turns C or Java into machine instructions; an <b>assembler</b> turns assembly text into binary.</li>
+    <li>Every computer has the same five parts: input, output, memory, datapath and control.</li>
+    <li><b>Primary memory</b> (RAM) is fast, volatile and expensive. <b>Secondary memory</b> (storage) is slow, non-volatile and cheaper.</li>
+    <li>This course follows the textbook: ISA and MIPS, arithmetic, performance, the processor, pipelining, memory and I/O.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c01-course" data-title="What this course covers" data-slides="3–7">
+  <p>The first class sets the ground rules, names the textbook and lists what the course will teach. Only the last two are exam material, but the ground rules are short enough to know.</p>
+  <h3>Ground rules (slide 3)</h3>
+  <ol>
+    <li>Pay attention and take notes, not photos.</li>
+    <li>Do not talk during the lecture.</li>
+    <li>Be in class within 10 minutes. For an absence with a valid reason, email Tasmin Sanjida the same day.</li>
+  </ol>
+  <h3>Textbook (slide 5)</h3>
+  <p><i>Computer Organization and Design: The Hardware/Software Interface</i>, Patterson and Hennessy, 5th edition (a newer edition is fine).</p>
+  <h3>Course topics (slide 6, tentative)</h3>
+  <table class="t">
+    <thead><tr><th>Topic</th><th>Textbook chapter</th><th>In this guide</th></tr></thead>
+    <tbody>
+      <tr><td>Introduction</td><td>Chapter 1</td><td>Content 01</td></tr>
+      <tr><td>Instruction set architecture, MIPS</td><td>Chapter 2</td><td>Content 02, 05, 06, 07, 08</td></tr>
+      <tr><td>Arithmetic operations and data</td><td>Chapter 3</td><td>Content 09</td></tr>
+      <tr><td>System performance</td><td>Chapter 4</td><td>Content 03, 04</td></tr>
+      <tr><td>The processor: datapath and control</td><td>Chapter 5</td><td>Later decks</td></tr>
+      <tr><td>Pipelining to improve performance</td><td>Chapter 6</td><td>Later decks</td></tr>
+      <tr><td>Memory hierarchy</td><td>Chapter 7</td><td>Later decks</td></tr>
+      <tr><td>Input and output</td><td>Chapter 8</td><td>Later decks</td></tr>
+    </tbody>
+  </table>
+  <h3>Focus of the course (slide 7)</h3>
+  <ul>
+    <li>How computers work.</li>
+    <li>The MIPS <b>instruction set architecture (ISA)</b>: the commands the processor understands.</li>
+    <li>How the MIPS ISA is built in hardware: processor design.</li>
+    <li>Issues that affect modern processors: pipelining (a way to improve performance), and the cache, memory and I/O systems.</li>
+  </ul>
+  <div class="box tip"><b class="lab">Where the chapter numbers matter</b><p>Slide 6 numbers the chapters as the textbook does. This guide does not follow that order. It follows the order Tasmin taught: Content 01 to 09.</p></div>
+</section>
+
+<section class="topic" id="c01-software" data-title="Software: application and system" data-slides="9">
+  <p><b>Software</b> means the programs a computer runs. The slide splits it into two kinds, by who the program is for.</p>
+  <table class="t">
+    <thead><tr><th>Kind</th><th>Who it serves</th><th>Examples on the slide</th></tr></thead>
+    <tbody>
+      <tr><td><b>Application software</b></td><td>The user, to get a task done</td><td>Word processors, email applications, internet browsers, games</td></tr>
+      <tr><td><b>System software</b></td><td>The computer itself: it runs and manages the machine</td><td>Compilers, operating systems, device drivers</td></tr>
+    </tbody>
+  </table>
+  <p>Notice what the three system-software examples do:</p>
+  <ul>
+    <li>A <b>compiler</b> translates code into a language the computer can understand (topic 1.5).</li>
+    <li>An <b>operating system</b> controls and manages the hardware and the other software (topic 1.4).</li>
+    <li>A <b>device driver</b> lets the operating system talk to a device such as a printer or keyboard.</li>
+  </ul>
+  <div class="box tip"><b class="lab">Quick test</b><p>Ask: do I use this to do my own work, or does the computer need it to run at all? Your browser is application software. The driver that lets Windows use your printer is system software.</p></div>
+</section>
+
+<section class="topic" id="c01-hardware" data-title="Hardware: CPU, memory, storage and I/O" data-slides="10">
+  <p><b>Hardware</b> is the physical machine. Slide 10 lists four groups.</p>
+  <table class="t">
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>CPU</b> (central processing unit)</td><td>The "brain". It processes instructions and does calculations to run programs.</td></tr>
+      <tr><td><b>RAM</b> (random access memory)</td><td>Holds data temporarily while you use the computer, so programs run quickly.</td></tr>
+      <tr><td><b>ROM</b> (read-only memory)</td><td>Holds the important instructions for starting up the computer.</td></tr>
+      <tr><td><b>Storage</b> (hard drive or SSD)</td><td>Keeps files, applications and the operating system for the long term.</td></tr>
+      <tr><td><b>Input devices</b></td><td>Let you give commands: mouse, keyboard.</td></tr>
+      <tr><td><b>Output devices</b></td><td>Show you information: monitor.</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Remember</b><p>RAM is temporary and fast. Storage is permanent and slower. Topic 1.7 explains why in terms of volatile and non-volatile memory.</p></div>
+</section>
+
+<section class="topic" id="c01-os" data-title="The operating system" data-slides="11">
+  <p>An <b>operating system (OS)</b> sits between a user's programs and the computer's hardware. Windows, Linux and macOS are the examples on the slide.</p>
+  <p>Without it, every program would have to know how to drive the keyboard, the screen and the memory itself. The OS does that once, for all of them. Slide 11 names three jobs:</p>
+  <ol>
+    <li><b>Handling basic input and output.</b> It manages communication with connected devices such as keyboards, mice and printers.</li>
+    <li><b>Allocating storage and memory.</b> It gives each program space in memory and storage so everything runs efficiently.</li>
+    <li><b>Multi-tasking.</b> It lets several applications run at the same time by sharing the computer's resources.</li>
+  </ol>
+</section>
+
+<section class="topic" id="c01-translate" data-title="Compiler, assembler and MIPS" data-slides="12–14">
+  <p>People write programs in <b>high-level languages</b> such as C or Java because they are easy to read. The processor only understands <b>machine instructions</b>: patterns of 0s and 1s specific to its hardware. Two programs bridge the gap.</p>
+  <div class="grid2">
+    <div class="box key"><b class="lab">Compiler (slide 12)</b><p>Translates a high-level program into machine instructions. It checks the program for errors, optimises it, then converts it into a form the computer can run.</p></div>
+    <div class="box key"><b class="lab">Assembler (slide 14)</b><p>Converts assembly language, a human-readable version of machine instructions, into binary machine code the processor can run directly.</p></div>
+  </div>
+  <h3>The path a statement takes</h3>
+  <table class="t">
+    <thead><tr><th>Stage</th><th>The statement <code>a = b + c;</code> with a, b, c in <code>$s0</code>, <code>$s1</code>, <code>$s2</code></th></tr></thead>
+    <tbody>
+      <tr><td>High-level language (C)</td><td><code>a = b + c;</code></td></tr>
+      <tr><td>Assembly language (after the compiler)</td><td><code>add $s0, $s1, $s2</code></td></tr>
+      <tr><td>Machine code (after the assembler)</td><td><code>000000 10001 10010 10000 00000 100000</code>, which is hex <code>0x02328020</code></td></tr>
+    </tbody>
+  </table>
+  <p>You can produce that last row yourself in Content 08. Until then, treat it as a picture of what "assembling" means.</p>
+  <h3>What MIPS stands for (slide 13)</h3>
+  <p><b>M</b>icroprocessor without <b>I</b>nterlocked <b>P</b>ipeline <b>S</b>tages. It is a type of microprocessor architecture with a simplified design, chosen to improve performance. Content 02 explains the simple, regular style that gives it its speed.</p>
+  <div class="box warn"><b class="lab">Do not confuse two MIPS</b><p>This MIPS is the instruction set. In Content 04 you will meet "MIPS" again as a speed unit, millions of instructions per second. Same letters, different meaning.</p></div>
+</section>
+
+<section class="topic" id="c01-five" data-title="The five classic components" data-slides="15">
+  <p>Every computer, from a phone to a server, is built from five parts.</p>
+  <ol>
+    <li><b>Input</b>: how data and commands get in.</li>
+    <li><b>Output</b>: how results get out.</li>
+    <li><b>Memory</b>: where programs and data are kept.</li>
+    <li><b>Datapath</b>: the hardware that does the arithmetic and moves the data.</li>
+    <li><b>Control</b>: the part that tells the datapath, memory and I/O what to do.</li>
+  </ol>
+  <p>The slide's diagram groups the last two inside a box called the <b>processor</b>. So you can also say: processor (datapath plus control), memory, input and output.</p>
+  <div class="box key"><b class="lab">Remember</b><p>Processor = datapath + control. The slide's numbered list shows "Control" and "Processor" as separate lines, but its picture makes the grouping clear.</p></div>
+</section>
+
+<section class="topic" id="c01-memory" data-title="Memory: primary, secondary, SRAM and DRAM" data-slides="16–19">
+  <h3>Two levels (slide 16)</h3>
+  <p>The CPU talks to primary memory, and primary memory talks to secondary memory. Primary is close and quick; secondary is far and large.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Primary memory (RAM)</th><th>Secondary memory (storage)</th></tr></thead>
+    <tbody>
+      <tr><td>Speed</td><td>Faster</td><td>Slower</td></tr>
+      <tr><td>Keeps data without power?</td><td><b>Volatile</b>: no, it is lost</td><td><b>Non-volatile</b>: yes, it stays</td></tr>
+      <tr><td>Cost</td><td>Expensive</td><td>Less expensive</td></tr>
+    </tbody>
+  </table>
+  <h3>Two kinds of RAM (slides 17 and 18)</h3>
+  <table class="t">
+    <thead><tr><th></th><th>SRAM (static), used as cache</th><th>DRAM (dynamic), used as main memory, for example DDR4</th></tr></thead>
+    <tbody>
+      <tr><td>Where it sits</td><td>On the processor, or between main memory and the processor; on-chip</td><td>On the motherboard; off-chip</td></tr>
+      <tr><td>Size</td><td>Smaller</td><td>Larger capacity</td></tr>
+      <tr><td>How it stores a bit</td><td>Changing the direction of current through switches</td><td>Holding charges</td></tr>
+      <tr><td>Speed</td><td>Faster</td><td>Slower</td></tr>
+      <tr><td>Transistors per bit</td><td>More</td><td>Fewer</td></tr>
+      <tr><td>Cost</td><td>More expensive</td><td>Cheaper</td></tr>
+      <tr><td>Power (slide 17)</td><td>Less</td><td>More</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><b class="lab">Why cache is SRAM and main memory is DRAM</b><p>Cache must be as fast as possible, so the design pays for more transistors per bit. Main memory must be big, so the design uses the cheaper DRAM. This is the "faster, smaller, dearer" trade you will see again in the memory hierarchy deck.</p></div>
+  <h3>ROM and storage devices (slide 19)</h3>
+  <ul>
+    <li><b>ROM</b> is non-volatile: it keeps its data when the power is off. It stores programs and data that do not change, such as the firmware that starts the computer. <b>EPROM</b> is the erasable, programmable kind.</li>
+    <li><b>Optical storage</b>: CD-ROM, CD-R, CD-RW, for distributing media.</li>
+    <li><b>Flash memory</b>: USB and pen drives, for portable data.</li>
+    <li><b>Magnetic storage</b>: floppy disks and magnetic tape, for older or archival storage.</li>
+    <li><b>Hard disk drive</b>: the main storage in most computers, for large amounts of data.</li>
+  </ul>
+</section>
+
+<section class="topic" id="c01-check" data-title="Check yourself" data-slides="whole deck">
+  <p>Try each question before opening the answer.</p>
+  <details class="check"><summary>1. Is a compiler application software or system software?</summary><div class="ans"><p>System software. It does not serve the user's own task; it translates code so the computer can run it.</p></div></details>
+  <details class="check"><summary>2. Name the three jobs of an operating system from slide 11.</summary><div class="ans"><p>Handling basic input and output, allocating storage and memory, and multi-tasking.</p></div></details>
+  <details class="check"><summary>3. What is the difference between a compiler and an assembler?</summary><div class="ans"><p>A compiler translates a high-level language (C, Java) into machine instructions. An assembler converts assembly language, the readable text form of machine instructions, into binary machine code.</p></div></details>
+  <details class="check"><summary>4. List the five classic components of a computer.</summary><div class="ans"><p>Input, output, memory, datapath and control. Datapath plus control make up the processor.</p></div></details>
+  <details class="check"><summary>5. Give three differences between primary and secondary memory.</summary><div class="ans"><p>Primary memory is faster, volatile and expensive. Secondary memory is slower, non-volatile and less expensive.</p></div></details>
+  <details class="check"><summary>6. Which is faster and more expensive, SRAM or DRAM? Which one is used for cache?</summary><div class="ans"><p>SRAM is faster and more expensive, and it uses more transistors per bit. SRAM is used for cache; the cheaper DRAM is used for main memory.</p></div></details>
+</section>
+</div>
+</article>

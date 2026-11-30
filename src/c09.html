@@ -1,0 +1,248 @@
+<article class="page chapter" id="c09" data-num="09" data-title="Arithmetic for Computers" data-short="Arithmetic" data-lede="How hardware multiplies and divides: shift-and-add multiplication, restoring division, and the optimised versions that share one design." data-meta="Week 07 · 14 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li><b>Multiplication</b> is long multiplication in binary: for each multiplier bit, add the shifted multiplicand or add nothing. The product is as long as both operands together.</li>
+    <li>The basic hardware shifts the <b>multiplicand left</b> and the <b>multiplier right</b>. The <b>optimised</b> version keeps the multiplicand still and shifts the <b>product right</b>.</li>
+    <li><b>Division:</b> check for a zero divisor, then <b>restoring division</b>: subtract, and if the remainder goes negative, add the divisor back.</li>
+    <li>The division algorithm uses registers A (remainder), M (divisor) and Q (dividend, then quotient), repeated n times.</li>
+    <li>The optimised divider looks a lot like the multiplier, so <b>the same hardware can be used for both</b>.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c09-overview" data-title="What the chapter covers" data-slides="2">
+  <p>Slide 2 lists the topics of the textbook chapter "Arithmetic for Computers":</p>
+  <ul>
+    <li>Operations on integers: addition and subtraction; multiplication and division; dealing with overflow.</li>
+    <li>Floating-point real numbers: representation and operations.</li>
+  </ul>
+  <p>The slides that follow (3 to 13) take up <b>multiplication and division</b> in detail. That is what this chapter of the guide covers, with step-by-step tools for both.</p>
+</section>
+
+<section class="topic" id="c09-long" data-title="Long multiplication in binary" data-slides="3">
+  <p>Start from the long multiplication you learned at school, in binary. The three names:</p>
+  <ul>
+    <li><b>Multiplicand</b>: the number being multiplied (the top one).</li>
+    <li><b>Multiplier</b>: the number you multiply by (the one below it).</li>
+    <li><b>Product</b>: the answer.</li>
+  </ul>
+  <div class="worked"><header>Worked example <em>slide 3 · 1000 × 1001</em></header><div>
+    <p>Multiplicand = 1000 (8), multiplier = 1001 (9). Go through the multiplier's bits from the right. A bit of 1 copies the multiplicand; a bit of 0 gives zero. Each row is shifted one place further left than the last.</p>
+    <pre class="code">      1000     multiplicand
+    × 1001     multiplier
+    ------
+      1000     multiplier bit 0 = 1: copy 1000
+     0000      multiplier bit 1 = 0: zero, shifted left 1
+    0000       multiplier bit 2 = 0: zero, shifted left 2
+   1000        multiplier bit 3 = 1: copy 1000, shifted left 3
+  -------
+   1001000     product = 72</pre>
+    <p>8 × 9 = 72, and 1001000 in binary is 64 + 8 = 72.</p>
+  </div></div>
+  <div class="box key"><b class="lab">Length of the product (slide 3)</b><p>The length of the product is the <b>sum of the operand lengths</b>. A 4-bit by 4-bit multiply gives up to 8 bits; a 32-bit by 32-bit multiply gives up to 64 bits. That is why the hardware's product register is twice the width of the operands.</p></div>
+</section>
+
+<section class="topic" id="c09-algo" data-title="The multiplication algorithm and its hardware" data-slides="4">
+  <p>Slide 4 turns the long multiplication into hardware. It uses three registers and one ALU:</p>
+  <table class="t">
+    <thead><tr><th>Part</th><th>Width</th><th>Does what</th></tr></thead>
+    <tbody>
+      <tr><td><b>Multiplicand</b> register</td><td>64 bits</td><td><b>Shifts left</b>. It starts with the multiplicand in its right half.</td></tr>
+      <tr><td><b>Multiplier</b> register</td><td>32 bits</td><td><b>Shifts right</b>, so the next multiplier bit is always in the rightmost place.</td></tr>
+      <tr><td><b>Product</b> register</td><td>64 bits</td><td>Starts at 0 and collects the sum.</td></tr>
+      <tr><td><b>ALU</b></td><td>64 bits</td><td>Adds the multiplicand register to the product.</td></tr>
+      <tr><td><b>Control test</b></td><td>–</td><td>Looks at multiplier bit 0 and decides whether to add.</td></tr>
+    </tbody>
+  </table>
+  <h3>The algorithm (the flowchart on slide 4)</h3>
+  <ol>
+    <li><b>Test Multiplier0</b>, the rightmost bit of the multiplier.</li>
+    <li><b>1a.</b> If Multiplier0 = 1, add the multiplicand to the product and place the result in the product register. (If it is 0, skip this.)</li>
+    <li>Shift the <b>multiplicand register left</b> 1 bit.</li>
+    <li>Shift the <b>multiplier register right</b> 1 bit.</li>
+    <li>Is this the <b>32nd repetition</b>? If no, go back to 1. If yes, <b>done</b>.</li>
+  </ol>
+  <div class="box key"><b class="lab">Why shift the multiplicand left?</b><p>It does what you do on paper when you write each partial product one place further left. The multiplier is shifted right so that its next bit is always the one being tested. After <b>n</b> repetitions for n-bit operands, every multiplier bit has been used.</p></div>
+</section>
+
+<section class="topic" id="c09-practice1" data-title="Practice: multiply by the basic algorithm" data-slides="5">
+  <p>Slide 5 asks for two products: <b>0110 × 0111</b> (answer 101010) and <b>1110 × 1010</b> (answer 10001100). Here is the first in the hardware's steps, with 4-bit operands, so four repetitions and an 8-bit product.</p>
+  <div class="worked"><header>Worked example <em>0110 × 0111 = 6 × 7</em></header><div>
+    <table class="t">
+      <thead><tr><th class="n">Step</th><th class="n">Multiplier bit 0</th><th>Action</th><th class="n">Multiplicand after shift left</th><th class="n">Multiplier after shift right</th><th class="n">Product</th></tr></thead>
+      <tbody>
+        <tr><td class="n">start</td><td class="n"></td><td></td><td class="n">00000110</td><td class="n">0111</td><td class="n">00000000</td></tr>
+        <tr><td class="n">1</td><td class="n">1</td><td>add</td><td class="n">00001100</td><td class="n">0011</td><td class="n">00000110</td></tr>
+        <tr><td class="n">2</td><td class="n">1</td><td>add</td><td class="n">00011000</td><td class="n">0001</td><td class="n">00010010</td></tr>
+        <tr><td class="n">3</td><td class="n">1</td><td>add</td><td class="n">00110000</td><td class="n">0000</td><td class="n">00101010</td></tr>
+        <tr class="tot"><td class="n">4</td><td class="n">0</td><td>no add</td><td class="n">01100000</td><td class="n">0000</td><td class="n">00101010</td></tr>
+      </tbody>
+    </table>
+    <p>The product register ends as <b>00101010</b> = 32 + 8 + 2 = 42 = 6 × 7. That is slide 5's answer 101010.</p>
+  </div></div>
+  <p>The second problem, 1110 × 1010 (14 × 10), gives <b>10001100</b> = 128 + 8 + 4 = 140. Try it, or any other pair, in the tool. Choose "Basic" to match slide 4:</p>
+  <div data-tool="mul"></div>
+</section>
+
+<section class="topic" id="c09-opt" data-title="The optimised multiplier" data-slides="6–8">
+  <p>The basic hardware wastes space: a 64-bit multiplicand register and a 64-bit ALU, with half of the multiplicand register always zero. Slide 6 shows a leaner design with the same flowchart shape.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Basic (slide 4)</th><th>Optimised (slide 6)</th></tr></thead>
+    <tbody>
+      <tr><td>Multiplicand</td><td>64-bit register that shifts left</td><td><b>32-bit register that stays still</b> ("multiplicand stationary")</td></tr>
+      <tr><td>Multiplier</td><td>Own 32-bit register, shifts right</td><td>Stored in the <b>right half of the product register</b> and shifts right with it</td></tr>
+      <tr><td>Product</td><td>64-bit register</td><td>64-bit register that <b>shifts right</b></td></tr>
+      <tr><td>ALU</td><td>64 bits</td><td><b>32 bits</b>: it adds into the left half only</td></tr>
+    </tbody>
+  </table>
+  <h3>The optimised algorithm (slide 6)</h3>
+  <ol>
+    <li><b>Test Product0</b>, the rightmost bit of the product register. That bit is the multiplier's current bit, because the multiplier occupies the right half (LSB side).</li>
+    <li><b>1a.</b> If Product0 = 1, add the multiplicand to the <b>left half</b> of the product and place the result in the left half.</li>
+    <li>Shift the <b>product register right</b> 1 bit.</li>
+    <li>32nd repetition? If no, repeat. If yes, done.</li>
+  </ol>
+  <p>Each right shift does two jobs. It moves the next multiplier bit into place at the right end, and it moves the partial product one place to the right relative to the multiplicand, which has the same effect as shifting the multiplicand left.</p>
+  <h3>Why is it better? (slide 7)</h3>
+  <p>The optimised multiplier reduces the number of computations, so it is faster and more efficient. It also needs less intermediate storage, which saves space and matters for systems with limited memory, such as embedded systems and high-performance computing.</p>
+  <h3>The same practice (slide 8)</h3>
+  <div class="worked"><header>Worked example <em>0110 × 0111 with the optimised multiplier</em></header><div>
+    <p>The product register is shown as <b>left half | right half</b>. It starts with 0000 on the left and the multiplier 0111 on the right.</p>
+    <table class="t">
+      <thead><tr><th class="n">Step</th><th class="n">Product bit 0</th><th>Action</th><th class="n">After the add</th><th class="n">After shifting right</th></tr></thead>
+      <tbody>
+        <tr><td class="n">start</td><td class="n"></td><td></td><td class="n"></td><td class="n">0000 | 0111</td></tr>
+        <tr><td class="n">1</td><td class="n">1</td><td>left half + 0110</td><td class="n">0110 | 0111</td><td class="n">0011 | 0011</td></tr>
+        <tr><td class="n">2</td><td class="n">1</td><td>left half + 0110</td><td class="n">1001 | 0011</td><td class="n">0100 | 1001</td></tr>
+        <tr><td class="n">3</td><td class="n">1</td><td>left half + 0110</td><td class="n">1010 | 1001</td><td class="n">0101 | 0100</td></tr>
+        <tr class="tot"><td class="n">4</td><td class="n">0</td><td>no add</td><td class="n">0101 | 0100</td><td class="n">0010 | 1010</td></tr>
+      </tbody>
+    </table>
+    <p>The product is <b>0010 | 1010</b> = 00101010 = 42, the same answer as before, with half the hardware. 1110 × 1010 gives 10001100 again.</p>
+  </div></div>
+  <p>Use the tool above and choose "Optimized (slide 6)" to see this for any pair.</p>
+</section>
+
+<section class="topic" id="c09-div" data-title="Division: the idea" data-slides="9">
+  <p>Division is the reverse of multiplication. The names:</p>
+  <ul>
+    <li><b>Dividend</b>: the number being divided.</li>
+    <li><b>Divisor</b>: the number you divide by.</li>
+    <li><b>Quotient</b>: the result.</li>
+    <li><b>Remainder</b>: what is left over.</li>
+  </ul>
+  <div class="formula">Dividend = Divisor × Quotient + Remainder</div>
+  <p>n-bit operands yield an n-bit quotient and remainder.</p>
+  <h3>Long division in binary (slide 9)</h3>
+  <p>Slide 9's picture divides 1001010 (74) by 1000 (8). Work from the left, one dividend bit at a time. Whenever the bits so far are at least the divisor, write a 1 in the quotient and subtract; otherwise write a 0 and bring down the next bit.</p>
+  <table class="t">
+    <thead><tr><th class="n">Step</th><th>Bits so far</th><th>Compared with 1000</th><th class="n">Quotient bit</th><th class="n">Left over</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td class="n">1001</td><td>1001 ≥ 1000: subtract</td><td class="n">1</td><td class="n">0001</td></tr>
+      <tr><td class="n">2</td><td class="n">0010 (bring down 0)</td><td>0010 &lt; 1000</td><td class="n">0</td><td class="n">0010</td></tr>
+      <tr><td class="n">3</td><td class="n">0101 (bring down 1)</td><td>0101 &lt; 1000</td><td class="n">0</td><td class="n">0101</td></tr>
+      <tr class="tot"><td class="n">4</td><td class="n">1010 (bring down 0)</td><td>1010 ≥ 1000: subtract</td><td class="n">1</td><td class="n">0010</td></tr>
+    </tbody>
+  </table>
+  <p>Quotient = 1001 (9), remainder = 10 (2). Check: 8 × 9 + 2 = 74.</p>
+  <h3>The rules on the slide</h3>
+  <table class="t">
+    <thead><tr><th>Rule</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Check for a 0 divisor</b></td><td>Dividing by zero is undefined. Test for it before starting.</td></tr>
+      <tr><td><b>Long-division approach</b></td><td>If the divisor ≤ the dividend bits: put a 1 in the quotient and subtract. Otherwise put a 0 in the quotient and bring down the next dividend bit.</td></tr>
+      <tr><td><b>Restoring division</b></td><td>Do the subtract, and if the remainder goes &lt; 0, <b>add the divisor back</b> (restore it).</td></tr>
+      <tr><td><b>Signed division</b></td><td>Divide using the absolute values, then adjust the signs of the quotient and remainder as required.</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><b class="lab">The usual sign rule</b><p>The slide says only "as required". The standard rule is: the quotient is negative when the dividend and divisor have different signs, and the remainder takes the sign of the dividend. That keeps dividend = divisor × quotient + remainder true. For example −7 ÷ 2 gives quotient −3 and remainder −1.</p></div>
+</section>
+
+<section class="topic" id="c09-divalgo" data-title="The division algorithm and hardware" data-slides="10–11">
+  <p>Slide 10 is a flowchart with four registers:</p>
+  <table class="t">
+    <thead><tr><th>Register</th><th>Starts as</th><th>Holds at the end</th></tr></thead>
+    <tbody>
+      <tr><td><b>A</b></td><td>0</td><td>The <b>remainder</b></td></tr>
+      <tr><td><b>M</b></td><td>The divisor</td><td>(unchanged)</td></tr>
+      <tr><td><b>Q</b></td><td>The dividend</td><td>The <b>quotient</b></td></tr>
+      <tr><td><b>Count</b></td><td>n, the number of bits</td><td>0</td></tr>
+    </tbody>
+  </table>
+  <h3>The flowchart</h3>
+  <ol>
+    <li>Set A ← 0, M ← divisor, Q ← dividend, Count ← n.</li>
+    <li><b>Shift left</b> the pair A and Q together, as one register: the top bit of Q moves into the bottom of A.</li>
+    <li>A ← A − M.</li>
+    <li>Is A &lt; 0?
+      <ul>
+        <li><b>Yes:</b> set Q0 ← 0 and <b>restore</b>: A ← A + M.</li>
+        <li><b>No:</b> set Q0 ← 1.</li>
+      </ul>
+    </li>
+    <li>Count ← Count − 1. If Count is not 0, go back to step 2. If it is 0, <b>end</b>: the quotient is in Q, the remainder in A.</li>
+  </ol>
+  <div class="box key"><b class="lab">Remember</b><p>"Restoring" division is called that because when the subtraction goes too far (A is negative), you add M back to put A where it was. Q0 is the quotient bit being built at the right end of Q; the shift in step 2 makes room for it.</p></div>
+  <h3>The hardware (slide 11)</h3>
+  <table class="t">
+    <thead><tr><th>Part</th><th>Width</th><th>Does what</th></tr></thead>
+    <tbody>
+      <tr><td><b>Divisor</b> register</td><td>64 bits</td><td><b>Shifts right</b></td></tr>
+      <tr><td><b>Quotient</b> register</td><td>32 bits</td><td><b>Shifts left</b></td></tr>
+      <tr><td><b>Remainder</b> register</td><td>64 bits</td><td>Written by the ALU</td></tr>
+      <tr><td><b>ALU</b></td><td>64 bits</td><td>Subtracts the divisor from the remainder</td></tr>
+      <tr><td><b>Control test</b></td><td>–</td><td>Decides whether to keep or undo the subtraction, and sets the quotient bit</td></tr>
+    </tbody>
+  </table>
+  <p>Notice the symmetry with the basic multiplier: there a register shifted <i>left</i> and another <i>right</i>, and the ALU worked on 64 bits. Here the divisor moves right and the quotient moves left.</p>
+  <div class="box warn"><b class="lab">Two views of one idea</b><p>Slide 10's flowchart (registers A, M, Q) and slide 11's hardware (divisor, remainder and quotient registers) are two classic drawings of restoring division. The flowchart is what you apply on paper, and the tool and the worked example in this guide follow it.</p></div>
+</section>
+
+<section class="topic" id="c09-divpractice" data-title="Practice: 10 ÷ 3" data-slides="12">
+  <p>Slide 12: find <b>10 ÷ 3</b>, and the same in binary, <b>1010 ÷ 0011</b>. With 4-bit operands the algorithm runs four times. A is shown with 5 bits so that a negative result is visible.</p>
+  <div class="worked"><header>Worked example <em>Q = 1010, M = 0011, A = 00000</em></header><div>
+    <table class="t">
+      <thead><tr><th class="n">Step</th><th class="n">Shift A:Q left</th><th class="n">A − M</th><th>A &lt; 0 ?</th><th>Action</th><th class="n">A</th><th class="n">Q</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td class="n">00001 0100</td><td class="n">−00010</td><td>yes</td><td>Q0 = 0, restore A</td><td class="n">00001</td><td class="n">0100</td></tr>
+        <tr><td class="n">2</td><td class="n">00010 1000</td><td class="n">−00001</td><td>yes</td><td>Q0 = 0, restore A</td><td class="n">00010</td><td class="n">1000</td></tr>
+        <tr><td class="n">3</td><td class="n">00101 0000</td><td class="n">00010</td><td>no</td><td>Q0 = 1</td><td class="n">00010</td><td class="n">0001</td></tr>
+        <tr class="tot"><td class="n">4</td><td class="n">00100 0010</td><td class="n">00001</td><td>no</td><td>Q0 = 1</td><td class="n">00001</td><td class="n">0011</td></tr>
+      </tbody>
+    </table>
+    <p>Quotient Q = 0011 = <b>3</b>, remainder A = 00001 = <b>1</b>. Check: 3 × 3 + 1 = 10. So 10 ÷ 3 = 3 remainder 1, and 1010 ÷ 0011 = 0011 remainder 0001.</p>
+  </div></div>
+  <p>Step 1 in words: shifting A:Q left moves Q's top bit (1) into A, so A becomes 1. Subtract M: 1 − 3 = −2, which is negative, so the divisor did not fit. Write a 0 in the quotient and add 3 back so A is 1 again. Try your own numbers:</p>
+  <div data-tool="div"></div>
+</section>
+
+<section class="topic" id="c09-optdiv" data-title="The optimised divider" data-slides="13">
+  <p>Slide 13 closes the deck with the improved design:</p>
+  <ul>
+    <li><b>One cycle per partial-remainder subtraction.</b></li>
+    <li>It <b>looks a lot like a multiplier</b>: a 32-bit divisor register, a 32-bit ALU, and a 64-bit remainder register that can shift both ways, controlled by a test unit.</li>
+    <li>So the <b>same hardware can be used for both</b> multiplication and division.</li>
+  </ul>
+  <table class="t">
+    <thead><tr><th></th><th>Optimised multiplier</th><th>Optimised divider</th></tr></thead>
+    <tbody>
+      <tr><td>ALU</td><td>32 bits</td><td>32 bits</td></tr>
+      <tr><td>Stationary register</td><td>Multiplicand</td><td>Divisor</td></tr>
+      <tr><td>64-bit register</td><td>Product (shifts right)</td><td>Remainder (the slide's diagram shows it able to shift both ways)</td></tr>
+      <tr><td>Each cycle</td><td>Maybe add, then shift right</td><td>Shift left, subtract, keep or restore</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="topic" id="c09-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. How many bits long is the product of a 32-bit by 32-bit multiplication?</summary><div class="ans"><p>Up to 64 bits: the sum of the operand lengths.</p></div></details>
+  <details class="check"><summary>2. In the basic multiplier, which register shifts left and which shifts right?</summary><div class="ans"><p>The multiplicand register shifts left; the multiplier register shifts right.</p></div></details>
+  <details class="check"><summary>3. Multiply 0101 × 0011 by the basic algorithm.</summary><div class="ans"><p>Bits of the multiplier (0011) from the right: 1, 1, 0, 0. Add 0101, add 01010, then nothing. 00000101 + 00001010 = 00001111 = 15 (5 × 3).</p></div></details>
+  <details class="check"><summary>4. What is different about the optimised multiplier?</summary><div class="ans"><p>The multiplicand stays still in a 32-bit register with a 32-bit ALU. The multiplier starts in the right half of the product register, and the product register shifts right each step. It does fewer computations and uses less storage.</p></div></details>
+  <details class="check"><summary>5. Name the steps of one pass of restoring division.</summary><div class="ans"><p>Shift A:Q left; A ← A − M; if A &lt; 0 then Q0 ← 0 and A ← A + M (restore), else Q0 ← 1; decrement the count.</p></div></details>
+  <details class="check"><summary>6. Divide 1101 by 0010 (13 ÷ 2).</summary><div class="ans"><p>Quotient 0110 (6), remainder 1. Check: 2 × 6 + 1 = 13.</p></div></details>
+  <details class="check"><summary>7. What must you do before dividing?</summary><div class="ans"><p>Check for a zero divisor.</p></div></details>
+</section>
+</div>
+</article>

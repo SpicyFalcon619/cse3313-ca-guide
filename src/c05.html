@@ -1,0 +1,249 @@
+<article class="page chapter" id="c05" data-num="05" data-title="MIPS Memory and Branches" data-short="Memory and branches" data-lede="Shifts for fast multiply and divide, arrays in memory with load and store, and the branch instructions that turn C's if and else into MIPS." data-meta="Week 03 · Class 02 · 28 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li><code>sll</code> multiplies by 2<sup>n</sup> and <code>srl</code> divides by 2<sup>n</sup>: each one-bit shift doubles or halves.</li>
+    <li>Arrays live in <b>memory</b>. <code>lw</code> loads a word into a register and <code>sw</code> stores one. The address is <b>offset(base)</b>, and <b>arr[i] is at base + i × 4</b>.</li>
+    <li>Running out of registers means <b>spilling</b>: parking less-used variables in memory.</li>
+    <li><code>beq</code> and <code>bne</code> branch on equal and not equal. <code>slt</code> and <code>slti</code> build the "less than" tests.</li>
+    <li><code>j</code> always jumps. <code>jal</code> jumps and saves the return address in <code>$ra</code>. <code>jr $ra</code> returns.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c05-shift" data-title="Shifts: multiplying and dividing by powers of two" data-slides="3–6">
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Syntax</th><th>Example</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td>Shift left logical</td><td><code>sll dest, src, value</code></td><td><code>sll $t0, $s0, 2</code></td><td>Multiplies by 2<sup>value</sup> (each shift ×2)</td></tr>
+      <tr><td>Shift right logical</td><td><code>srl dest, src, value</code></td><td><code>srl $t0, $s0, 2</code></td><td>Divides by 2<sup>value</sup> (each shift ÷2)</td></tr>
+    </tbody>
+  </table>
+  <p>Why this works is the same reason adding a zero to the end of a decimal number multiplies it by 10. In binary, moving every bit one place left doubles the value. <code>sll $t0, $s0, 3</code> shifts three places, so it multiplies by 2<sup>3</sup> = 8.</p>
+  <div class="box warn"><b class="lab">Careful</b><p><code>srl</code> is a <i>logical</i> shift: it fills with zeros on the left. It gives the right answer for non-negative numbers, and it divides by 2<sup>n</sup> rounding down. For a negative number the zero fill would turn it into a huge positive number.</p></div>
+  <div class="worked"><header>Exercise 1 <em>slide 5</em></header><div>
+    <p class="q">z, x and y are in <code>$s0</code>, <code>$s1</code>, <code>$s2</code>. Compile <code>z = (x*8) + (y/2) − 7</code>.</p>
+    <p>x × 8 is a shift left by 3. y ÷ 2 is a shift right by 1. Then add the two, and subtract 7 with a negative <code>addi</code>.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s1=5 s2=10" data-expect="s0=38">sll  $t0, $s1, 3      # $t0 = x * 8  (shift left by 3 bits)
+srl  $t1, $s2, 1      # $t1 = y / 2  (shift right by 1 bit)
+add  $t2, $t0, $t1    # $t2 = (x*8) + (y/2)
+addi $s0, $t2, -7     # z = $t2 - 7</pre>
+  <p>With x = 5 and y = 10: 40 + 5 − 7 = 38.</p>
+  <div class="worked"><header>Exercise 2 <em>slide 6</em></header><div>
+    <p class="q">Compile <code>z = (x*5) + (y/4)</code> with the same registers.</p>
+    <p>There is no shift for 5, but 5 = 4 + 1. So x × 5 = (x × 4) + x: shift left by 2, then add x back.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s1=3 s2=20" data-expect="s0=20">sll  $t0, $s1, 2      # $t0 = x * 4  (shift left by 2 bits)
+add  $t0, $t0, $s1    # $t0 = x * 4 + x = x * 5
+srl  $t1, $s2, 2      # $t1 = y / 4  (shift right by 2 bits)
+add  $s0, $t0, $t1    # z = (x * 5) + (y / 4)</pre>
+  <p>With x = 3 and y = 20: 15 + 5 = 20.</p>
+  <div class="box tip"><b class="lab">Exam habit</b><p>Break a constant into powers of two: 5 = 4 + 1, 9 = 8 + 1, 7 = 8 − 1, 6 = 4 + 2. One shift per power, then add or subtract.</p></div>
+</section>
+
+<section class="topic" id="c05-memory" data-title="Memory, arrays, lw and sw" data-slides="7–9">
+  <p>So far every operand was a register, but a program also has arrays and other data structures with many elements. They live in <b>memory</b>. Arithmetic works only on registers, so two <b>data transfer</b> instructions move data between the two.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Direction</th><th>Syntax</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>lw</b> load word</td><td>memory → register</td><td><code>lw dest, offset(baseRegister)</code></td><td><code>lw $s1, 20($s0)</code></td></tr>
+      <tr><td><b>sw</b> store word</td><td>register → memory</td><td><code>sw src, offset(baseRegister)</code></td><td><code>sw $s1, 20($s0)</code></td></tr>
+    </tbody>
+  </table>
+  <p>The memory address is <b>base register + offset</b>. The base register holds the address of the start of the array; the offset is a constant number of bytes. So <code>lw $s1, 20($s0)</code> reads the word at address ($s0 + 20) into <code>$s1</code>.</p>
+  <h3>How big is the memory, and why multiply by 4?</h3>
+  <p>Slide 7 asks "size of the MIPS memory?". Slide 8's table gives the answer: <b>2<sup>30</sup> memory words</b>, addressed as Memory[0], Memory[4], Memory[8], …, Memory[4294967292]. MIPS uses <b>byte addresses</b>: every byte has its own number. A word is 4 bytes, so consecutive words are 4 apart. That is 2<sup>32</sup> bytes = 2<sup>30</sup> words.</p>
+  <div class="formula">Address of arr[i] = Base address + (i × 4) = Base address + offset<br>offset = i × 4</div>
+  <p>Take an array whose base address is 1000, held in a base register. Each element takes four bytes:</p>
+  <table class="t">
+    <thead><tr><th>Element</th><th class="n">arr[0]</th><th class="n">arr[1]</th><th class="n">arr[2]</th><th class="n">arr[3]</th><th class="n">arr[4]</th><th class="n">arr[5]</th></tr></thead>
+    <tbody>
+      <tr><td>Offset (i × 4)</td><td class="n">0</td><td class="n">4</td><td class="n">8</td><td class="n">12</td><td class="n">16</td><td class="n">20</td></tr>
+      <tr><td>Address</td><td class="n">1000</td><td class="n">1004</td><td class="n">1008</td><td class="n">1012</td><td class="n">1016</td><td class="n">1020</td></tr>
+    </tbody>
+  </table>
+  <div data-tool="address"></div>
+  <div class="box warn"><b class="lab">The classic mistake</b><p>Writing <code>lw $t0, 3($s0)</code> for <code>arr[3]</code>. The offset is in <b>bytes</b>, so arr[3] is <code>12($s0)</code>.</p></div>
+</section>
+
+<section class="topic" id="c05-spill" data-title="Spilling registers" data-slides="8">
+  <p>MIPS has 32 registers: small, fast storage inside the CPU. They are used for fast calculation and for the data you need most. But a program can have more variables than registers. The extra, less-used variables (and ones needed later) must live in memory instead.</p>
+  <div class="box key"><b class="lab">Definition (slide 8)</b><p><b>Spilling registers</b> is the process of moving less commonly used variables from registers into memory.</p></div>
+  <p>Spilling uses exactly the <code>sw</code> and <code>lw</code> from the last topic. Content 07 uses it again: a function that wants to reuse <code>$s0</code> must first spill the caller's value to the stack.</p>
+</section>
+
+<section class="topic" id="c05-array" data-title="Array examples with lw and sw" data-slides="10–14">
+  <div class="worked"><header>Example 1 <em>slide 10</em></header><div>
+    <p class="q">k is in <code>$s1</code> and the base of array B is in <code>$s4</code>. Compile <code>k = B[3] + 5;</code></p>
+    <p>B[3] is at offset 3 × 4 = 12. Load it, then add 5.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s4=1000" data-mem="1012=7" data-expect="s1=12">lw   $t0, 12($s4)     # load the value of B[3] into $t0
+addi $s1, $t0, 5      # k = B[3] + 5</pre>
+  <p>With B[3] = 7 (stored at address 1012), k becomes 12.</p>
+  <div class="worked"><header>Example 2 <em>slide 11</em></header><div>
+    <p class="q">h is in <code>$s2</code> and the base of A is in <code>$s3</code>. Compile <code>A[12] = h + A[8];</code></p>
+    <p>A[8] is at offset 32 and A[12] is at offset 48. Load, add, store.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s2=5 s3=1000" data-mem="1032=10" data-expect="mem[1048]=15">lw   $t0, 32($s3)     # temporary register $t0 gets A[8]
+add  $t0, $s2, $t0    # $t0 gets h + A[8]
+sw   $t0, 48($s3)     # stores h + A[8] back into A[12]</pre>
+  <div class="worked"><header>Example 3 <em>slides 12–14</em></header><div>
+    <p class="q">A's base is in <code>$s0</code>, B's base in <code>$s1</code>, h in <code>$s2</code>, i in <code>$s3</code>. Compile <code>h = 230;</code> then <code>A[10] = h + B[i];</code></p>
+    <p>Here the index i is a <b>variable</b>, so the offset is not known in advance. You must compute i × 4, add it to the base to find the address of B[i], and only then load.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s0=2000 s1=1000 s3=2" data-mem="1008=7" data-expect="s2=230 mem[2040]=237">addi $s2, $zero, 230   # h = 230
+sll  $t0, $s3, 2       # $t0 = i * 4
+add  $t1, $s1, $t0     # $t1 = address of B[i]
+lw   $t2, 0($t1)       # $t2 = B[i]
+add  $t3, $s2, $t2     # $t3 = h + B[i]
+sw   $t3, 40($s0)      # A[10] = h + B[i]   (10 * 4 = 40)</pre>
+  <p>With i = 2 and B[2] = 7 (address 1008), h + B[i] = 237 goes to address 2040 = 2000 + 40.</p>
+  <p>Slide 14 shows "another way" that also works out the address of A[10] by hand, instead of using the constant offset 40:</p>
+  <pre class="code" data-run="1" data-init="s0=2000 s1=1000 s3=2" data-mem="1008=7" data-expect="mem[2040]=237">addi $s2, $zero, 230   # h = 230
+sll  $t0, $s3, 2       # $t0 = i * 4
+add  $t1, $s1, $t0     # $t1 = address of B[i]
+lw   $t2, 0($t1)       # $t2 = B[i]
+add  $t3, $s2, $t2     # $t3 = h + B[i]
+addi $t4, $zero, 40    # $t4 = 10 * 4
+add  $t5, $s0, $t4     # $t5 = address of A[10]
+sw   $t3, 0($t5)       # A[10] = h + B[i]</pre>
+  <div class="box warn"><b class="lab">Slide note</b><p>Slide 13 writes the load as <code>lw $t1, $t0($s1)</code>. That is <b>not valid MIPS</b>: the address must be one constant offset plus one base register, never two registers. Add the registers first (<code>add $t1, $s1, $t0</code>), then <code>lw $t2, 0($t1)</code>, as above. The slide's comment on the add also says <code>$t3</code> where the register is <code>$t2</code>.</p></div>
+  <div class="box key"><b class="lab">The recipe</b><p><b>Constant index:</b> multiply by 4 yourself and use it as the offset. <b>Variable index:</b> <code>sll</code> by 2, add to the base, then use offset 0.</p></div>
+</section>
+
+<section class="topic" id="c05-decide" data-title="Instructions for making decisions" data-slides="15–16, 19, 22–23">
+  <p>A program that always runs straight down the page cannot make a choice. The <b>conditional branch</b> instructions let it skip or repeat. MIPS has four things to know:</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>beq $x, $y, Label</code></td><td>If $x == $y, jump to the Label; otherwise go on to the next instruction</td></tr>
+      <tr><td><code>bne $x, $y, Label</code></td><td>If $x != $y, jump to the Label; otherwise go on to the next instruction</td></tr>
+      <tr><td><code>slt $t, $x, $y</code></td><td>Set on less than: if $x &lt; $y then $t = 1, otherwise $t = 0</td></tr>
+      <tr><td><code>slti $t, $x, constant</code></td><td>The same, comparing against a constant: if $x &lt; constant then $t = 1, else 0</td></tr>
+    </tbody>
+  </table>
+  <p>A <b>label</b> is a name for a place in the program, written as <code>Name:</code> on its own line. The assembler turns it into an address.</p>
+  <div class="box key"><b class="lab">Remember</b><p>There is <b>no</b> "branch if less than" instruction. You first run <code>slt</code> to put 0 or 1 in a register, then <code>beq</code> or <code>bne</code> on that register against <code>$zero</code>. Every comparison in this deck and the next uses that two-step pattern.</p></div>
+</section>
+
+<section class="topic" id="c05-if" data-title="If/else with beq and bne" data-slides="17–18, 20–21">
+  <p>The C pattern is:</p>
+  <pre class="code">if (x == y) { sum = x + y; }
+else        { x = y / 2; }</pre>
+  <p>The branch decides which of two blocks to skip. The assembler has no braces, so after the block you are leaving, you need a <code>j</code> to jump over the other block.</p>
+  <h3>Version 1: branch on equal (slide 17)</h3>
+  <p>x is in <code>$s0</code>, y in <code>$s1</code>, sum in <code>$s3</code>. Branch straight to the "if" part when they are equal; fall through into the "else" part when they are not.</p>
+  <pre class="code" data-run="1" data-init="s0=3 s1=8" data-expect="s0=4">beq $s0, $s1, if      # if x == y, jump to the "if" block
+else:
+srl $s0, $s1, 1       # x = y / 2   (runs when x != y)
+j   exit              # jump over the "if" block
+if:                   # label for the "if" block
+add $s3, $s0, $s1     # sum = x + y
+exit:</pre>
+  <p>With x = 3 and y = 8, the branch is not taken, the else block runs, and x becomes 4. Change the "Start with" box above the listing to <code>s0=4 s1=4</code> and step through it again to see the other path give <code>$s3 = 8</code>.</p>
+  <h3>Version 2: branch on not equal (slide 20)</h3>
+  <p>Branch the other way: skip the "if" block when they differ. The instruction order is swapped.</p>
+  <pre class="code" data-run="1" data-init="s0=4 s1=4" data-expect="s3=8">bne $s0, $s1, else    # if x != y, jump to the "else" block
+if:
+add $s3, $s0, $s1     # sum = x + y   (runs when x == y)
+j   exit              # skip the "else" block
+else:                 # label for the "else" block
+srl $s0, $s1, 1       # x = y / 2
+exit:</pre>
+  <h3>Second pair: result = (a + b) / 2, else a − b (slides 18 and 21)</h3>
+  <pre class="code" data-run="1" data-init="s0=6 s1=6" data-expect="s3=6">bne  $s0, $s1, Else   # if a != b, branch to Else
+IF:
+add  $t0, $s0, $s1    # a + b
+srl  $s3, $t0, 1      # (a + b) / 2  (shift right by 1)
+j    Exit             # jump to the end
+Else:
+sub  $s3, $s0, $s1    # a - b
+Exit:</pre>
+  <p>With a = b = 6 the result is (6 + 6) ÷ 2 = 6. With a = 9, b = 4 it would be 9 − 4 = 5.</p>
+  <div class="box warn"><b class="lab">Slide note</b><p>The beq version of this example (slide 18) heads the "result" variable as <code>$s3</code> but then writes <code>$s2</code> in its code. This guide uses <code>$s3</code> throughout. On slide 17, a comment also says "jump to sumup"; the label is actually <code>if</code>.</p></div>
+  <div class="box tip"><b class="lab">Which to choose?</b><p>Both are correct. With <code>beq</code> the "if" block comes last; with <code>bne</code> it reads top to bottom like the C. The bne form is usually easier to read, and is the one used for loops in the next deck.</p></div>
+</section>
+
+<section class="topic" id="c05-slt" data-title="Comparisons with slt and slti" data-slides="22–26">
+  <p><code>slt dest, src1, src2</code> sets <code>dest</code> to 1 if <code>src1 &lt; src2</code>, otherwise 0. <code>slti dest, src1, const</code> does the same against a constant (<code>slti $t0, $s0, 100</code>). Branches look at the 0 or 1 afterwards.</p>
+  <h3>Translating every comparison</h3>
+  <table class="t">
+    <thead><tr><th>C condition</th><th>Set register</th><th>Branch to the true block when</th></tr></thead>
+    <tbody>
+      <tr><td><code>a &lt; b</code></td><td><code>slt $t0, a, b</code></td><td><code>$t0</code> is 1 (<code>bne $t0, $zero, ...</code>)</td></tr>
+      <tr><td><code>a &gt; b</code></td><td><code>slt $t0, b, a</code> (swap)</td><td><code>$t0</code> is 1</td></tr>
+      <tr><td><code>a &lt;= b</code></td><td><code>slt $t0, b, a</code> (b &lt; a is the opposite)</td><td><code>$t0</code> is <b>0</b> (<code>beq $t0, $zero, ...</code>)</td></tr>
+      <tr><td><code>a &gt;= b</code></td><td><code>slt $t0, a, b</code></td><td><code>$t0</code> is <b>0</b></td></tr>
+    </tbody>
+  </table>
+  <h3>Slide 24: if (i &lt; j) f = g + h; else f = g − h;</h3>
+  <p>f, g, h, i, j are in <code>$s0</code> to <code>$s4</code>. Test "i &lt; j"; if it is false (<code>$t0</code> is 0), jump to ELSE.</p>
+  <pre class="code" data-run="1" data-init="s1=10 s2=3 s3=1 s4=5" data-expect="s0=13">slt  $t0, $s3, $s4        # $t0 = 1 if i < j, else 0
+beq  $t0, $zero, ELSE     # if i >= j, go to ELSE
+IF:  add $s0, $s1, $s2    # f = g + h
+j    END                  # jump to END (optional here, needed when ELSE has code)
+ELSE:
+sub  $s0, $s1, $s2        # f = g - h
+END:                      # program continues</pre>
+  <h3>Slide 25: if (i &lt; j &amp;&amp; i != k)</h3>
+  <p>Both conditions must hold. If either one fails, go to ELSE. Check them one after the other, each with its own exit to ELSE. Here k is in <code>$s5</code>.</p>
+  <pre class="code" data-run="1" data-init="s1=10 s2=3 s3=1 s4=5 s5=2" data-expect="s0=13">beq  $s3, $s5, ELSE      # if i == k, go to ELSE   (i != k fails)
+slt  $t0, $s3, $s4       # $t0 = 1 if i < j, else 0
+beq  $t0, $zero, ELSE    # if i >= j, go to ELSE   (i < j fails)
+add  $s0, $s1, $s2       # f = g + h
+j    END                 # jump to END
+ELSE:
+sub  $s0, $s1, $s2       # f = g - h
+END:                     # program continues</pre>
+  <p>With i = 1, j = 5, k = 2 both conditions hold, so f = 10 + 3 = 13. Change the starting value to <code>s5=1</code> (keeping the others): now i == k, and f = 7.</p>
+  <h3>Slide 26: if (i &lt;= j) f = g + h; else f = g − h;</h3>
+  <p>This one is left as a practice problem. "Less than or equal" is the opposite of "greater than", and "greater than" is <code>slt</code> with the registers swapped. So test j &lt; i: if that is true (1), then i &lt;= j is false, and we go to ELSE.</p>
+  <pre class="code" data-run="1" data-init="s1=10 s2=3 s3=5 s4=5" data-expect="s0=13">slt  $t0, $s4, $s3        # $t0 = 1 if j < i, else 0
+bne  $t0, $zero, ELSE     # if j < i then i <= j is false: go to ELSE
+add  $s0, $s1, $s2        # f = g + h
+j    END                  # skip ELSE
+ELSE:
+sub  $s0, $s1, $s2        # f = g - h
+END:</pre>
+  <p>With i = j = 5 the condition i &lt;= j holds, so f = 13. The answer is this guide's, not printed on the slide.</p>
+  <div class="box tip"><b class="lab">Exam habit</b><p>For a compound condition: write each simple test on its own line, with the "false" exit pointing at ELSE. <b>AND</b> needs every test to pass, so every failing test goes to ELSE. For <b>OR</b>, a passing test goes straight to the IF block.</p></div>
+</section>
+
+<section class="topic" id="c05-jump" data-title="Unconditional jumps: j, jal and jr" data-slides="27">
+  <p>Branches jump only sometimes. Three instructions jump always.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>What it does</th><th>Slide example</th></tr></thead>
+    <tbody>
+      <tr><td><code>j label</code></td><td>Jump to the label</td><td><code>j end_program</code></td></tr>
+      <tr><td><code>jal label</code></td><td><b>Jump and link</b>: jump to the label, and save the return address in <code>$ra</code></td><td><code>jal my_function</code></td></tr>
+      <tr><td><code>jr $ra</code></td><td><b>Jump register</b>: return to the address saved in <code>$ra</code></td><td><code>jr $ra</code></td></tr>
+    </tbody>
+  </table>
+  <p><code>$ra</code> (return address) is a special-purpose register. <code>jal</code> puts there the address of the instruction right after itself, which is where the program should carry on after the function finishes.</p>
+  <pre class="code" data-run="1" data-expect="s0=7 s1=99 ra=1004" data-watch="ra">jal  my_function      # jump to my_function, $ra = address of the next line
+addi $s1, $zero, 99   # runs after the function returns
+j    end_program      # jump over the function body
+my_function:
+addi $s0, $zero, 7    # the "function": sets $s0 = 7
+jr   $ra              # return to the instruction after jal
+end_program:</pre>
+  <p>Step through it: after <code>jal</code>, <code>$ra</code> is 1004, the address of the second line. After <code>jr $ra</code> the program goes back to 1004. Content 07 builds real functions from these three.</p>
+</section>
+
+<section class="topic" id="c05-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. Compile <code>z = x*16 + y/8</code> with z, x, y in <code>$s0</code>, <code>$s1</code>, <code>$s2</code>.</summary><div class="ans"><pre class="code">sll  $t0, $s1, 4
+srl  $t1, $s2, 3
+add  $s0, $t0, $t1</pre></div></details>
+  <details class="check"><summary>2. Which offset reads arr[7] if the base is in <code>$s0</code>?</summary><div class="ans"><p>7 × 4 = 28, so <code>lw $t0, 28($s0)</code>.</p></div></details>
+  <details class="check"><summary>3. Compile <code>A[3] = A[1] + x</code>, with x in <code>$s1</code> and A's base in <code>$s0</code>.</summary><div class="ans"><pre class="code">lw   $t0, 4($s0)      # A[1]
+add  $t0, $t0, $s1
+sw   $t0, 12($s0)      # A[3]</pre></div></details>
+  <details class="check"><summary>4. Why is <code>lw $t1, $t0($s1)</code> wrong, and how do you fix it?</summary><div class="ans"><p>MIPS addresses are one constant plus one register. Add the registers first: <code>add $t1, $s1, $t0</code>, then <code>lw $t2, 0($t1)</code>.</p></div></details>
+  <details class="check"><summary>5. Which instructions test <code>if (a &gt;= b)</code>, jumping to ELSE when false?</summary><div class="ans"><pre class="code">slt  $t0, $s0, $s1      # t0 = (a < b)
+bne  $t0, $zero, ELSE   # a < b means a >= b is false</pre></div></details>
+  <details class="check"><summary>6. What does <code>jal</code> put into <code>$ra</code>?</summary><div class="ans"><p>The address of the instruction after the <code>jal</code> (that is, PC + 4).</p></div></details>
+  <details class="check"><summary>7. What is spilling?</summary><div class="ans"><p>Moving less-used variables, or ones needed later, from registers into memory because there are more variables than registers.</p></div></details>
+</section>
+</div>
+</article>

@@ -1,0 +1,247 @@
+<article class="page chapter" id="c02" data-num="02" data-title="MIPS Assembly Basics" data-short="MIPS basics" data-lede="The vocabulary of the MIPS processor: the three-operand format, the 32 registers, and your first translations from C into assembly." data-meta="Week 02 · Class 01 · 15 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li>An <b>instruction set</b> is the processor's vocabulary of commands. MIPS is a simple, regular one (RISC).</li>
+    <li>Nearly every instruction has <b>three operands</b>: one destination, then two sources, always in that order.</li>
+    <li>Operands are <b>registers</b>. MIPS has 32, each 32 bits wide (one <b>word</b>), named <code>$t0</code>, <code>$s0</code>, <code>$ra</code> and so on.</li>
+    <li>Arithmetic: <code>add</code>, <code>addi</code>, <code>sub</code>. Logic: <code>and</code>, <code>or</code>, <code>nor</code>, <code>andi</code>, <code>ori</code>, <code>sll</code>, <code>srl</code>.</li>
+    <li>To translate C: put each variable in a register, then do one operation per line, using <code>$t</code> registers for the in-between results.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c02-isa" data-title="Instruction set, ISA and why MIPS" data-slides="2–3">
+  <p>The <b>instruction set</b> is the vocabulary of commands a given architecture understands. The set of primitive operations a CPU can execute is the main part of its <b>ISA</b> (instruction set architecture). <b>Assembly language</b> is the text version of those instructions: <code>add $t0, $t1, $t2</code> instead of a pattern of bits.</p>
+  <h3>What MIPS is</h3>
+  <ul>
+    <li><b>M</b>icroprocessor without <b>I</b>nterlocked <b>P</b>ipeline <b>S</b>tages, designed by MIPS Computer Systems.</li>
+    <li>It follows <b>RISC</b>: a small set of simple, fast instructions that each do one little job.</li>
+  </ul>
+  <h3>Why study MIPS? (slide 3)</h3>
+  <ul>
+    <li>It is simple and elegant, and similar to other architectures developed since the 1980s.</li>
+    <li>It is widely used in embedded applications: almost 100 million MIPS processors were made in 2002.</li>
+    <li>Users include NEC, Nintendo, Cisco, Silicon Graphics and Sony.</li>
+  </ul>
+  <div class="box key"><b class="lab">Remember</b><p>ISA = what the programmer sees (the instructions). It is the contract between software and hardware. Content 08 shows that contract at the lowest level, the 32 bits of each instruction.</p></div>
+</section>
+
+<section class="topic" id="c02-format" data-title="The three-operand format" data-slides="4">
+  <p>Every MIPS arithmetic instruction looks the same:</p>
+  <div class="formula">&lt;operator&gt; &lt;destination register&gt;, &lt;source register 1&gt;, &lt;source register 2&gt;<small>One destination, two sources. The order is fixed: destination first.</small></div>
+  <ul>
+    <li>All instructions have <b>3 operands</b>.</li>
+    <li>Operands <b>must be registers</b>. A register is one of a limited number of special storage locations built into the hardware.</li>
+    <li><b>Design principle:</b> hardware is simpler when it is regular. A fixed shape is easy to build.</li>
+  </ul>
+  <h3>Translating C</h3>
+  <table class="t">
+    <thead><tr><th>C code</th><th>MIPS code (partial)</th></tr></thead>
+    <tbody>
+      <tr><td><code>a = b + c;</code></td><td><code>add a, b, c</code></td></tr>
+      <tr><td><code>a = b + c + d;</code></td><td><code>add a, b, c</code><br><code>add a, a, d</code></td></tr>
+    </tbody>
+  </table>
+  <p>Because each instruction adds only two numbers, a sum of three needs two instructions: the second uses the result of the first. Here it is for real, with b = 1, c = 2, d = 3:</p>
+  <pre class="code" data-run="1" data-init="s1=1 s2=2 s3=3" data-expect="s0=6">add $s0, $s1, $s2    # a = b + c
+add $s0, $s0, $s3    # a = a + d</pre>
+  <div class="box warn"><b class="lab">Slide note</b><p>The slide writes <code>a, b, c</code> with plain letters. That is only the pattern. In real MIPS the operands are register names such as <code>$s0</code>.</p></div>
+</section>
+
+<section class="topic" id="c02-regs" data-title="The 32 registers and their names" data-slides="5–6">
+  <ul>
+    <li>MIPS has <b>32 registers</b>, numbered 0 to 31. You can write a register by number (<code>$0</code> to <code>$31</code>) or by name.</li>
+    <li>Each register is <b>32 bits</b> wide. A group of 32 bits is called a <b>word</b>.</li>
+    <li>By convention each register also has a name so code is easier to read, for example <code>$t0</code> to <code>$t7</code> for temporaries (numbers 8 to 15) and <code>$ra</code> for the return address.</li>
+  </ul>
+  <h3>The register table (slide 6)</h3>
+  <table class="t">
+    <thead><tr><th>Name</th><th class="n">Number</th><th>Usage</th><th>Used again in</th></tr></thead>
+    <tbody>
+      <tr><td><code>$zero</code></td><td class="n">0</td><td>Always 0 (forced by hardware)</td><td>05, 06, 07</td></tr>
+      <tr><td><code>$at</code></td><td class="n">1</td><td>Reserved for the assembler</td><td></td></tr>
+      <tr><td><code>$v0–$v1</code></td><td class="n">2–3</td><td>Result values of a function</td><td>07</td></tr>
+      <tr><td><code>$a0–$a3</code></td><td class="n">4–7</td><td>Arguments of a function</td><td>07</td></tr>
+      <tr><td><code>$t0–$t7</code></td><td class="n">8–15</td><td>Temporary values</td><td>all</td></tr>
+      <tr><td><code>$s0–$s7</code></td><td class="n">16–23</td><td>Saved registers (preserved across a call)</td><td>all</td></tr>
+      <tr><td><code>$t8–$t9</code></td><td class="n">24–25</td><td>More temporaries</td><td></td></tr>
+      <tr><td><code>$k0–$k1</code></td><td class="n">26–27</td><td>Reserved for the OS kernel</td><td></td></tr>
+      <tr><td><code>$gp</code></td><td class="n">28</td><td>Global pointer (points to global data)</td><td></td></tr>
+      <tr><td><code>$sp</code></td><td class="n">29</td><td>Stack pointer (points to the top of the stack)</td><td>07</td></tr>
+      <tr><td><code>$fp</code></td><td class="n">30</td><td>Frame pointer (points to the stack frame)</td><td></td></tr>
+      <tr><td><code>$ra</code></td><td class="n">31</td><td>Return address (used for function calls)</td><td>05, 07</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Remember for the exam</b><p>Know the number ranges: <b>$v 2–3, $a 4–7, $t 8–15, $s 16–23, $sp 29, $ra 31</b>. Content 08 needs them to turn a register name into the 5-bit field of an instruction. <code>$zero</code> is hard-wired to 0, so writing to it does nothing and reading from it always gives 0.</p></div>
+  <div class="box tip"><b class="lab">Which register do I pick?</b><p>Use <code>$s</code> registers for the variables of your program and <code>$t</code> registers for short-lived in-between values. The register table says <code>$s</code> values are preserved across a call and <code>$t</code> values are not; Content 07 shows what that costs.</p></div>
+</section>
+
+<section class="topic" id="c02-table" data-title="The instruction summary table" data-slides="7">
+  <p>Slide 7 is the "green card" of the course: every instruction you need, in five categories. The same table appears again on the first slides of Contents 05, 06 and 07, so it is worth knowing it cold.</p>
+  <table class="t">
+    <thead><tr><th>Category</th><th>Instruction</th><th>Example</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">Arithmetic</td><td>add</td><td><code>add $s1, $s2, $s3</code></td><td><code>$s1 = $s2 + $s3</code></td></tr>
+      <tr><td>subtract</td><td><code>sub $s1, $s2, $s3</code></td><td><code>$s1 = $s2 − $s3</code></td></tr>
+      <tr><td rowspan="2">Data transfer</td><td>load word</td><td><code>lw $s1, 100($s2)</code></td><td><code>$s1 = Memory[$s2 + 100]</code></td></tr>
+      <tr><td>store word</td><td><code>sw $s1, 100($s2)</code></td><td><code>Memory[$s2 + 100] = $s1</code></td></tr>
+      <tr><td rowspan="7">Logical</td><td>and</td><td><code>and $s1, $s2, $s3</code></td><td>bit-by-bit AND</td></tr>
+      <tr><td>or</td><td><code>or $s1, $s2, $s3</code></td><td>bit-by-bit OR</td></tr>
+      <tr><td>nor</td><td><code>nor $s1, $s2, $s3</code></td><td><code>$s1 = ~($s2 | $s3)</code></td></tr>
+      <tr><td>and immediate</td><td><code>andi $s1, $s2, 100</code></td><td>AND with a constant</td></tr>
+      <tr><td>or immediate</td><td><code>ori $s1, $s2, 100</code></td><td>OR with a constant</td></tr>
+      <tr><td>shift left logical</td><td><code>sll $s1, $s2, 10</code></td><td><code>$s1 = $s2 &lt;&lt; 10</code></td></tr>
+      <tr><td>shift right logical</td><td><code>srl $s1, $s2, 10</code></td><td><code>$s1 = $s2 &gt;&gt; 10</code></td></tr>
+      <tr><td rowspan="4">Conditional branch</td><td>branch on equal</td><td><code>beq $s1, $s2, L</code></td><td>if <code>$s1 == $s2</code> go to L</td></tr>
+      <tr><td>branch on not equal</td><td><code>bne $s1, $s2, L</code></td><td>if <code>$s1 != $s2</code> go to L</td></tr>
+      <tr><td>set on less than</td><td><code>slt $s1, $s2, $s3</code></td><td>if <code>$s2 &lt; $s3</code> then <code>$s1 = 1</code> else <code>$s1 = 0</code></td></tr>
+      <tr><td>set on less than immediate</td><td><code>slti $s1, $s2, 100</code></td><td>if <code>$s2 &lt; 100</code> then <code>$s1 = 1</code> else <code>$s1 = 0</code></td></tr>
+      <tr><td rowspan="3">Unconditional jump</td><td>jump</td><td><code>j L</code></td><td>go to L</td></tr>
+      <tr><td>jump register</td><td><code>jr $ra</code></td><td>go to <code>$ra</code> (procedure return)</td></tr>
+      <tr><td>jump and link</td><td><code>jal L</code></td><td><code>$ra = PC + 4</code>; go to L (procedure call)</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><b class="lab">Slide note</b><p>On slide 7, the <code>srl</code> example is misprinted as <code>$$s1,$s2,10</code>. It should read <code>srl $s1, $s2, 10</code>. Also, <code>addi</code> is not in this table but is used throughout: it is the immediate form of <code>add</code> (slide 9).</p></div>
+  <p>Which content deck teaches which row:</p>
+  <ul>
+    <li>Arithmetic and logical: this deck and Content 05 (shifts).</li>
+    <li>Data transfer (<code>lw</code>, <code>sw</code>): Content 05.</li>
+    <li>Branches, <code>slt</code>, <code>slti</code>: Content 05 and 06 (loops).</li>
+    <li><code>j</code>, <code>jal</code>, <code>jr</code>: Content 05 introduces them, Content 07 uses them for functions.</li>
+  </ul>
+</section>
+
+<section class="topic" id="c02-first" data-title="First translation: f = (g + h) − (i + j)" data-slides="8">
+  <p>The slide's first problem: the variables <code>f, g, h, i, j</code> live in <code>$s0, $s1, $s2, $s3, $s4</code>. What is the compiled MIPS code for <code>f = (g + h) − (i + j);</code>?</p>
+  <div class="worked"><header>Worked example <em>slide 8</em></header><div>
+    <p><b>Plan.</b> One instruction can only combine two registers, so break the expression into three steps:</p>
+    <ol>
+      <li>compute <code>g + h</code> and keep it somewhere,</li>
+      <li>compute <code>i + j</code> and keep it somewhere else,</li>
+      <li>subtract the second from the first and put the answer in <code>f</code>.</li>
+    </ol>
+    <p>The two in-between results go in <b>temporary registers</b>, <code>$t0</code> and <code>$t1</code>, because they are not variables of the program.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s1=3 s2=4 s3=1 s4=2" data-expect="s0=4">add $t0, $s1, $s2     # register $t0 contains g + h
+add $t1, $s3, $s4     # register $t1 contains i + j
+sub $s0, $t0, $t1     # f gets $t0 - $t1, which is (g + h) - (i + j)</pre>
+  <p>Press <b>Step through it</b> and watch <code>$t0</code> become 7, <code>$t1</code> become 3, and <code>$s0</code> become 4 (g = 3, h = 4, i = 1, j = 2).</p>
+  <div class="box tip"><b class="lab">Exam habit</b><p>Always start by writing down which variable lives in which register, then work from the innermost brackets outwards.</p></div>
+</section>
+
+<section class="topic" id="c02-lists" data-title="Arithmetic and logical instructions, and three questions" data-slides="9">
+  <table class="t">
+    <thead><tr><th>Kind</th><th>Instructions on slide 9</th></tr></thead>
+    <tbody>
+      <tr><td>Arithmetic</td><td><code>add</code>, <code>addi</code>, <code>sub</code></td></tr>
+      <tr><td>Logical</td><td><code>and</code>, <code>or</code>, <code>nor</code>, <code>andi</code>, <code>ori</code>, <code>sll</code>, <code>srl</code></td></tr>
+    </tbody>
+  </table>
+  <p>The slide then asks three questions. Think about each before reading on.</p>
+  <h3>Why is there no <code>subi</code>?</h3>
+  <p>Because <code>addi</code> already does the job. Its constant is signed (two's complement), so subtracting 5 is the same as adding −5. Subtraction of a constant needs no new instruction. That is the slide's hint about two's complement.</p>
+  <pre class="code" data-run="1" data-init="s1=20" data-expect="t0=15">addi $t0, $s1, -5     # t0 = s1 - 5</pre>
+  <h3>Why is there no <code>not</code>?</h3>
+  <p><code>nor</code> is "OR, then flip every bit". If you OR a value with zero you get the value back, so NOR with <code>$zero</code> is exactly NOT. One instruction already covers it.</p>
+  <pre class="code" data-run="1" data-init="s1=10" data-expect="t0=-11">nor $t0, $s1, $zero   # t0 = ~s1</pre>
+  <h3>Why is there no <code>nori</code>?</h3>
+  <p>The slide leaves this open. The honest short answer is that MIPS keeps its instruction set small and regular (slide 4), and a NOR with a constant is rarely needed. If you ever want it, build it from two instructions: <code>ori</code> then <code>nor</code> with <code>$zero</code>.</p>
+  <div class="box warn"><b class="lab">Careful with what you are told</b><p>"Why no nori" is the slide's question, and the reasoning above is this guide's explanation, not a line from the slide. For the exam, the safe answer is the pair that the slide hints at: no <code>subi</code> because <code>addi</code> with a negative constant works, no <code>not</code> because <code>nor</code> with <code>$zero</code> works.</p></div>
+</section>
+
+<section class="topic" id="c02-ex1" data-title="Basic Example 01: arithmetic and logic on two numbers" data-slides="10–11">
+  <p>The C code on slide 10 has eight statements. Slide 11 gives the register map: <code>num1 → $t1</code>, <code>num2 → $t2</code>, and the results go in <code>$s0</code> to <code>$s4</code>.</p>
+  <pre class="code">int num1 = 10, num2 = 5;
+addResult = num1 + num2;     // $s0
+subResult = num1 - num2;     // $s1
+andResult = num1 &amp; num2;     // $s2
+orResult  = num1 | num2;     // $s3
+norResult = ~(num1 | num2);  // $s4
+addResult = num1 + 7;        // $s0 again
+andResult = num1 &amp; 3;        // $s2 again
+orResult  = num1 | 8;        // $s3 again</pre>
+  <p>First, what the bit operations do to 10 and 5. Line the bits up:</p>
+  <table class="t">
+    <thead><tr><th></th><th>Binary (4 bits)</th><th>Decimal</th></tr></thead>
+    <tbody>
+      <tr><td>num1</td><td class="n">1010</td><td class="n">10</td></tr>
+      <tr><td>num2</td><td class="n">0101</td><td class="n">5</td></tr>
+      <tr><td>num1 AND num2 (1 only where both are 1)</td><td class="n">0000</td><td class="n">0</td></tr>
+      <tr><td>num1 OR num2 (1 where either is 1)</td><td class="n">1111</td><td class="n">15</td></tr>
+      <tr><td>NOR (flip the OR)</td><td class="n">…0000 in the low 4 bits, all higher bits 1</td><td class="n">−16</td></tr>
+    </tbody>
+  </table>
+  <p>NOR flips <b>all 32 bits</b>, not just the four shown, so 15 becomes the 32-bit pattern <code>FFFFFFF0</code>, which as a signed number is −16.</p>
+  <div class="worked"><header>Worked solution <em>constants first, then the eight lines</em></header><div>
+    <p>There is no way to name a constant inside <code>add</code>, so load 10 and 5 into the registers first with <code>addi</code> and <code>$zero</code> (0 + 10 = 10).</p>
+  </div></div>
+  <pre class="code" data-run="1" data-expect="s0=17 s1=5 s2=2 s3=10 s4=-16" data-watch="t1 t2 s0 s1 s2 s3 s4">addi $t1, $zero, 10    # num1 = 10
+addi $t2, $zero, 5     # num2 = 5
+add  $s0, $t1, $t2     # add:  10 + 5 = 15
+sub  $s1, $t1, $t2     # sub:  10 - 5 = 5
+and  $s2, $t1, $t2     # and:  1010 & 0101 = 0
+or   $s3, $t1, $t2     # or:   1010 | 0101 = 15
+nor  $s4, $t1, $t2     # nor:  ~(10 | 5) = -16
+addi $s0, $t1, 7       # addResult = num1 + 7 = 17
+andi $s2, $t1, 3       # andResult = num1 &amp; 3: 1010 &amp; 0011 = 2
+ori  $s3, $t1, 8       # orResult = num1 | 8: 1010 | 1000 = 10</pre>
+  <div class="box key"><b class="lab">The pattern</b><p>Each C operator has a twin: <code>+</code> is <code>add</code>/<code>addi</code>, <code>-</code> is <code>sub</code>, <code>&amp;</code> is <code>and</code>/<code>andi</code>, <code>|</code> is <code>or</code>/<code>ori</code>, <code>~(a|b)</code> is <code>nor</code>. If one side is a constant, use the "i" form.</p></div>
+</section>
+
+<section class="topic" id="c02-ex23" data-title="Basic Examples 02 and 03" data-slides="12–13">
+  <h3>Example 02: <code>result = a + b − 5</code> with a = 12, b = 8</h3>
+  <p>Add first, then subtract 5 with <code>addi</code> and −5 (topic 2.6 told you why there is no <code>subi</code>).</p>
+  <pre class="code" data-run="1" data-expect="s0=15">addi $t0, $zero, 12    # a = 12
+addi $t1, $zero, 8     # b = 8
+add  $t2, $t0, $t1     # a + b = 20
+addi $s0, $t2, -5      # result = 20 - 5 = 15</pre>
+  <h3>Example 03: hexadecimal constants</h3>
+  <p>The slide uses <code>a = 0x0F0F</code> (3855 in decimal) and <code>b = 0x00FF</code> (255), then computes <code>a &amp; b</code>, <code>a | b</code> and <code>~(a | b)</code>.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Hex</th><th>Binary (low 16 bits)</th></tr></thead>
+    <tbody>
+      <tr><td>a</td><td class="n">0F0F</td><td class="n">0000 1111 0000 1111</td></tr>
+      <tr><td>b</td><td class="n">00FF</td><td class="n">0000 0000 1111 1111</td></tr>
+      <tr><td>a AND b</td><td class="n">000F</td><td class="n">0000 0000 0000 1111 (15)</td></tr>
+      <tr><td>a OR b</td><td class="n">0FFF</td><td class="n">0000 1111 1111 1111 (4095)</td></tr>
+      <tr><td>NOR</td><td class="n">FFFFF000</td><td class="n">all 32 bits flipped (−4096)</td></tr>
+    </tbody>
+  </table>
+  <pre class="code" data-run="1" data-expect="s0=15 s1=4095 s2=-4096">ori  $t0, $zero, 0x0F0F   # a = 0x0F0F  (3855)
+ori  $t1, $zero, 0x00FF   # b = 0x00FF  (255)
+and  $s0, $t0, $t1        # c = a &amp; b      = 0x000F = 15
+or   $s1, $t0, $t1        # d = a | b      = 0x0FFF = 4095
+nor  $s2, $t0, $t1        # ~(a | b)       = 0xFFFFF000 = -4096</pre>
+  <p><code>addi $t0, $zero, 3855</code> would load the same number. <code>ori</code> is used here because the constant is written in hex, which matches the logical flavour of the example.</p>
+  <div class="box warn"><b class="lab">Slide note</b><p>Slide 13's C code declares <code>int c</code> twice (the second one is <code>int c = ~(a | b)</code>). The intended third variable is a separate one, so this guide stores it in <code>$s2</code>.</p></div>
+</section>
+
+<section class="topic" id="c02-ex4" data-title="Basic Example 04: shifts" data-slides="14">
+  <p>Slide 14 starts with <code>num = 4</code> (binary <code>0000 0100</code>), shifts it left by 1 ("multiply by 2") and right by 1 ("divide by 2").</p>
+  <table class="t">
+    <thead><tr><th></th><th>Binary</th><th>Decimal</th></tr></thead>
+    <tbody>
+      <tr><td>num</td><td class="n">0000 0100</td><td class="n">4</td></tr>
+      <tr><td>num &lt;&lt; 1 (every bit moves one place left, a 0 enters on the right)</td><td class="n">0000 1000</td><td class="n">8</td></tr>
+      <tr><td>num &gt;&gt; 1 (every bit moves one place right, a 0 enters on the left)</td><td class="n">0000 0010</td><td class="n">2</td></tr>
+    </tbody>
+  </table>
+  <pre class="code" data-run="1" data-expect="s0=8 s1=2">addi $t0, $zero, 4     # num = 4
+sll  $s0, $t0, 1       # leftShift  = num << 1 = 8
+srl  $s1, $t0, 1       # rightShift = num >> 1 = 2</pre>
+  <div class="box key"><b class="lab">Remember</b><p>Shift left by <b>n</b> multiplies by 2<sup>n</sup>. Shift right by <b>n</b> divides by 2<sup>n</sup> (for non-negative numbers). Content 05 uses this to multiply by 8 or divide by 4 with a single instruction.</p></div>
+</section>
+
+<section class="topic" id="c02-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. How many operands do MIPS arithmetic instructions have, and which comes first?</summary><div class="ans"><p>Three: one destination and two sources. The destination is written first.</p></div></details>
+  <details class="check"><summary>2. Which registers hold temporaries, saved values, arguments and results? Give the numbers.</summary><div class="ans"><p><code>$t0–$t7</code> are 8–15 (temporaries), <code>$s0–$s7</code> are 16–23 (saved), <code>$a0–$a3</code> are 4–7 (arguments), <code>$v0–$v1</code> are 2–3 (results).</p></div></details>
+  <details class="check"><summary>3. Write MIPS for <code>f = (g + h) − (i + j)</code>, with f, g, h, i, j in <code>$s0</code> to <code>$s4</code>.</summary><div class="ans"><pre class="code">add $t0, $s1, $s2
+add $t1, $s3, $s4
+sub $s0, $t0, $t1</pre></div></details>
+  <details class="check"><summary>4. How do you subtract 5 from <code>$s1</code> with no <code>subi</code>?</summary><div class="ans"><p><code>addi $t0, $s1, -5</code>. The immediate is signed, so −5 is allowed.</p></div></details>
+  <details class="check"><summary>5. How do you flip every bit of <code>$s1</code> with no <code>not</code>?</summary><div class="ans"><p><code>nor $t0, $s1, $zero</code>.</p></div></details>
+  <details class="check"><summary>6. What are 10 AND 5, 10 OR 5 and 10 NOR 5?</summary><div class="ans"><p>1010 AND 0101 = 0, 1010 OR 0101 = 15, and the NOR is −16, because all 32 bits are flipped.</p></div></details>
+</section>
+</div>
+</article>

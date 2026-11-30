@@ -1,0 +1,226 @@
+<article class="page chapter" id="c03" data-num="03" data-title="Processor Performance, Part 1" data-short="Performance 1" data-lede="How to say, with numbers, that one computer is faster than another: response time, CPU time, the clock, and cycles per instruction." data-meta="Week 02 · Class 02 · 24 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li>Two metrics: <b>response time</b> (how long one task takes) and <b>throughput</b> (how much work per unit of time).</li>
+    <li><b>Performance = 1 / execution time</b>. "A is n times faster than B" means n = time of B ÷ time of A.</li>
+    <li>The clock ticks at a fixed rate. <b>Clock period = 1 / clock rate</b>.</li>
+    <li><b>CPU time = instruction count × CPI × clock period = instruction count × CPI ÷ clock rate</b>.</li>
+    <li>When instruction classes have different CPIs, use the <b>weighted average CPI</b>: total cycles ÷ total instructions.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c03-metrics" data-title="Response time and throughput" data-slides="2–5">
+  <p>Slide 2 asks: <i>which airplane has the best performance?</i> It shows four charts for the Boeing 777, Boeing 747, BAC/Sud Concorde and Douglas DC-8-50. Each chart ranks them differently.</p>
+  <table class="t">
+    <thead><tr><th>Chart</th><th>Winner on the chart</th></tr></thead>
+    <tbody>
+      <tr><td>Passenger capacity</td><td>Boeing 747</td></tr>
+      <tr><td>Cruising range (miles)</td><td>Douglas DC-8-50</td></tr>
+      <tr><td>Cruising speed (mph)</td><td>BAC/Sud Concorde</td></tr>
+      <tr><td>Passengers × mph</td><td>Boeing 747</td></tr>
+    </tbody>
+  </table>
+  <p>The lesson is that "best" depends on what you measure. Computers have the same problem, and the slides pick two critical metrics.</p>
+  <div class="grid2">
+    <div class="box key"><b class="lab">Response time (latency)</b><p>How quickly a system responds to a request: the time from giving an input until the output appears. <b>Lower is faster.</b></p></div>
+    <div class="box key"><b class="lab">Throughput</b><p>How much work the system handles in a period: tasks, transactions or data per second or per hour. <b>Higher is more efficient.</b></p></div>
+  </div>
+  <p>The airplane analogy: the Concorde has the best response time for one passenger crossing the ocean (fastest speed), but the 747 has the best throughput (passengers × speed).</p>
+  <h3>The two questions on slide 5</h3>
+  <p><b>How are response time and throughput affected by replacing the processor with a faster version?</b> Both improve. Each task finishes sooner, so response time falls, and more tasks fit in the same time, so throughput rises.</p>
+  <p><b>By adding more processors?</b> Throughput improves, because several tasks can run at once. The response time of one single task does not necessarily improve, unless that task can itself be split across the processors.</p>
+  <div class="box warn"><b class="lab">Slide note</b><p>Slide 5 poses these two questions without printing answers. The answers above are the standard ones from the textbook, not text from the slide.</p></div>
+</section>
+
+<section class="topic" id="c03-relative" data-title="Relative performance" data-slides="6–7">
+  <p>Performance is defined as the inverse of execution time. A faster computer finishes in less time, so it has higher performance.</p>
+  <div class="formula">Performance = 1 / Execution time</div>
+  <p>When you say "X is n times faster than Y", you mean X's performance is n times Y's:</p>
+  <div class="formula">Performance of X ÷ Performance of Y = Execution time of Y ÷ Execution time of X = n</div>
+  <div class="box key"><b class="lab">Remember</b><p>The times flip. The <b>slower</b> machine's time goes on top: n = (time of the slower) ÷ (time of the faster).</p></div>
+  <div class="worked"><header>Worked example <em>slide 7</em></header><div>
+    <p class="q">Two computers run the same program. Time on A is 10 s, time on B is 15 s. Which is faster, and by how much?</p>
+    <p>n = time on B ÷ time on A = 15 ÷ 10 = <b>1.5</b>.</p>
+    <p><b>Computer A is 1.5 times faster than Computer B.</b></p>
+  </div></div>
+</section>
+
+<section class="topic" id="c03-time" data-title="Elapsed time and CPU time" data-slides="8–9">
+  <h3>Elapsed time (total response time)</h3>
+  <p>The total time to finish a task, counting everything: processing, input/output, operating-system overhead and idle time.</p>
+  <div class="formula">Elapsed time = CPU time + I/O time + OS overhead + waiting time</div>
+  <div class="worked"><header>Worked example <em>slide 8</em></header><div>
+    <p class="q">You download a large file. Download time 20 s, processing time 5 s, operating-system overhead 2 s, idle time 3 s. What is the elapsed time?</p>
+    <p>Elapsed time = 20 + 5 + 2 + 3 = <b>30 seconds</b>.</p>
+  </div></div>
+  <h3>CPU time</h3>
+  <p>The time the CPU itself spends processing the task. It leaves out I/O time and time spent on other programs. It splits into two:</p>
+  <ul>
+    <li><b>User CPU time</b>: the CPU running the user's program.</li>
+    <li><b>System CPU time</b>: the CPU doing system work for it, such as operating-system functions.</li>
+  </ul>
+  <div class="formula">CPU time = user CPU time + system CPU time</div>
+  <h3>Which programs care about which</h3>
+  <p>A program that is mostly calculation depends on CPU performance. A program with a lot of I/O depends more on whole-system performance, so on elapsed time.</p>
+  <div class="box tip"><b class="lab">Exam habit</b><p>Read the question for which time it wants. If it gives the I/O and waiting time too, you want elapsed time. If it talks only about the clock and instructions, you want CPU time.</p></div>
+</section>
+
+<section class="topic" id="c03-clock" data-title="CPU clocking: period and frequency" data-slides="10">
+  <p>Digital hardware runs on a clock that ticks at a constant rate. During each tick (a <b>clock cycle</b>) data is transferred and computed, and then the state is updated.</p>
+  <table class="t">
+    <thead><tr><th>Term</th><th>Meaning</th><th>Example on the slide</th></tr></thead>
+    <tbody>
+      <tr><td><b>Clock period</b></td><td>The duration of one clock cycle</td><td>250 ps = 0.25 ns = 250 × 10<sup>−12</sup> s</td></tr>
+      <tr><td><b>Clock frequency (rate)</b></td><td>Cycles per second</td><td>4.0 GHz = 4000 MHz = 4.0 × 10<sup>9</sup> Hz</td></tr>
+    </tbody>
+  </table>
+  <div class="formula">Clock period = 1 / Clock rate &nbsp;&nbsp;&nbsp; Clock rate = 1 / Clock period</div>
+  <p>The two slide examples are the same clock: 1 ÷ (4.0 × 10<sup>9</sup>) = 0.25 × 10<sup>−9</sup> s = 0.25 ns = 250 ps.</p>
+  <table class="t">
+    <thead><tr><th>Prefix</th><th class="n">Size</th><th>Prefix</th><th class="n">Size</th></tr></thead>
+    <tbody>
+      <tr><td>kilo (k)</td><td class="n">10<sup>3</sup></td><td>milli (m)</td><td class="n">10<sup>−3</sup></td></tr>
+      <tr><td>mega (M)</td><td class="n">10<sup>6</sup></td><td>micro (µ)</td><td class="n">10<sup>−6</sup></td></tr>
+      <tr><td>giga (G)</td><td class="n">10<sup>9</sup></td><td>nano (n)</td><td class="n">10<sup>−9</sup></td></tr>
+      <tr><td>tera (T)</td><td class="n">10<sup>12</sup></td><td>pico (p)</td><td class="n">10<sup>−12</sup></td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><b class="lab">Quick conversions</b><p>Rate in GHz → period in ns is 1 ÷ rate. So 2 GHz is 0.5 ns, 4 GHz is 0.25 ns, 8 GHz is 0.125 ns.</p></div>
+</section>
+
+<section class="topic" id="c03-cputime" data-title="CPU time: cycles and the clock" data-slides="11">
+  <p>The CPU time of a program depends on how many clock cycles it needs and how long each cycle is.</p>
+  <div class="formula">CPU time = Clock cycles × Clock period = Clock cycles ÷ Clock rate</div>
+  <p>That gives two ways to make a program faster:</p>
+  <ol>
+    <li><b>Reduce the number of clock cycles.</b> Make each task take fewer steps.</li>
+    <li><b>Increase the clock rate.</b> Make each step faster.</li>
+  </ol>
+  <div class="box warn"><b class="lab">The catch (slide 11)</b><p>Hardware designers often have to trade off clock rate against cycle count. A design with a faster clock may need more cycles for the same work. Example 01 in the next topic shows exactly this.</p></div>
+</section>
+
+<section class="topic" id="c03-ex1" data-title="CPU Time Example 01: the faster clock" data-slides="12–13">
+  <div class="worked"><header>Worked example <em>slides 12–13</em></header><div>
+    <p class="q">Computer A has a 2 GHz clock and takes 10 s of CPU time. Design computer B so that it takes 6 s. B can use a faster clock, but needs 1.2 times as many clock cycles as A. What clock rate must B have?</p>
+    <p><b>Step 1: the cycles A uses.</b> Clock cycles<sub>A</sub> = CPU time<sub>A</sub> × clock rate<sub>A</sub> = 10 s × 2 GHz = 20 × 10<sup>9</sup>.</p>
+    <p><b>Step 2: the cycles B uses.</b> 1.2 × 20 × 10<sup>9</sup> = 24 × 10<sup>9</sup>.</p>
+    <p><b>Step 3: the clock B needs.</b> Clock rate<sub>B</sub> = Clock cycles<sub>B</sub> ÷ CPU time<sub>B</sub> = 24 × 10<sup>9</sup> ÷ 6 s = <b>4 GHz</b>.</p>
+  </div></div>
+  <div class="box key"><b class="lab">The pattern</b><p>Rearrange CPU time = cycles ÷ rate to get cycles = time × rate, and rate = cycles ÷ time. Pick the form that has the unknown on its own.</p></div>
+</section>
+
+<section class="topic" id="c03-cpi" data-title="Instruction count and CPI" data-slides="14–16">
+  <p>A program is a list of instructions, and each instruction takes some clock cycles. Two quantities connect the program to the hardware.</p>
+  <table class="t">
+    <thead><tr><th>Quantity</th><th>Meaning</th><th>Determined by</th></tr></thead>
+    <tbody>
+      <tr><td><b>Instruction count (IC)</b></td><td>How many instructions the program executes</td><td>The program, the ISA and the compiler</td></tr>
+      <tr><td><b>CPI</b> (cycles per instruction)</td><td>The average number of clock cycles each instruction takes</td><td>The CPU hardware</td></tr>
+    </tbody>
+  </table>
+  <p>If different instructions take different numbers of cycles, the average CPI depends on the <b>instruction mix</b>, meaning which instructions the program uses most.</p>
+  <div class="formula">Clock cycles = Instruction count × CPI</div>
+  <p>Substitute into CPU time = clock cycles × clock period and you get the equation the whole of the next two decks lean on:</p>
+  <div class="formula">CPU time = Instruction count × CPI × Clock cycle time<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Instruction count × CPI ÷ Clock rate</div>
+  <div class="box key"><b class="lab">Remember</b><p>A higher instruction count or a higher CPI means more clock cycles. Three levers move CPU time: <b>IC</b> (program, compiler, ISA), <b>CPI</b> (hardware design) and <b>clock period</b> (hardware technology).</p></div>
+</section>
+
+<section class="topic" id="c03-cpiex" data-title="CPI example: which computer is faster?" data-slides="17">
+  <div class="worked"><header>Worked example <em>slide 17</em></header><div>
+    <p class="q">Computer A: cycle time 250 ps, CPI 2.0. Computer B: cycle time 500 ps, CPI 1.2. Same ISA. Which is faster, and by how much?</p>
+    <p>Same ISA means the same program has the same instruction count, I, on both. So only CPI × cycle time matters.</p>
+    <table class="t">
+      <thead><tr><th></th><th>CPU time = I × CPI × cycle time</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>I × 2.0 × 250 ps = I × <b>500 ps</b></td></tr>
+        <tr><td>B</td><td>I × 1.2 × 500 ps = I × <b>600 ps</b></td></tr>
+      </tbody>
+    </table>
+    <p>CPU time<sub>B</sub> ÷ CPU time<sub>A</sub> = 600 ÷ 500 = 1.2.</p>
+    <p><b>Computer A is faster. B takes 1.2 times as long as A to complete the same task.</b></p>
+  </div></div>
+  <p>B has the lower CPI, yet it loses, because its clock is twice as slow. Try changing the numbers below; the instruction count can be anything because it cancels.</p>
+  <div data-tool="cpu"></div>
+</section>
+
+<section class="topic" id="c03-weighted" data-title="Weighted CPI for an instruction mix" data-slides="18–19">
+  <p>When instruction classes take different numbers of cycles, add up the cycles of each class, then divide by the total instruction count.</p>
+  <div class="formula">Clock cycles = Σ (CPI<sub>i</sub> × Instruction count<sub>i</sub>)<br>CPI = Clock cycles ÷ Instruction count = Σ (CPI<sub>i</sub> × Instruction count<sub>i</sub> ÷ Instruction count)<small>The fraction IC<sub>i</sub> ÷ IC is each class's relative frequency. CPI is a weighted average.</small></div>
+  <div class="worked"><header>Worked example <em>slide 19</em></header><div>
+    <p class="q">Two compiled versions use instruction classes add (CPI 1), sub (CPI 2) and addi (CPI 3). Program 1 has 2 add, 1 sub, 2 addi. Program 2 has 4 add, 1 sub, 1 addi. Find the clock cycles and average CPI of each.</p>
+    <table class="t">
+      <thead><tr><th></th><th class="n">add (CPI 1)</th><th class="n">sub (CPI 2)</th><th class="n">addi (CPI 3)</th><th class="n">Instructions</th><th class="n">Cycles</th><th class="n">Average CPI</th></tr></thead>
+      <tbody>
+        <tr><td>Program 1</td><td class="n">2 × 1 = 2</td><td class="n">1 × 2 = 2</td><td class="n">2 × 3 = 6</td><td class="n">5</td><td class="n">10</td><td class="n">10 ÷ 5 = 2.0</td></tr>
+        <tr><td>Program 2</td><td class="n">4 × 1 = 4</td><td class="n">1 × 2 = 2</td><td class="n">1 × 3 = 3</td><td class="n">6</td><td class="n">9</td><td class="n">9 ÷ 6 = 1.5</td></tr>
+      </tbody>
+    </table>
+    <p>Program 2 runs <b>more</b> instructions (6 against 5) but needs <b>fewer</b> clock cycles (9 against 10). Instruction count alone does not decide speed.</p>
+  </div></div>
+  <p>Check it yourself, or try a different mix:</p>
+  <div data-tool="mix"></div>
+</section>
+
+<section class="topic" id="c03-ex23" data-title="CPI Examples 02 and 03: the CPU time of a program" data-slides="20–22">
+  <p>These two slides give a small C program, a clock rate and a CPI table, and ask for the CPU time. The method is always the same: count the instructions of each kind, multiply by their CPI, add the cycles, divide by the clock rate.</p>
+  <div class="worked"><header>Worked example <em>slides 20–21</em></header><div>
+    <p class="q">A 4 GHz CPU. CPI: add 2, addi 3, sub 2, lw 4, sw 4. The program sets <code>a = 5</code>, <code>b = 3</code>, computes <code>sum = a + b</code> and prints it. Find the CPU time.</p>
+    <p>Slide 21 counts the three lines that matter: two assignments of constants (<code>addi</code>), one addition (<code>add</code>) and one store of the result (<code>sw</code>).</p>
+    <table class="t">
+      <thead><tr><th>Instruction</th><th class="n">CPI</th><th class="n">Count</th><th class="n">Cycles</th></tr></thead>
+      <tbody>
+        <tr><td>addi</td><td class="n">3</td><td class="n">2</td><td class="n">6</td></tr>
+        <tr><td>add</td><td class="n">2</td><td class="n">1</td><td class="n">2</td></tr>
+        <tr><td>sw</td><td class="n">4</td><td class="n">1</td><td class="n">4</td></tr>
+        <tr class="tot"><td>Total</td><td></td><td class="n">4</td><td class="n">12</td></tr>
+      </tbody>
+    </table>
+    <p>CPU time = 12 cycles ÷ (4 × 10<sup>9</sup> Hz) = 3 × 10<sup>−9</sup> s = <b>3 ns</b>.</p>
+  </div></div>
+  <div class="worked"><header>Worked example <em>slide 22</em></header><div>
+    <p class="q">An 8 GHz CPU, same CPI table. The program sets <code>x = 10</code>, <code>y = 4</code>, computes <code>difference = x − y</code> and prints it.</p>
+    <p>It has the same shape as the previous one with <code>sub</code> in place of <code>add</code>: two <code>addi</code> (6 cycles), one <code>sub</code> (2 cycles) and one <code>sw</code> (4 cycles) = 12 cycles.</p>
+    <p>CPU time = 12 ÷ (8 × 10<sup>9</sup>) = 1.5 × 10<sup>−9</sup> s = <b>1.5 ns</b>. Doubling the clock rate halved the time.</p>
+  </div></div>
+  <div class="box warn"><b class="lab">Slide note</b><p>Slide 22 prints the CPI table but does not show the instruction counts or the answer. The counts above are inferred by analogy with slide 21. If your lecturer counts the <code>printf</code> or the return differently, follow the rule above: count, multiply, add, divide.</p></div>
+</section>
+
+<section class="topic" id="c03-practice" data-title="Practice: three processors" data-slides="23">
+  <p class="q">P1: 3 GHz, CPI 1.5. P2: 2.5 GHz, CPI 1.0. P3: 4.0 GHz, CPI 2.2. All run the same ISA.<br>(i) Which performs best, using CPU time? (ii) If each runs a program for 10 s, find the number of clock cycles and the number of instructions.</p>
+  <h3>Part (i): compare CPU time</h3>
+  <p>CPU time = I × CPI ÷ clock rate. The instruction count I is the same, so compare CPI ÷ clock rate.</p>
+  <table class="t">
+    <thead><tr><th></th><th>CPI ÷ rate</th><th class="n">Time per instruction</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td>1.5 ÷ (3 × 10<sup>9</sup>) = 1 ÷ (2 × 10<sup>9</sup>)</td><td class="n">0.500 ns</td></tr>
+      <tr class="tot"><td>P2</td><td>1.0 ÷ (2.5 × 10<sup>9</sup>) = 1 ÷ (2.5 × 10<sup>9</sup>)</td><td class="n">0.400 ns</td></tr>
+      <tr><td>P3</td><td>2.2 ÷ (4.0 × 10<sup>9</sup>) = 1 ÷ (1.818 × 10<sup>9</sup>)</td><td class="n">0.550 ns</td></tr>
+    </tbody>
+  </table>
+  <p><b>P2 performs best</b> because it has the lowest CPU time, even though P3 has the fastest clock.</p>
+  <h3>Part (ii): 10 seconds each</h3>
+  <p>Clock cycles = CPU time × clock rate, then instructions = cycles ÷ CPI.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Clock cycles</th><th>Instructions</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td>10 × 3 × 10<sup>9</sup> = 30 × 10<sup>9</sup></td><td>30 × 10<sup>9</sup> ÷ 1.5 = 20 × 10<sup>9</sup></td></tr>
+      <tr><td>P2</td><td>10 × 2.5 × 10<sup>9</sup> = 25 × 10<sup>9</sup></td><td>25 × 10<sup>9</sup> ÷ 1.0 = 25 × 10<sup>9</sup></td></tr>
+      <tr><td>P3</td><td>10 × 4 × 10<sup>9</sup> = 40 × 10<sup>9</sup></td><td>40 × 10<sup>9</sup> ÷ 2.2 ≈ 18.18 × 10<sup>9</sup></td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><b class="lab">Where this appears again</b><p>Content 04 opens with this same practice and prints the solution for part (i) and the clock cycles for part (ii). The instruction counts above finish the job.</p></div>
+</section>
+
+<section class="topic" id="c03-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. A is 8 s, B is 12 s on the same program. How many times faster is A?</summary><div class="ans"><p>12 ÷ 8 = 1.5 times faster.</p></div></details>
+  <details class="check"><summary>2. What is the clock period of a 5 GHz CPU?</summary><div class="ans"><p>1 ÷ (5 × 10<sup>9</sup>) = 0.2 × 10<sup>−9</sup> s = 0.2 ns = 200 ps.</p></div></details>
+  <details class="check"><summary>3. A program has 2 × 10<sup>9</sup> instructions, CPI 1.5, on a 3 GHz clock. What is its CPU time?</summary><div class="ans"><p>Cycles = 2 × 10<sup>9</sup> × 1.5 = 3 × 10<sup>9</sup>. Time = 3 × 10<sup>9</sup> ÷ 3 × 10<sup>9</sup> = 1 s.</p></div></details>
+  <details class="check"><summary>4. Computer A is 2 GHz and takes 10 s. B needs 1.5 times A's cycles and must finish in 5 s. What clock rate?</summary><div class="ans"><p>Cycles A = 20 × 10<sup>9</sup>. Cycles B = 30 × 10<sup>9</sup>. Rate B = 30 × 10<sup>9</sup> ÷ 5 = 6 GHz.</p></div></details>
+  <details class="check"><summary>5. A mix has 3 instructions with CPI 1, 2 with CPI 2 and 1 with CPI 4. What is the average CPI?</summary><div class="ans"><p>Cycles = 3 + 4 + 4 = 11. Instructions = 6. CPI = 11 ÷ 6 ≈ 1.83.</p></div></details>
+  <details class="check"><summary>6. True or false: the machine with the lower CPI is always faster.</summary><div class="ans"><p>False. CPU time = IC × CPI × clock period, so a lower CPI can be cancelled by a slower clock (computer B in the CPI example) or by a higher instruction count.</p></div></details>
+  <details class="check"><summary>7. Elapsed time is 30 s of which 5 s is CPU time. Which kind of program is this likely to be?</summary><div class="ans"><p>An I/O-heavy program. Most of its time is spent waiting, so whole-system performance matters more than CPU speed.</p></div></details>
+</section>
+</div>
+</article>

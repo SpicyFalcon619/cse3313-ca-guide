@@ -1,0 +1,10 @@
+<section class="page" id="lab" data-name="MIPS lab">
+  <header class="c-head"><div class="col"><div class="kick">Tool</div><h1>MIPS lab</h1><p class="lede">Write a short program with the instructions from Contents 02 to 07 and watch registers and memory change one instruction at a time.</p></div></header>
+  <div class="col" style="padding-top:26px;padding-bottom:50px">
+    <div data-tool="lab"></div>
+    <div class="box key"><b class="lab">What it understands</b>
+      <p><code>add sub and or nor slt</code> · <code>addi andi ori slti</code> · <code>sll srl</code> · <code>lw sw</code> · <code>beq bne</code> · <code>j jal jr</code>. Labels end with a colon. Comments start with <code>#</code> or <code>//</code>. Start a block at a chosen address with <code>.org 2000</code>. Registers can be set before the run, for example <code>s1=10 s2=5</code>.</p>
+    </div>
+    <div class="box warn"><b class="lab">Limits</b><p>There are no pseudo-instructions such as <code>li</code> or <code>move</code>, and no <code>lui</code>, because Tasmin's slides do not use them. Memory is only touched with <code>lw</code> and <code>sw</code> and must be aligned to a multiple of 4.</p></div>
+  </div>
+</section>

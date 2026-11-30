@@ -1,0 +1,289 @@
+<article class="page chapter" id="c07" data-num="07" data-title="MIPS Functions and the Stack" data-short="Functions and stack" data-lede="How one function calls another: passing arguments, returning a result, coming back to the right place, and saving registers on the stack." data-meta="Week 05 · 37 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li>Arguments go in <code>$a0–$a3</code>. Results come back in <code>$v0–$v1</code>.</li>
+    <li><code>jal target</code> jumps to the function and saves the return address (<b>PC + 4</b>) in <code>$ra</code>. <code>jr $ra</code> goes back.</li>
+    <li>A function that reuses the caller's <code>$s</code> registers must <b>spill</b> them to the stack first and restore them before returning.</li>
+    <li>The stack pointer <code>$sp</code> points at the top of the stack. <b>Move it down</b> by 4 bytes per register (<code>addi $sp, $sp, -16</code> for four), store at offsets 12, 8, 4, 0, and move it back up at the end.</li>
+    <li>The deck's main example, <b>Practice 2</b>, is an 11-step recipe. Learn the recipe and you can do any similar question.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c07-regs" data-title="The registers a function uses" data-slides="2–3">
+  <p>Slide 2 shows the instruction table again, with <code>jal</code> and <code>jr</code> highlighted. Slide 3 lists the four kinds of register that functions rely on.</p>
+  <table class="t">
+    <thead><tr><th>Registers</th><th>Name</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td><code>$a0, $a1, $a2, $a3</code></td><td>Argument registers</td><td>Pass up to <b>four</b> arguments to a function. More than four go on the stack.</td></tr>
+      <tr><td><code>$v0, $v1</code></td><td>Return value registers</td><td>Hold the function's return value(s).</td></tr>
+      <tr><td><code>$ra</code></td><td>Return address</td><td>Holds the address the program should go back to when the call is complete.</td></tr>
+      <tr><td><code>$sp</code></td><td>Stack pointer</td><td>Points to the top of the stack. It is updated whenever data is pushed on or popped off.</td></tr>
+    </tbody>
+  </table>
+  <p>Terms used from here on: the <b>caller</b> is the code that makes the call, and the <b>callee</b> is the function being called.</p>
+  <div class="box tip"><b class="lab">Picture it as a hand-over</b><p>The caller puts the inputs in the <code>$a</code> registers, calls, and finds the answer in <code>$v0</code> when it gets control back. The function never has to know who called it, only where to return, and <code>$ra</code> tells it.</p></div>
+</section>
+
+<section class="topic" id="c07-jal" data-title="jal and jr: the two key instructions" data-slides="4">
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Syntax</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Jump and link</b></td><td><code>jal function_address</code></td><td>(1) Jumps to the function address. (2) Saves the return address, the address of the instruction after the <code>jal</code>, in <code>$ra</code>.</td></tr>
+      <tr><td><b>Jump register</b></td><td><code>jr $ra</code></td><td>Returns control to the address in <code>$ra</code>, ending the current function.</td></tr>
+    </tbody>
+  </table>
+  <div class="formula">jal X &nbsp; means: &nbsp; $ra = PC + 4 ; PC = X</div>
+  <p>"Link" is the clue: <code>jal</code> jumps and leaves a link back. <code>j</code> alone would jump with no way home.</p>
+</section>
+
+<section class="topic" id="c07-walk" data-title="Following the program counter through a call" data-slides="5–13">
+  <p>Slides 5 to 13 are an animation. A small C program has <code>main</code> at address 2000 and a function at address 4000, and a marker "PC →" moves from line to line. The <b>program counter (PC)</b> is the register that holds the address of the instruction being executed.</p>
+  <pre class="code">2000: int main()
+      {
+2004:   int m, n, x = 15, y = 7, z;
+2008:   m = x + y + 10;
+2012:   n = m - (x*2);
+2016:   z = function(x,y,m,n);
+2020:   n = z - y;
+      }
+
+4000: int function(int g, int h, int i, int j)
+      {
+        int f, a, b = 20, c = 30;
+        a = b + c;
+        f = ( g + h ) - ( i + j );
+        f = a + f;
+        return f;
+      }</pre>
+  <p>Follow the PC:</p>
+  <table class="t">
+    <thead><tr><th>Slides</th><th>PC is at</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>5–6</td><td>2004</td><td>The declarations run: x = 15, y = 7.</td></tr>
+      <tr><td>7</td><td>2008</td><td><code>m = x + y + 10</code>, so m = 32.</td></tr>
+      <tr><td>8</td><td>2012</td><td><code>n = m − (x×2)</code>, so n = 32 − 30 = 2.</td></tr>
+      <tr><td>9, 13</td><td>2016 → 4000</td><td>The call: <code>jal 4000</code>. First <b>$ra = PC + 4 = 2016 + 4 = 2020</b> (the line after the call, as slide 13 spells out), then the PC jumps to 4000.</td></tr>
+      <tr><td>10–12</td><td>4000 onwards</td><td>Inside the function: the declarations, then <code>a = b + c</code>, then <code>f = (g + h) − (i + j)</code>, then <code>f = a + f</code>.</td></tr>
+      <tr><td>13</td><td>return f</td><td><code>jr $ra</code> sends the PC back to 2020.</td></tr>
+      <tr><td>—</td><td>2020</td><td><code>n = z − y</code>: the caller carries on.</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">The one equation to remember</b><p><b>$ra = PC + 4</b> at the moment of the jal, so <b>$ra = 2016 + 4 = 2020</b> here. Questions often ask "what value is in $ra after the jal?"</p></div>
+  <div class="box warn"><b class="lab">A simplification in the slides</b><p>The slide numbers each <i>C statement</i> as 4 bytes apart (2004, 2008, …). A real compiler turns each statement into several MIPS instructions, each 4 bytes. The rule <code>$ra = PC + 4</code> is the same either way. In the real MIPS listing later in this deck, <code>$ra</code> is the address right after the <code>jal</code>.</p></div>
+</section>
+
+<section class="topic" id="c07-p1" data-title="Practice 1: small functions" data-slides="14–15">
+  <h3>Practice 1: add and call it (slide 14)</h3>
+  <pre class="code">int add(int a, int b) {
+    int sum = a + b;
+    return sum;
+}
+int main() {
+    int result = add(5, 10);
+    int s = result + 15;
+}</pre>
+  <p>The caller puts 5 and 10 in <code>$a0</code> and <code>$a1</code>, then calls. The function adds them, puts the answer in <code>$v0</code> and returns. After the call, the caller finds 15 in <code>$v0</code>.</p>
+  <pre class="code" data-run="1" data-entry="main" data-expect="s0=30 v0=15" data-watch="a0 a1 v0 ra">add:
+    add  $t0, $a0, $a1          # $t0 = $a0 + $a1
+    add  $v0, $t0, $zero        # $v0 = sum (the return value)
+    jr   $ra                    # return to the caller
+main:
+    addi $a0, $zero, 5          # load 5 into $a0
+    addi $a1, $zero, 10         # load 10 into $a1
+    jal  add                    # call the add function
+    addi $s0, $v0, 15           # now $v0 holds add(5, 10): s = result + 15</pre>
+  <p>Step through it to see <code>$ra</code> hold the address of the instruction after <code>jal</code>, and the program come back there.</p>
+  <div class="box warn"><b class="lab">Slide note</b><p>The slide's comment on the last line says <code>$t1 = result + 15</code>, but the code writes <code>$s0</code>. The code is right: <code>s</code> is in <code>$s0</code>.</p></div>
+  <h3>Practice 1, second example: two functions (slide 15)</h3>
+  <pre class="code">int double(int a) { return a * 2; }
+int add(int a, int b) { return a + b; }
+int main() {
+    int d = double(4);
+    int sum = add(d, 10);
+    int s = sum - 6;
+}</pre>
+  <p>The result of the first call must be moved from <code>$v0</code> to <code>$a0</code> to become the first argument of the second call. The two functions here call nobody, so they need no stack.</p>
+  <pre class="code" data-run="1" data-entry="main" data-expect="s1=18 s2=12" data-watch="a0 a1 v0 ra">double:
+    sll  $v0, $a0, 1            # return a * 2
+    jr   $ra
+add:
+    add  $v0, $a0, $a1          # return a + b
+    jr   $ra
+main:
+    addi $a0, $zero, 4          # argument 4
+    jal  double                 # d = double(4)  -> $v0 = 8
+    add  $a0, $v0, $zero        # move d into $a0, the first argument
+    addi $a1, $zero, 10         # second argument 10
+    jal  add                    # sum = add(d, 10)  -> $v0 = 18
+    add  $s1, $v0, $zero        # sum = $v0
+    addi $s2, $s1, -6           # s = sum - 6 = 12</pre>
+  <div class="box warn"><b class="lab">Slide note</b><p>The C function is named <code>double</code>, which is a reserved word in real C. It is only a name for the example. Also the slide writes <code>addi $a0, $ zero, 4</code> with a stray space; it should be <code>$zero</code>.</p></div>
+</section>
+
+<section class="topic" id="c07-p2a" data-title="Practice 2, steps 1 to 4: the caller and the call" data-slides="16–22">
+  <p>Practice 2 is the deck's big worked example. It is the same program as in the walk above, now translated to MIPS in <b>11 steps</b>. Slide 16 gives the register map:</p>
+  <table class="t">
+    <thead><tr><th>Function</th><th>Variable → register</th></tr></thead>
+    <tbody>
+      <tr><td><code>main</code> (at 2000)</td><td>m → <code>$s0</code>, n → <code>$s1</code>, x → <code>$s2</code>, y → <code>$s3</code>, z → <code>$s4</code></td></tr>
+      <tr><td><code>function</code> (at 4000), parameters</td><td>g → <code>$a0</code>, h → <code>$a1</code>, i → <code>$a2</code>, j → <code>$a3</code></td></tr>
+      <tr><td><code>function</code>, locals</td><td>f → <code>$s0</code>, a → <code>$s1</code>, b → <code>$s2</code>, c → <code>$s3</code></td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Spot the clash</b><p>The caller keeps m, n, x, y in <code>$s0</code> to <code>$s3</code>, and the callee also wants <code>$s0</code> to <code>$s3</code> for f, a, b, c. If the callee just overwrote them, the caller's values would be lost. That is why steps 5 and 8 exist.</p></div>
+  <h3>Step 1: convert the caller into MIPS up to the call (slides 17–19)</h3>
+  <p>Translate each C line before the call, as in Content 02. Line by line:</p>
+  <pre class="code">addi $s2, $zero, 15      # x = 15
+addi $s3, $zero, 7       # y = 7
+add  $t0, $s2, $s3       # x + y
+addi $s0, $t0, 10        # m = x + y + 10     (m = 32)
+sll  $t0, $s2, 1         # x * 2
+sub  $s1, $s0, $t0       # n = m - (x*2)      (n = 32 - 30 = 2)</pre>
+  <h3>Step 2: put the parameter values in $a0 to $a3 (slide 20)</h3>
+  <p>The call is <code>function(x, y, m, n)</code>, so x goes in <code>$a0</code>, y in <code>$a1</code>, m in <code>$a2</code>, n in <code>$a3</code>. Copy each by adding zero.</p>
+  <pre class="code">add  $a0, $s2, $zero     # g = x
+add  $a1, $s3, $zero     # h = y
+add  $a2, $s0, $zero     # i = m
+add  $a3, $s1, $zero     # j = n</pre>
+  <h3>Step 3: use jal to jump to the procedure (slide 21)</h3>
+  <pre class="code">jal  4000                # $ra = address of the next instruction; jump to 4000</pre>
+  <h3>Step 4: control shifts to the callee (slide 22)</h3>
+  <p>From here the PC is inside the function at address 4000. The function's variables are <code>g→$a0, h→$a1, i→$a2, j→$a3</code> and <code>f→$s0, a→$s1, b→$s2, c→$s3</code>. The <code>$s</code> registers already hold the caller's m, n, x, y, so before anything is written to them, the callee saves them on the stack. That needs the stack, which the next topic explains.</p>
+</section>
+
+<section class="topic" id="c07-stack" data-title="The stack: spilling registers and why −16" data-slides="23–24">
+  <p>When the callee finishes it must "cover its tracks": any register the caller needs must hold the same value as before the call. If the callee wants to use such a register, it has to spill the old value to memory (the idea from Content 05) and put it back at the end.</p>
+  <div class="box key"><b class="lab">The stack (slide 23)</b><p>The ideal data structure for spilling registers is a <b>stack</b>: last in, first out. MIPS reserves a register just for it, the <b>stack pointer <code>$sp</code></b>, which holds the address of the top of the stack and is used to save the registers the callee needs.</p></div>
+  <p>The stack grows <b>downward</b>, from higher memory addresses to lower ones. To make room you <i>subtract</i> from <code>$sp</code>; to release it you <i>add</i> back.</p>
+  <h3>Why −16? And why 12, 8, 4 and 0? (slide 24)</h3>
+  <ol>
+    <li><b>We need to save 4 registers:</b> <code>$s0, $s1, $s2, $s3</code> (the caller's m, n, x, y).</li>
+    <li><b>Each register is 4 bytes</b> (32 bits). So 4 × 4 = <b>16 bytes</b> of space.</li>
+    <li><b>Move the stack pointer down by 16:</b> <code>addi $sp, $sp, -16</code>.</li>
+    <li><b>Store each register at an offset</b> from the new <code>$sp</code>: 12, 8, 4 and 0.</li>
+  </ol>
+  <table class="t">
+    <thead><tr><th>Address (high to low)</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>12($sp)</code></td><td><code>$s0</code> (the caller's m), at the top</td></tr>
+      <tr><td><code>8($sp)</code></td><td><code>$s1</code> (n)</td></tr>
+      <tr><td><code>4($sp)</code></td><td><code>$s2</code> (x)</td></tr>
+      <tr><td><code>0($sp)</code></td><td><code>$s3</code> (y), at the bottom, where the new <code>$sp</code> points</td></tr>
+    </tbody>
+  </table>
+  <p>Afterwards, load them back in the reverse order, and release the space with <code>addi $sp, $sp, 16</code>.</p>
+  <div class="box tip"><b class="lab">The general rule</b><p>To save <b>n</b> registers: <code>addi $sp, $sp, −4n</code>, then <code>sw</code> at offsets 4(n−1), …, 8, 4, 0. At the end: <code>lw</code> them back, then <code>addi $sp, $sp, 4n</code>. One register: −4. Two: −8. Three: −12. Four: −16.</p></div>
+</section>
+
+<section class="topic" id="c07-p2b" data-title="Practice 2, steps 5 to 11 and the complete program" data-slides="25–35">
+  <h3>Step 5: spill the saved registers onto the stack (slide 25)</h3>
+  <pre class="code">addi $sp, $sp, -16       # make room for four registers
+sw   $s0, 12($sp)        # save the caller's m
+sw   $s1, 8($sp)         # save n
+sw   $s2, 4($sp)         # save x
+sw   $s3, 0($sp)         # save y</pre>
+  <h3>Step 6: normal conversion of the function body (slides 26–29)</h3>
+  <p>Now the callee is free to use <code>$s0</code> to <code>$s3</code>. Translate <code>b = 20; c = 30; a = b + c; f = (g + h) − (i + j); f = a + f;</code> as in Content 02.</p>
+  <pre class="code">addi $s2, $zero, 20      # b = 20
+addi $s3, $zero, 30      # c = 30
+add  $s1, $s2, $s3       # a = b + c       (a = 50)
+add  $t0, $a0, $a1       # g + h           (22)
+add  $t1, $a2, $a3       # i + j           (34)
+sub  $s0, $t0, $t1       # f = (g+h)-(i+j) (-12)
+add  $s0, $s1, $s0       # f = a + f       (38)</pre>
+  <h3>Step 7: place the result in $v0 (slide 30)</h3>
+  <pre class="code">add  $v0, $s0, $zero     # return value = f</pre>
+  <h3>Step 8: restore the saved values from the stack (slide 31)</h3>
+  <p>Load back in the opposite order, then give the stack space back.</p>
+  <pre class="code">lw   $s3, 0($sp)
+lw   $s2, 4($sp)
+lw   $s1, 8($sp)
+lw   $s0, 12($sp)
+addi $sp, $sp, 16        # release the space</pre>
+  <h3>Step 9: return with jr $ra (slide 32)</h3>
+  <pre class="code">jr   $ra</pre>
+  <h3>Step 10: copy $v0 into z (slide 33)</h3>
+  <p>Back in the caller, the result is in <code>$v0</code>. z is in <code>$s4</code>:</p>
+  <pre class="code">add  $s4, $v0, $zero     # z = function(x,y,m,n)</pre>
+  <h3>Step 11: continue from the $ra location (slide 34)</h3>
+  <pre class="code">sub  $s1, $s4, $s3       # n = z - y</pre>
+  <div class="box warn"><b class="lab">Slide note: c is 30, not 20</b><p>The C code says <code>c = 30</code>, but slides 26 to 35 load <code>addi $s3, $zero, 20</code>. With 20, a would be 40 and the function would return 28, which disagrees with the C program (which returns 38). The code below uses <b>30</b>, the value that matches the C. Check this in the listing: <code>$s4</code> ends as 38.</p></div>
+  <h3>The complete program (slide 35)</h3>
+  <p>The caller at 2000 and the function at 4000, joined together. The stack pointer starts at 8000 so you can see the stack move. Press <b>Step through it</b>, and watch three things: <code>$ra</code> gets the address after the <code>jal</code>; <code>$sp</code> drops to 7984 and the four saved values appear in memory; and after the return <code>$s0</code> to <code>$s3</code> hold the caller's original values again.</p>
+  <pre class="code" data-run="1" data-addr="1" data-init="sp=8000" data-expect="s0=32 s1=31 s2=15 s3=7 s4=38 sp=8000 mem[7996]=32 mem[7992]=2 mem[7988]=15 mem[7984]=7" data-watch="a0 a1 a2 a3 v0 ra sp s0 s1 s2 s3 s4">.org 2000
+addi $s2, $zero, 15      # x = 15
+addi $s3, $zero, 7       # y = 7
+add  $t0, $s2, $s3       # x + y
+addi $s0, $t0, 10        # m = x + y + 10
+sll  $t0, $s2, 1         # x * 2
+sub  $s1, $s0, $t0       # n = m - (x*2)
+add  $a0, $s2, $zero     # g = x
+add  $a1, $s3, $zero     # h = y
+add  $a2, $s0, $zero     # i = m
+add  $a3, $s1, $zero     # j = n
+jal  4000                # z = function(x, y, m, n)
+add  $s4, $v0, $zero     # z = return value
+sub  $s1, $s4, $s3       # n = z - y
+
+.org 4000
+addi $sp, $sp, -16       # make room on the stack
+sw   $s0, 12($sp)        # spill the caller's registers
+sw   $s1, 8($sp)
+sw   $s2, 4($sp)
+sw   $s3, 0($sp)
+addi $s2, $zero, 20      # b = 20
+addi $s3, $zero, 30      # c = 30
+add  $s1, $s2, $s3       # a = b + c
+add  $t0, $a0, $a1       # g + h
+add  $t1, $a2, $a3       # i + j
+sub  $s0, $t0, $t1       # f = (g + h) - (i + j)
+add  $s0, $s1, $s0       # f = a + f
+add  $v0, $s0, $zero     # result in $v0
+lw   $s3, 0($sp)         # restore the caller's registers
+lw   $s2, 4($sp)
+lw   $s1, 8($sp)
+lw   $s0, 12($sp)
+addi $sp, $sp, 16        # release the stack space
+jr   $ra                 # return to the caller</pre>
+  <p>Final values: <code>$s4</code> (z) = 38, and <code>n</code> in <code>$s1</code> = 38 − 7 = 31. <code>$s0</code> (m = 32), <code>$s2</code> (x = 15) and <code>$s3</code> (y = 7) are exactly as the caller left them, and <code>$sp</code> is back to 8000. That is what saving and restoring buys you.</p>
+  <div class="box tip"><b class="lab">Beyond the slides: what about $ra?</b><p>This function calls nobody, so <code>$ra</code> is never overwritten and does not need saving. A function that itself uses <code>jal</code> would overwrite its own <code>$ra</code>, so it must save <code>$ra</code> on the stack too, as the encoding example at the end of Content 08 does (<code>sw $ra, 0($sp)</code>). The slides do not discuss this case in this deck.</p></div>
+  <h3>The 11 steps in one line each</h3>
+  <ol>
+    <li>Translate the caller up to the call.</li>
+    <li>Put the arguments in <code>$a0–$a3</code>.</li>
+    <li><code>jal</code> to the function.</li>
+    <li>Control is now in the callee.</li>
+    <li>Make stack room and <b>spill</b> the <code>$s</code> registers the callee will use.</li>
+    <li>Translate the body.</li>
+    <li>Put the result in <code>$v0</code> (and <code>$v1</code> if there are two).</li>
+    <li><b>Restore</b> the saved registers and release the stack.</li>
+    <li><code>jr $ra</code>.</li>
+    <li>In the caller, copy <code>$v0</code> into the receiving variable.</li>
+    <li>Carry on from the address in <code>$ra</code>.</li>
+  </ol>
+</section>
+
+<section class="topic" id="c07-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. After <code>jal</code> at address 3000, what is in <code>$ra</code>?</summary><div class="ans"><p>3004 (PC + 4).</p></div></details>
+  <details class="check"><summary>2. Which registers carry the arguments and the result?</summary><div class="ans"><p>Arguments in <code>$a0–$a3</code> (up to four; more go on the stack). Results in <code>$v0–$v1</code>.</p></div></details>
+  <details class="check"><summary>3. How many bytes does a function allocate to save <code>$s0</code>, <code>$s1</code> and <code>$s2</code>, and which offsets does it use?</summary><div class="ans"><p>3 × 4 = 12 bytes: <code>addi $sp, $sp, -12</code>, then offsets 8, 4 and 0.</p></div></details>
+  <details class="check"><summary>4. Write the restore code for question 3.</summary><div class="ans"><pre class="code">lw   $s2, 0($sp)
+lw   $s1, 4($sp)
+lw   $s0, 8($sp)
+addi $sp, $sp, 12</pre></div></details>
+  <details class="check"><summary>5. Why does the stack pointer go <i>down</i> when you push?</summary><div class="ans"><p>The stack grows from higher addresses to lower ones, so making space means subtracting from <code>$sp</code>.</p></div></details>
+  <details class="check"><summary>6. Translate <code>int f(int a, int b) { return a - b; }</code> and a call <code>x = f(9, 4)</code> with x in <code>$s0</code>.</summary><div class="ans">
+    <pre class="code" data-run="1" data-entry="main" data-expect="s0=5">f:
+    sub  $v0, $a0, $a1       # return a - b
+    jr   $ra
+main:
+    addi $a0, $zero, 9
+    addi $a1, $zero, 4
+    jal  f
+    add  $s0, $v0, $zero     # x = f(9, 4) = 5</pre></div></details>
+  <details class="check"><summary>7. In Practice 2, why must the callee save <code>$s0</code> to <code>$s3</code> but not <code>$t0</code> or <code>$t1</code>?</summary><div class="ans"><p><code>$s</code> registers are "saved registers": their values must be the same after the call as before. The caller keeps its variables in them. <code>$t</code> registers are temporaries; the caller cannot expect them to survive a call.</p></div></details>
+</section>
+</div>
+</article>

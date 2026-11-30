@@ -1,0 +1,207 @@
+<article class="page chapter" id="c06" data-num="06" data-title="MIPS Loops" data-short="Loops" data-lede="Turning while, for and do-while loops from C into MIPS with a label, a test and a jump back, plus the trick for remainders by powers of two." data-meta="Week 04 · 12 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li>MIPS has no loop instruction. A loop is a <b>label</b>, a <b>test with a branch</b>, a body, and a <b>jump back</b> to the label.</li>
+    <li><b>while</b> and <b>for</b>: test first. Branch <i>out</i> to Exit when the condition is false, and end the body with <code>j Loop</code>.</li>
+    <li><b>do-while</b>: body first, test last. Branch <i>back</i> to Loop when the condition is true. The body always runs at least once.</li>
+    <li>Compare with <code>slt</code>/<code>slti</code> and <code>beq</code>/<code>bne</code>, exactly as for if/else in Content 05.</li>
+    <li><b>a % 2<sup>n</sup> = a − ((a &gt;&gt; n) &lt;&lt; n)</b>: shift right, shift left, subtract.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c06-recipe" data-title="The anatomy of a loop" data-slides="2–3">
+  <p>Slide 2 repeats the instruction table from Content 05: you need <code>lw</code>, <code>slt</code>/<code>slti</code>, <code>beq</code>/<code>bne</code>, <code>j</code> and <code>addi</code>. There is nothing new to learn, only a new way to arrange them.</p>
+  <p>A loop repeats a block while a condition holds. In MIPS you build it from two jumps:</p>
+  <table class="t">
+    <thead><tr><th>Part</th><th>While / for loop (test first)</th><th>Do-while loop (test last)</th></tr></thead>
+    <tbody>
+      <tr><td>1. Set up</td><td colspan="2">Initialise the variables and any constant limit (for example <code>addi $t1, $zero, 10</code>).</td></tr>
+      <tr><td>2. Label</td><td><code>Loop:</code></td><td><code>Loop:</code></td></tr>
+      <tr><td>3. Test</td><td>Check the condition. If it is <b>false</b>, branch <b>out</b> to <code>Exit</code>.</td><td>(none at the top)</td></tr>
+      <tr><td>4. Body</td><td colspan="2">The statements inside the braces, including the update such as <code>i++</code>.</td></tr>
+      <tr><td>5. Repeat</td><td><code>j Loop</code> (always jump back)</td><td>Check the condition. If it is <b>true</b>, branch <b>back</b> to <code>Loop</code>.</td></tr>
+      <tr><td>6. Done</td><td><code>Exit:</code></td><td>Fall through to the next code.</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Remember</b><p>Two shapes. <b>While and for:</b> exit branch at the top, plain <code>j</code> at the bottom. <b>Do-while:</b> no top test, conditional branch at the bottom. If you get the branch direction wrong, the loop either never runs or never stops.</p></div>
+  <div class="box tip"><b class="lab">A loop must change what it tests</b><p>If nothing in the body changes the registers the test reads, the loop runs forever or not at all. Slide 4's loop is the extreme case; the next topic shows what happens.</p></div>
+</section>
+
+<section class="topic" id="c06-while" data-title="While loops" data-slides="4–6">
+  <h3>Slide 4: while (array[5] == k) { i++; }</h3>
+  <p><code>i</code> is in <code>$s0</code>, <code>k</code> in <code>$s1</code> and the array's base in <code>$s2</code>. array[5] is at offset 5 × 4 = 20.</p>
+  <pre class="code" data-run="1" data-init="s1=4 s2=1000" data-mem="1020=3" data-expect="s0=0">lw   $t0, 20($s2)      # load array[5] into $t0 (array + 5 * 4)
+Loop:
+bne  $t0, $s1, Exit    # if array[5] != k, exit the loop
+addi $s0, $s0, 1       # i = i + 1
+j    Loop              # jump back to the start of the loop
+Exit:                  # continue with the rest of the program</pre>
+  <p>Here array[5] = 3 and k = 4, so they differ and the loop exits at once: <code>i</code> stays 0. Now change the starting values to <code>s1=3 s2=1000 mem[1020]=3</code> and step through: array[5] equals k, nothing in the body changes either of them, and the loop never stops. The program just keeps counting <code>i</code> up. (The runner gives up after 5000 steps.)</p>
+  <div class="box warn"><b class="lab">Why it is a syntax demo</b><p>The slide shows the shape of a while loop. A real one has something in the body that eventually flips the condition, as slide 5 does.</p></div>
+  <h3>Slide 5: a loop with an if inside</h3>
+  <pre class="code">while (array[5] == k) {
+    i++;
+    j++;
+    if (i &lt; 10) { k++; }
+}</pre>
+  <p>i in <code>$s2</code>, j in <code>$s3</code>, k in <code>$s1</code>, array base in <code>$s0</code>. The inner if is the pattern from Content 05: test <code>i &lt; 10</code> with <code>slti</code>, and skip <code>k++</code> when it is false.</p>
+  <pre class="code" data-run="1" data-init="s0=1000 s1=5" data-mem="1020=5" data-expect="s1=6 s2=1 s3=1">lw   $t0, 20($s0)      # load array[5]
+LOOP:
+bne  $t0, $s1, EXIT    # exit if array[5] != k
+addi $s2, $s2, 1       # i++
+addi $s3, $s3, 1       # j++
+slti $t1, $s2, 10      # t1 = 1 if i < 10
+beq  $t1, $zero, LOOP  # if i >= 10, skip k++ and go round again
+addi $s1, $s1, 1       # k++
+j    LOOP              # repeat
+EXIT:</pre>
+  <p>Trace it with array[5] = 5 and k = 5: the loop runs once (i = 1, j = 1, and since 1 &lt; 10, k becomes 6). The register <code>$t0</code> still holds 5, so the next test sees 5 ≠ 6 and exits.</p>
+  <h3>Slide 6: the same loop with <code>if (i &gt; 10)</code></h3>
+  <p>i in <code>$s0</code>, j in <code>$s1</code>, k in <code>$s2</code>, array base in <code>$s3</code>. "i &gt; 10" is "10 &lt; i", so put the constant in a register and call <code>slt</code> with the operands swapped.</p>
+  <pre class="code" data-run="1" data-init="s0=10 s2=5 s3=1000" data-mem="1020=5" data-expect="s0=11 s1=1 s2=6">lw   $t0, 20($s3)      # load array[5]
+addi $t1, $zero, 10    # t1 = 10
+Loop:
+bne  $t0, $s2, Exit    # exit if array[5] != k
+addi $s0, $s0, 1       # i = i + 1
+addi $s1, $s1, 1       # j = j + 1
+slt  $t2, $t1, $s0     # t2 = 1 if 10 < i, that is i > 10
+bne  $t2, $zero, If    # if i > 10, go and do k++
+j    Loop              # otherwise round again
+If:
+addi $s2, $s2, 1       # k = k + 1
+j    Loop              # return to the loop
+Exit:</pre>
+  <p>With i = 10 to start, the first pass makes i = 11, which is over 10, so k becomes 6. The next test sees 5 ≠ 6 and the loop exits.</p>
+  <div class="box warn"><b class="lab">Slide note</b><p>On slide 6 the code compares with <code>slt $t2, $s0, $t1</code> (that is i &lt; 10) and then branches to the k++ block when the result is 1, with a comment saying "if i &gt;= 10". That does the <b>opposite</b> of the C code, which increments k when i &gt; 10. The listing above is the corrected form: swap the operands of <code>slt</code> to get "10 &lt; i".</p></div>
+</section>
+
+<section class="topic" id="c06-for" data-title="For loops" data-slides="7–8">
+  <p>A for loop is a while loop in disguise. <code>for (init; test; update) body</code> means: run <i>init</i> once, then <i>while test</i> do <i>body</i> followed by <i>update</i>. Put the limit in a register once, before the label, so it is not reloaded every time round.</p>
+  <h3>Slide 7: for (i = 0; i &lt; 10; i++) { k++; }</h3>
+  <p>i in <code>$s0</code>, k in <code>$s2</code>.</p>
+  <pre class="code" data-run="1" data-expect="s0=10 s2=10">addi $s0, $zero, 0      # i = 0
+addi $t1, $zero, 10     # load 10 into $t1 (loop limit)
+Loop:
+slt  $t2, $s0, $t1      # $t2 = (i < 10) ? 1 : 0
+beq  $t2, $zero, Exit   # if i >= 10, exit the loop
+addi $s2, $s2, 1        # k = k + 1
+addi $s0, $s0, 1        # i = i + 1
+j    Loop               # jump back to the start of the loop
+Exit:                   # continue with the rest of the program</pre>
+  <p>Step through it and watch <code>$s0</code> count 0, 1, 2, … 10 while <code>$s2</code> follows it. When i reaches 10, <code>slt</code> gives 0, the <code>beq</code> is taken, and the loop ends after exactly 10 passes.</p>
+  <h3>Slide 8: for (j = 5; j &lt;= 15; j++) { array[j] = j * 2; }</h3>
+  <p>This one is a practice problem on the slide. Three new details: the test is <b>less than or equal</b>, the body <b>stores into an array</b>, and the address changes each time.</p>
+  <ul>
+    <li><code>j &lt;= 15</code> is the same as <code>j &lt; 16</code>, so the limit register holds 16.</li>
+    <li>The address of array[j] is the base plus j × 4: <code>sll</code> by 2, then <code>add</code> to the base.</li>
+    <li>j × 2 is one <code>sll</code> by 1.</li>
+  </ul>
+  <p>j in <code>$s0</code>, array base in <code>$s1</code>.</p>
+  <pre class="code" data-run="1" data-init="s1=1000" data-expect="s0=16 mem[1020]=10 mem[1040]=20 mem[1060]=30">addi $s0, $zero, 5      # j = 5
+addi $t1, $zero, 16     # limit: j <= 15 is the same as j < 16
+Loop:
+slt  $t2, $s0, $t1      # $t2 = (j < 16)
+beq  $t2, $zero, Exit   # leave when j >= 16
+sll  $t3, $s0, 2        # $t3 = j * 4
+add  $t4, $s1, $t3      # $t4 = address of array[j]
+sll  $t5, $s0, 1        # $t5 = j * 2
+sw   $t5, 0($t4)        # array[j] = j * 2
+addi $s0, $s0, 1        # j++
+j    Loop
+Exit:</pre>
+  <p>With the base at 1000, array[5] (address 1020) gets 10, array[10] (address 1040) gets 20 and array[15] (address 1060) gets 30. The answer is this guide's; the slide poses the problem without a solution.</p>
+</section>
+
+<section class="topic" id="c06-dowhile" data-title="Do-while loops" data-slides="9–10">
+  <p>A do-while checks its condition <b>after</b> the body, so the body runs at least once. In MIPS there is no exit branch at the top. The branch at the bottom goes <b>back</b> when the condition is true, and the code simply continues when it is false.</p>
+  <h3>Slide 9</h3>
+  <pre class="code">do {
+    i++;
+    j = j + 2;
+    k = k * 2;
+} while (i &lt; 5);</pre>
+  <p>i in <code>$s0</code>, j in <code>$s1</code>, k in <code>$s2</code>. Multiplying k by 2 is a shift left by 1.</p>
+  <pre class="code" data-run="1" data-init="s2=1" data-expect="s0=5 s1=10 s2=32">addi $t0, $zero, 5          # load 5 into $t0 (loop condition)
+Loop:
+addi $s0, $s0, 1            # i = i + 1
+addi $s1, $s1, 2            # j = j + 2
+sll  $s2, $s2, 1            # k = k * 2 (shift left by 1)
+slt  $t1, $s0, $t0          # $t1 = (i < 5) ? 1 : 0
+bne  $t1, $zero, Loop       # if i < 5, repeat the loop
+Exit:                       # continue with the rest of the program</pre>
+  <p>With k starting at 1, five passes give i = 5, j = 10 and k = 2<sup>5</sup> = 32. Notice that <code>bne ... Loop</code> jumps <i>up</i>.</p>
+  <h3>Slide 10: sum of 1 to 10</h3>
+  <pre class="code">do {
+    sum = sum + i;
+    i++;
+} while (i &lt;= 10);</pre>
+  <p>sum in <code>$s1</code>, i in <code>$s0</code>. The condition is "i &lt;= 10", so, as before, compare against 11 with <code>slt</code>.</p>
+  <pre class="code" data-run="1" data-expect="s1=55 s0=11">addi $s1, $zero, 0         # initialise sum = 0
+addi $s0, $zero, 1         # initialise i = 1
+addi $t0, $zero, 11        # load 11 into $t0 (condition: i <= 10 is i < 11)
+Loop:
+add  $s1, $s1, $s0         # sum = sum + i
+addi $s0, $s0, 1           # i = i + 1
+slt  $t1, $s0, $t0         # $t1 = (i < 11) ? 1 : 0
+bne  $t1, $zero, Loop      # if i < 11, repeat the loop
+Exit:                      # continue with the rest of the program</pre>
+  <p>The sum 1 + 2 + … + 10 is 55, and i finishes at 11, the first value that fails the test.</p>
+  <div class="box key"><b class="lab">While or do-while?</b><p>Same pieces, different order. <b>While/for:</b> test, body, <code>j</code> back. <b>Do-while:</b> body, test, conditional branch back. When the condition is already false at the start, a while loop runs zero times and a do-while still runs once.</p></div>
+</section>
+
+<section class="topic" id="c06-mod" data-title="Remainder by a power of two" data-slides="11">
+  <p>MIPS has no remainder operator. For a power-of-two divisor, shifts are enough. Slide 11 gives the rule:</p>
+  <div class="formula">C: a % 2<sup>n</sup><br>MIPS: a − ((a &gt;&gt; n) &lt;&lt; n)</div>
+  <p>Why it works: shifting right by n throws away the low n bits (that is the integer division a ÷ 2<sup>n</sup>). Shifting left by n puts the zeros back. What is left is a with its low n bits cleared. Subtract that from a and only the low n bits, the remainder, are left.</p>
+  <div class="worked"><header>Worked example <em>29 % 8, so n = 3</em></header><div>
+    <table class="t">
+      <thead><tr><th>Step</th><th>Binary</th><th class="n">Value</th></tr></thead>
+      <tbody>
+        <tr><td>a</td><td class="n">11101</td><td class="n">29</td></tr>
+        <tr><td>a &gt;&gt; 3 (drops the low three bits, 101)</td><td class="n">11</td><td class="n">3</td></tr>
+        <tr><td>(a &gt;&gt; 3) &lt;&lt; 3 (puts three zeros back)</td><td class="n">11000</td><td class="n">24</td></tr>
+        <tr class="tot"><td>a − 24</td><td class="n">00101</td><td class="n">5</td></tr>
+      </tbody>
+    </table>
+    <p>29 % 8 = 5, which is exactly the three bits that were thrown away.</p>
+  </div></div>
+  <pre class="code" data-run="1" data-init="s0=29" data-expect="s1=5">srl  $t0, $s0, 3        # a >> 3
+sll  $t0, $t0, 3        # (a >> 3) << 3
+sub  $s1, $s0, $t0      # a - ((a >> 3) << 3) = a % 8</pre>
+  <div class="box tip"><b class="lab">Only for powers of two</b><p>This works for divisors 2, 4, 8, 16, … and for non-negative a (<code>srl</code> is logical). For a % 2 use n = 1. An alternative with the AND instruction from Content 02 is <code>andi $s1, $s0, 7</code>, because 7 is 111 in binary (2<sup>3</sup> − 1), but the slide teaches the shift form.</p></div>
+</section>
+
+<section class="topic" id="c06-check" data-title="Practice more" data-slides="12">
+  <p>Slide 12 simply tells you to practise. Here are three problems of the kinds in this deck, with answers you can run.</p>
+  <details class="check"><summary>1. Compile <code>for (i = 1; i &lt;= 5; i++) sum = sum + i;</code> with i in <code>$s0</code> and sum in <code>$s1</code>.</summary><div class="ans">
+    <pre class="code" data-run="1" data-expect="s0=6 s1=15">addi $s0, $zero, 1      # i = 1
+addi $t0, $zero, 6      # i <= 5 is i < 6
+Loop:
+slt  $t1, $s0, $t0
+beq  $t1, $zero, Exit
+add  $s1, $s1, $s0      # sum = sum + i
+addi $s0, $s0, 1        # i++
+j    Loop
+Exit:</pre>
+    <p>The answer is 1 + 2 + 3 + 4 + 5 = 15.</p></div></details>
+  <details class="check"><summary>2. Count how many times n can be halved before it reaches 1: <code>while (n &gt; 1) { n = n / 2; count++; }</code>, with n in <code>$s0</code> and count in <code>$s1</code>.</summary><div class="ans">
+    <pre class="code" data-run="1" data-init="s0=40" data-expect="s0=1 s1=5">addi $t0, $zero, 1      # constant 1
+Loop:
+slt  $t1, $t0, $s0      # t1 = 1 if 1 < n, i.e. n > 1
+beq  $t1, $zero, Exit   # leave when n <= 1
+srl  $s0, $s0, 1        # n = n / 2
+addi $s1, $s1, 1        # count++
+j    Loop
+Exit:</pre>
+    <p>40 → 20 → 10 → 5 → 2 → 1 is five halvings.</p></div></details>
+  <details class="check"><summary>3. Compute <code>a % 4</code> for a in <code>$s0</code>, result in <code>$s1</code>.</summary><div class="ans">
+    <pre class="code" data-run="1" data-init="s0=27" data-expect="s1=3">srl  $t0, $s0, 2
+sll  $t0, $t0, 2
+sub  $s1, $s0, $t0</pre>
+    <p>27 − 24 = 3.</p></div></details>
+  <details class="check"><summary>4. Which part of the loop goes wrong if you write <code>beq $t1, $zero, Loop</code> at the bottom of a do-while instead of <code>bne</code>?</summary><div class="ans"><p>The branch direction is reversed. The loop would repeat when the condition is <i>false</i> and stop when it is true, so the output is the opposite of what the C code means.</p></div></details>
+</section>
+</div>
+</article>

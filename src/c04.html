@@ -1,0 +1,209 @@
+<article class="page chapter" id="c04" data-num="04" data-title="Processor Performance, Part 2" data-short="Performance 2" data-lede="Why clock speeds stopped climbing, how multicore chips responded, and how Amdahl's law limits what a single improvement can achieve." data-meta="Week 03 · Class 01 · 21 slides">
+<div class="col">
+<div class="glance">
+  <h2>The whole deck in five lines</h2>
+  <ul>
+    <li><b>Dynamic power = capacitive load × voltage² × frequency.</b> Voltage counts twice, because it is squared.</li>
+    <li>The <b>power wall</b>: we cannot lower the voltage much further and cannot remove more heat, so clock rates stopped rising.</li>
+    <li>The answer is <b>multicore</b>: more processors per chip. It needs explicitly parallel programs.</li>
+    <li><b>Amdahl's law:</b> T<sub>improved</sub> = T<sub>affected</sub> ÷ improvement factor + T<sub>unaffected</sub>. The part you do not improve sets a ceiling.</li>
+    <li><b>MIPS rate</b> = instruction count ÷ (execution time × 10<sup>6</sup>) = clock rate ÷ (CPI × 10<sup>6</sup>). It is a poor way to compare computers.</li>
+  </ul>
+</div>
+
+<section class="topic" id="c04-practice" data-title="Practice 01 and its solution" data-slides="2–4">
+  <p>The deck opens by solving the three-processor practice from Content 03 (slide 23): P1 is 3 GHz with CPI 1.5, P2 is 2.5 GHz with CPI 1.0, P3 is 4.0 GHz with CPI 2.2.</p>
+  <h3>(i) Which performs best?</h3>
+  <p>CPU time = (instruction count × CPI) ÷ clock rate, with the instruction count I the same for all three.</p>
+  <table class="t">
+    <thead><tr><th></th><th>CPU time (slide 3)</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td>I × 1.5 ÷ (3 × 10<sup>9</sup>) = I ÷ (2 × 10<sup>9</sup>)</td></tr>
+      <tr class="tot"><td>P2</td><td>I × 1.0 ÷ (2.5 × 10<sup>9</sup>) = I ÷ (2.5 × 10<sup>9</sup>)</td></tr>
+      <tr><td>P3</td><td>I × 2.2 ÷ (4.0 × 10<sup>9</sup>) = I ÷ (1.818 × 10<sup>9</sup>)</td></tr>
+    </tbody>
+  </table>
+  <p>The biggest divisor gives the smallest time, so <b>P2 performs best</b>: it has the lowest CPU time.</p>
+  <h3>(ii) If each takes 10 s (slide 4)</h3>
+  <p>Clock cycles = CPU time × clock rate, so P1 = 10 × 3 × 10<sup>9</sup> = 30 × 10<sup>9</sup>, P2 = 10 × 2.5 × 10<sup>9</sup> = 25 × 10<sup>9</sup>, P3 = 10 × 4 × 10<sup>9</sup> = 40 × 10<sup>9</sup>. Instructions are cycles ÷ CPI: 20 × 10<sup>9</sup>, 25 × 10<sup>9</sup> and about 18.18 × 10<sup>9</sup>. Content 03 works through the full table.</p>
+</section>
+
+<section class="topic" id="c04-power" data-title="Power trends and the power equation" data-slides="5">
+  <p>Slide 5 is about CMOS (complementary metal-oxide-semiconductor) integrated circuits, the technology all modern processors use. In CMOS, power is dominated by the energy spent switching the transistors, so:</p>
+  <div class="formula">Power = Capacitive load × Voltage² × Frequency</div>
+  <ul>
+    <li><b>Capacitive load</b>: how much charge the circuit's wires and transistors must move each switch.</li>
+    <li><b>Voltage</b>: the supply voltage. It is <b>squared</b>, so a small drop saves a lot.</li>
+    <li><b>Frequency</b>: the clock rate. Twice the clock, twice the power.</li>
+  </ul>
+  <h3>The chart on the slide</h3>
+  <p>It follows clock rate (MHz) and power (watts) from the 80286 in 1982 to the Core 2 Kentsfield in 2007.</p>
+  <table class="t">
+    <thead><tr><th>Processor</th><th class="n">Clock rate (MHz)</th><th class="n">Power (W)</th></tr></thead>
+    <tbody>
+      <tr><td>80286 (1982)</td><td class="n">12.5</td><td class="n">3.3</td></tr>
+      <tr><td>80386 (1985)</td><td class="n">16</td><td class="n">4.1</td></tr>
+      <tr><td>80486 (1989)</td><td class="n">25</td><td class="n">4.9</td></tr>
+      <tr><td>Pentium (1993)</td><td class="n">66</td><td class="n">10.1</td></tr>
+      <tr><td>Pentium Pro (1997)</td><td class="n">200</td><td class="n">29.1</td></tr>
+      <tr><td>Pentium 4 Willamette (2001)</td><td class="n">2000</td><td class="n">75.3</td></tr>
+      <tr><td>Pentium 4 Prescott (2004)</td><td class="n">3600</td><td class="n">103</td></tr>
+      <tr><td>Core 2 Kentsfield (2007)</td><td class="n">2667</td><td class="n">95</td></tr>
+    </tbody>
+  </table>
+  <p>The slide's labels sum it up: <b>power rose ×30</b> while <b>frequency rose ×1000</b>, and the <b>voltage dropped from 5 V to 1 V</b>.</p>
+  <div class="box tip"><b class="lab">Why those three numbers fit together</b><p>Going from 5 V to 1 V divides V² by 25. Frequency went up 1000 times, and 1000 ÷ 25 = 40, close to the ×30 on the slide (the rest is smaller capacitive load per transistor). Voltage cuts were paying for the speed-up. Once voltage stops falling, that free ride ends.</p></div>
+</section>
+
+<section class="topic" id="c04-reduce" data-title="Reducing power: the 0.85 example" data-slides="6">
+  <div class="worked"><header>Worked example <em>slide 6</em></header><div>
+    <p class="q">A new CPU has 85% of the capacitive load of the old one, and its voltage and frequency are each reduced by 15%. Compare the power of the new and old CPU.</p>
+    <p>A 15% reduction leaves 85% = 0.85 of the old value.</p>
+    <div class="formula" style="margin:8px 0">P<sub>new</sub> ÷ P<sub>old</sub> = (C × 0.85) × (V × 0.85)² × (F × 0.85) ÷ (C × V² × F)<br>= 0.85 × 0.85² × 0.85 = 0.85<sup>4</sup> ≈ <b>0.52</b></div>
+    <p>The new CPU uses about <b>52%</b> of the old power: nearly half is saved. The old values cancel, so you never need the actual watts.</p>
+  </div></div>
+  <div data-tool="power"></div>
+  <div class="box key"><b class="lab">Exam habit</b><p>Write each change as a <b>ratio new ÷ old</b>, square the voltage ratio, and multiply the three. A "15% reduction" is the ratio 0.85, not 0.15.</p></div>
+</section>
+
+<section class="topic" id="c04-wall" data-title="The power wall" data-slides="7">
+  <p>The <b>power wall</b> is the limit on how much processor performance can be raised, set by power consumption and heat. The slide ends the previous topic with two statements: "we can't reduce voltage further" and "we can't remove more heat". Slide 7 gives the reasons.</p>
+  <table class="t">
+    <thead><tr><th>Challenge</th><th>Why it stops us</th></tr></thead>
+    <tbody>
+      <tr><td><b>Voltage limits</b></td><td>Reducing the voltage too far makes the circuit unstable. Transistors need a minimum voltage to switch reliably.</td></tr>
+      <tr><td><b>Heat dissipation</b></td><td>More power means more heat. Past a certain point the CPU cannot be cooled without costly, complex cooling.</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Remember</b><p>The power wall is why a modern chip is not simply a 10 GHz single processor. If the voltage cannot go down and the heat cannot go away, the frequency cannot go up. The slide's question, "how else can we improve performance?", is answered in the next two topics.</p></div>
+</section>
+
+<section class="topic" id="c04-multi" data-title="Uniprocessor limits and multicore" data-slides="8–10">
+  <h3>Why one fast processor stopped improving (slide 8)</h3>
+  <p>The slide's chart of uniprocessor performance ends with the caption: <b>constrained by power, instruction-level parallelism and memory latency</b>.</p>
+  <h3>Improving without more power (slide 9)</h3>
+  <ul>
+    <li><b>Multi-core architectures</b>: distribute tasks across several cores to gain performance without a higher clock speed.</li>
+    <li><b>Efficiency improvements</b>: better circuit designs, new materials, or better transistor technology, to get more performance per watt.</li>
+  </ul>
+  <h3>Multiprocessors (slide 10)</h3>
+  <p>A <b>multicore microprocessor</b> has more than one processor on a single chip. Compare two ways of doing several things at once:</p>
+  <table class="t">
+    <thead><tr><th></th><th>Multicore</th><th>Instruction-level parallelism</th></tr></thead>
+    <tbody>
+      <tr><td>What happens</td><td>Several processors each run part of the work</td><td>One processor's hardware executes multiple instructions at once</td></tr>
+      <tr><td>Who handles it</td><td>The programmer: it requires <b>explicitly parallel programming</b></td><td>Hidden from the programmer</td></tr>
+      <tr><td>Difficulty</td><td colspan="2">Hard to do</td></tr>
+    </tbody>
+  </table>
+  <p><b>Programming for performance</b> on a multicore chip means three things: dividing the work evenly (<b>load balancing</b>), and optimising <b>communication</b> and <b>synchronisation</b> between the cores.</p>
+</section>
+
+<section class="topic" id="c04-amdahl" data-title="Amdahl's law" data-slides="11">
+  <p class="q">"The overall performance improvement gained by optimising a single part of a system is limited by the fraction of time that the improved part is actually used."</p>
+  <p>Improving one part does not give a proportional improvement overall, especially if other parts are not improved. Split the execution time into the part the improvement affects and the part it does not.</p>
+  <table class="t">
+    <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>T<sub>affected</sub></td><td>The portion of the total execution time that the improvement affects</td></tr>
+      <tr><td>Improvement factor</td><td>The factor by which that portion is sped up</td></tr>
+      <tr><td>T<sub>unaffected</sub></td><td>The portion of the execution time that is not affected</td></tr>
+    </tbody>
+  </table>
+  <div class="formula">T<sub>improved</sub> = T<sub>affected</sub> ÷ improvement factor + T<sub>unaffected</sub><small>Overall speedup = T<sub>original</sub> ÷ T<sub>improved</sub>, where T<sub>original</sub> = T<sub>affected</sub> + T<sub>unaffected</sub>.</small></div>
+  <div class="box key"><b class="lab">The ceiling</b><p>Even if the improvement factor is infinite, T<sub>affected</sub> ÷ factor becomes 0 and T<sub>improved</sub> can never go below T<sub>unaffected</sub>. So the best possible overall speedup is <b>T<sub>original</sub> ÷ T<sub>unaffected</sub></b>.</p></div>
+  <p>Two different questions come up, and the next topics use both:</p>
+  <ol>
+    <li><b>Given the factor, find the new time.</b> Plug into the formula.</li>
+    <li><b>Given a target time, find the factor.</b> Set T<sub>improved</sub> to the target and solve: factor = T<sub>affected</sub> ÷ (target − T<sub>unaffected</sub>). If the target is not above T<sub>unaffected</sub>, it <b>can't be done</b>.</li>
+  </ol>
+  <div data-tool="amdahl"></div>
+</section>
+
+<section class="topic" id="c04-ex12" data-title="Amdahl Examples 01 and 02" data-slides="12–13">
+  <div class="worked"><header>Worked example 01 <em>slide 12</em></header><div>
+    <p class="q">Multiply accounts for 80 s of a 100 s program. How much must multiply improve to make the whole program 5 times faster?</p>
+    <p>Target time = 100 ÷ 5 = 20 s. T<sub>unaffected</sub> = 100 − 80 = 20 s. So 20 = 80 ÷ n + 20, which needs 80 ÷ n = 0.</p>
+    <p><b>Can't be done!</b> Even an infinitely fast multiply leaves the other 20 s. The best overall speedup is 100 ÷ 20 = 5, reached only in the limit.</p>
+  </div></div>
+  <div class="worked"><header>Worked example 02 <em>slide 13</em></header><div>
+    <p class="q">A program takes 200 s. 150 s are data processing, 50 s are other work. Data processing is made 10 times faster. What is the speedup of the entire program?</p>
+    <p>T<sub>improved</sub> = 150 ÷ 10 + 50 = 15 + 50 = 65 s.</p>
+    <p>Speedup = 200 ÷ 65 ≈ <b>3.08</b>.</p>
+  </div></div>
+  <div class="box warn"><b class="lab">Slide note</b><p>The question on slide 13 says "maximum possible speedup", but the answer it works out is the speedup for a factor of 10, which is 3.08. The true ceiling for any factor is 200 ÷ 50 = 4. Both numbers are useful; the exam answer to the question as printed is 3.08.</p></div>
+</section>
+
+<section class="topic" id="c04-ex3" data-title="Amdahl Example 03: two parts" data-slides="14–16">
+  <p class="q">A program takes 280 ns: 80 ns of FP instructions, 180 ns of load/store (L/S) and 20 ns of branches.<br>(i) By how much is the total time reduced if the FP time is reduced by 20? (ii) What improvement factor for L/S alone makes the whole program 2 times faster?</p>
+  <div class="worked"><header>Part (i) <em>slide 15</em></header><div>
+    <p>The slide reads "reduced by 20" as the FP part becoming <b>20 times faster</b>.</p>
+    <p>New FP time = 80 ÷ 20 = 4 ns. New total = 4 + 180 + 20 = 204 ns.</p>
+    <p>Reduction = 280 − 204 = <b>76 ns</b>.</p>
+  </div></div>
+  <div class="worked"><header>Part (ii) <em>slide 16</em></header><div>
+    <p>Target time = 280 ÷ 2 = 140 ns. T<sub>affected</sub> = 180 ns (L/S). T<sub>unaffected</sub> = 80 + 20 = 100 ns.</p>
+    <p>140 = 180 ÷ n + 100, so 180 ÷ n = 40, so n = <b>4.5</b>.</p>
+    <p>L/S instructions need to become 4.5 times faster.</p>
+  </div></div>
+  <div class="box warn"><b class="lab">Slide note</b><p>"Reduced by 20" is ambiguous: it could mean "20 ns less". The slide's working (80 ÷ 20 = 4) treats it as a factor of 20, and that is the one to give in this course. If an exam says "reduced <i>by a factor of</i> 20" it means the same.</p></div>
+</section>
+
+<section class="topic" id="c04-ex45" data-title="Amdahl Examples 04 and 05" data-slides="17–18">
+  <div class="worked"><header>Example 04 <em>slide 17</em></header><div>
+    <p class="q">Another computer takes 160 ns: 40 ns FP, 90 ns L/S, 30 ns branches. What improvement factor on L/S alone makes the whole program 2 times faster?</p>
+    <p>Target = 160 ÷ 2 = 80 ns. T<sub>affected</sub> = 90, T<sub>unaffected</sub> = 40 + 30 = 70.</p>
+    <p>80 = 90 ÷ n + 70, so 90 ÷ n = 10, so n = <b>9</b>.</p>
+  </div></div>
+  <div class="worked"><header>Example 05 <em>slide 18</em></header><div>
+    <p class="q">Computer A runs a program in 160 ns. The arithmetic unit takes 62.5% of the time, the logical unit 25%, branches 12.5%. A new arithmetic unit makes the whole program 3 times faster. Find the improvement factor for the arithmetic unit.</p>
+    <table class="t">
+      <thead><tr><th>Part</th><th class="n">Share</th><th class="n">Time</th></tr></thead>
+      <tbody>
+        <tr><td>Arithmetic (affected)</td><td class="n">62.5%</td><td class="n">0.625 × 160 = 100 ns</td></tr>
+        <tr><td>Logical</td><td class="n">25%</td><td class="n">40 ns</td></tr>
+        <tr><td>Branch</td><td class="n">12.5%</td><td class="n">20 ns</td></tr>
+        <tr class="tot"><td>Unaffected (logical + branch)</td><td class="n">37.5%</td><td class="n">60 ns</td></tr>
+      </tbody>
+    </table>
+    <p>Target time = 160 ÷ 3 ≈ 53.3 ns. But the unaffected part alone is already 60 ns, which is more than 53.3 ns. So 100 ÷ n + 60 = 53.3 has no solution.</p>
+    <p><b>Can't be done.</b> The most any improvement of the arithmetic unit could give is 160 ÷ 60 ≈ 2.67 times.</p>
+  </div></div>
+  <div class="box warn"><b class="lab">Slide note</b><p>Slide 18 does not print an answer. The reasoning above shows the target is out of reach, in the same way as Example 01. Verify it in the calculator by entering T affected = 100, T unaffected = 60 and target speedup 3.</p></div>
+  <div class="box tip"><b class="lab">Exam habit</b><p>Before solving, check the target: write down T<sub>unaffected</sub> and the target time. If target ≤ T<sub>unaffected</sub>, stop and write "can't be done". Otherwise the factor is T<sub>affected</sub> ÷ (target − T<sub>unaffected</sub>).</p></div>
+</section>
+
+<section class="topic" id="c04-mips" data-title="Pitfall: MIPS as a performance metric" data-slides="19–20">
+  <p>Slide 19 is a reminder that the exam will test all of this ("Practice, or this will be you in the exam"). Slide 20 closes with a warning about one more metric.</p>
+  <p><b>MIPS</b> here means <b>m</b>illions of <b>i</b>nstructions <b>p</b>er <b>s</b>econd, a speed, not the instruction set of the same name.</p>
+  <div class="formula">MIPS = Instruction count ÷ (Execution time × 10<sup>6</sup>)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Instruction count ÷ (Instruction count × CPI ÷ Clock rate × 10<sup>6</sup>)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Clock rate ÷ (CPI × 10<sup>6</sup>)</div>
+  <p>The four quantities on the slide: <b>instruction count</b> (total instructions executed), <b>execution time</b>, <b>clock rate</b> and <b>CPI</b> (average clock cycles per instruction). Why it is a pitfall:</p>
+  <ul>
+    <li>It does not account for <b>differences in ISAs</b> between computers.</li>
+    <li>It does not account for <b>differences in complexity between instructions</b>: one complex instruction counts the same as one simple one.</li>
+    <li><b>CPI varies between programs</b> on a given CPU, so one CPU has many MIPS ratings.</li>
+  </ul>
+  <div class="worked"><header>Worked example <em>the three processors from Content 03</em></header><div>
+    <table class="t">
+      <thead><tr><th></th><th>Clock rate ÷ (CPI × 10<sup>6</sup>)</th><th class="n">MIPS</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>3 × 10<sup>9</sup> ÷ (1.5 × 10<sup>6</sup>)</td><td class="n">2000</td></tr>
+        <tr class="tot"><td>P2</td><td>2.5 × 10<sup>9</sup> ÷ (1.0 × 10<sup>6</sup>)</td><td class="n">2500</td></tr>
+        <tr><td>P3</td><td>4.0 × 10<sup>9</sup> ÷ (2.2 × 10<sup>6</sup>)</td><td class="n">≈ 1818</td></tr>
+      </tbody>
+    </table>
+    <p>Here the MIPS ranking agrees with the CPU-time ranking, P2 first, because all three run the <b>same ISA</b> and the same program. Across different ISAs the same comparison can mislead.</p>
+  </div></div>
+</section>
+
+<section class="topic" id="c04-check" data-title="Check yourself" data-slides="whole deck">
+  <details class="check"><summary>1. A CPU's voltage falls 10% and its frequency rises 20%. Capacitive load is unchanged. What is the power ratio?</summary><div class="ans"><p>0.9² × 1.2 = 0.81 × 1.2 = 0.972, so about 97% of the old power, a 2.8% saving.</p></div></details>
+  <details class="check"><summary>2. Name the two reasons for the power wall.</summary><div class="ans"><p>Voltage cannot be reduced much more without making the circuit unstable, and the heat cannot be removed beyond a point without costly cooling.</p></div></details>
+  <details class="check"><summary>3. Compare multicore with instruction-level parallelism.</summary><div class="ans"><p>Multicore puts more than one processor on a chip and needs explicitly parallel programming. Instruction-level parallelism is the hardware executing several instructions at once, hidden from the programmer. Multicore needs load balancing and care with communication and synchronisation.</p></div></details>
+  <details class="check"><summary>4. A 100 s program spends 40 s on a part that is made 4 times faster. What is the new time and speedup?</summary><div class="ans"><p>T<sub>improved</sub> = 40 ÷ 4 + 60 = 70 s. Speedup = 100 ÷ 70 ≈ 1.43.</p></div></details>
+  <details class="check"><summary>5. For the same program, what is the best overall speedup, however fast that part becomes?</summary><div class="ans"><p>100 ÷ 60 ≈ 1.67.</p></div></details>
+  <details class="check"><summary>6. A 120 ns program has 90 ns affected. What factor gives an overall speedup of 2?</summary><div class="ans"><p>Target 60 ns, unaffected 30 ns. 60 = 90 ÷ n + 30, so n = 3.</p></div></details>
+  <details class="check"><summary>7. Why is MIPS a poor metric for comparing computers with different ISAs?</summary><div class="ans"><p>It counts instructions without regard to how much work each does. A complex instruction counts the same as a simple one, and different ISAs need different numbers of instructions for the same program.</p></div></details>
+</section>
+</div>
+</article>
