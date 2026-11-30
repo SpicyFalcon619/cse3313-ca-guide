@@ -11,7 +11,7 @@ const attr = (tag, name) => { const m = new RegExp(' data-' + name + '="([^"]*)"
 
 const dir = path.join(__dirname, '..', 'src');
 let total = 0;
-for (const file of fs.readdirSync(dir).filter(f => /^c0\d\.html$/.test(f) || f === 'cheat.html')) {
+for (const file of fs.readdirSync(dir).filter(f => /^c0\d\.html$/.test(f) || f === 'cheat.html' || f === 'commands.html')) {
   const html = fs.readFileSync(path.join(dir, file), 'utf8');
   const re = /<pre class="code"([^>]*data-run[^>]*)>([\s\S]*?)<\/pre>/g;
   let m, n = 0;

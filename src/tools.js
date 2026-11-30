@@ -361,11 +361,32 @@
     });
   }
 
+  function cmdFilter(bar) {
+    const input = $('input', bar), none = $('.none', bar), page = bar.closest('.page');
+    let cat = 'all';
+    function apply() {
+      const q = input.value.trim().toLowerCase();
+      $$('[data-cmd]', page).forEach(el => {
+        const okCat = cat === 'all' || el.dataset.cat === cat;
+        const okText = !q || el.dataset.cmd.indexOf(q) > -1 || el.textContent.toLowerCase().indexOf(q) > -1;
+        el.hidden = !(okCat && okText);
+      });
+      $$('[data-cathead]', page).forEach(h => { h.hidden = !$$('.cmdcard[data-cat="' + h.dataset.cathead + '"]', page).some(c => !c.hidden); });
+      none.hidden = $$('.cmdcard', page).some(c => !c.hidden);
+    }
+    input.addEventListener('input', apply);
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('[data-catf]'); if (!b) return;
+      cat = b.dataset.catf; $$('[data-catf]', bar).forEach(x => x.setAttribute('aria-pressed', String(x === b))); apply();
+    });
+  }
+
   const TOOLS = { cpu: cpuTool, mix: mixTool, amdahl: amdahlTool, power: powerTool, address: addressTool, encode: encodeTool, mul: el => arithTool(el, 'mul'), div: el => arithTool(el, 'div'), lab: labTool };
 
   function init() {
     $$('pre.code').forEach(decorate);
     $$('pre.code[data-run]').forEach(pre => { if (!pre.closest('.runbox')) runbox(pre); });
+    $$('[data-cmdfilter]').forEach(cmdFilter);
     $$('[data-tool]').forEach(el => { if (!el.dataset.ready) { el.dataset.ready = '1'; el.classList.add('tool'); TOOLS[el.dataset.tool](el); } });
   }
   window.CaTools = { init };

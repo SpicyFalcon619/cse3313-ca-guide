@@ -25,6 +25,7 @@ def build():
     html = html.replace("<!--CHAPTERS-->", "\n".join(read(n) for n in CHAPTERS))
     html = html.replace("<!--CHEAT-->", read("cheat.html"))
     html = html.replace("<!--LAB-->", read("lab.html"))
+    html = html.replace("<!--COMMANDS-->", read("commands.html"))
     html = html.replace("/*JS*/", "\n".join(read(n) for n in SCRIPTS))
 
     markup = html.split("<script>")[0]

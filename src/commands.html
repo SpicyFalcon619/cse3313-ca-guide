@@ -1,0 +1,238 @@
+<section class="page" id="commands" data-name="MIPS commands">
+  <header class="c-head"><div class="col"><div class="kick">Reference</div><h1>MIPS commands</h1><p class="lede">Every instruction from Tasmin Sanjida's slides in one place: what it looks like, what it does, how it is encoded, and a small program using it that you can run.</p></div></header>
+  <div class="col cmdpage">
+    <div class="cmdbar" data-cmdfilter>
+      <label class="srch"><span>Find a command</span><input type="search" placeholder="for example lw, branch, shift" autocomplete="off" spellcheck="false"></label>
+      <div class="catchips" role="group" aria-label="Filter by kind"><button type="button" data-catf="all" aria-pressed="true">All</button><button type="button" data-catf="arith" aria-pressed="false">Arithmetic</button><button type="button" data-catf="logic" aria-pressed="false">Logical</button><button type="button" data-catf="shift" aria-pressed="false">Shifts</button><button type="button" data-catf="mem" aria-pressed="false">Load and store</button><button type="button" data-catf="cmp" aria-pressed="false">Compare</button><button type="button" data-catf="branch" aria-pressed="false">Branches</button><button type="button" data-catf="jump" aria-pressed="false">Jumps and calls</button></div>
+      <p class="none" hidden>No command matches. Try a shorter word.</p>
+    </div>
+
+    <h2>The commands at a glance</h2>
+    <table class="t cmdtable">
+      <thead><tr><th>Command</th><th>Written as</th><th>Type</th><th class="n">Opcode / funct</th><th>What it does</th><th>Learn it</th></tr></thead>
+      <tbody>
+        <tr data-cmd="add" data-cat="arith"><td><a href="#cmd-add"><code>add</code></a></td><td><code>add rd, rs, rt</code></td><td>R</td><td class="n">0 / 32</td><td>Adds two registers: rd = rs + rt.</td><td><a href="#c02-format">2.2</a></td></tr>
+<tr data-cmd="addi" data-cat="arith"><td><a href="#cmd-addi"><code>addi</code></a></td><td><code>addi rt, rs, imm</code></td><td>I</td><td class="n">8 / -</td><td>Adds a constant: rt = rs + imm. The constant may be negative, which is how you subtract one (there is no subi).</td><td><a href="#c02-lists">2.6</a></td></tr>
+<tr data-cmd="sub" data-cat="arith"><td><a href="#cmd-sub"><code>sub</code></a></td><td><code>sub rd, rs, rt</code></td><td>R</td><td class="n">0 / 34</td><td>Subtracts: rd = rs - rt. The order matters.</td><td><a href="#c02-first">2.5</a></td></tr>
+<tr data-cmd="and" data-cat="logic"><td><a href="#cmd-and"><code>and</code></a></td><td><code>and rd, rs, rt</code></td><td>R</td><td class="n">0 / 36</td><td>Bitwise AND: a result bit is 1 only where both inputs have a 1.</td><td><a href="#c02-ex1">2.7</a></td></tr>
+<tr data-cmd="or" data-cat="logic"><td><a href="#cmd-or"><code>or</code></a></td><td><code>or rd, rs, rt</code></td><td>R</td><td class="n">0 / 37</td><td>Bitwise OR: a result bit is 1 where either input has a 1.</td><td><a href="#c02-ex1">2.7</a></td></tr>
+<tr data-cmd="nor" data-cat="logic"><td><a href="#cmd-nor"><code>nor</code></a></td><td><code>nor rd, rs, rt</code></td><td>R</td><td class="n">0 / 39</td><td>OR, then flip every bit: rd = ~(rs | rt). NOR with $zero is NOT.</td><td><a href="#c02-lists">2.6</a></td></tr>
+<tr data-cmd="andi" data-cat="logic"><td><a href="#cmd-andi"><code>andi</code></a></td><td><code>andi rt, rs, imm</code></td><td>I</td><td class="n">12 / -</td><td>AND with a constant. Used to keep only some bits, such as the remainder by a power of two.</td><td><a href="#c06-mod">6.5</a></td></tr>
+<tr data-cmd="ori" data-cat="logic"><td><a href="#cmd-ori"><code>ori</code></a></td><td><code>ori rt, rs, imm</code></td><td>I</td><td class="n">13 / -</td><td>OR with a constant. Used to set bits.</td><td><a href="#c02-ex23">2.8</a></td></tr>
+<tr data-cmd="sll" data-cat="shift"><td><a href="#cmd-sll"><code>sll</code></a></td><td><code>sll rd, rt, shamt</code></td><td>R</td><td class="n">0 / 0</td><td>Shift left logical: rd = rt x 2^shamt. Each place doubles the value.</td><td><a href="#c05-shift">5.1</a></td></tr>
+<tr data-cmd="srl" data-cat="shift"><td><a href="#cmd-srl"><code>srl</code></a></td><td><code>srl rd, rt, shamt</code></td><td>R</td><td class="n">0 / 2</td><td>Shift right logical: rd = rt / 2^shamt, rounding down. For non-negative numbers.</td><td><a href="#c05-shift">5.1</a></td></tr>
+<tr data-cmd="lw" data-cat="mem"><td><a href="#cmd-lw"><code>lw</code></a></td><td><code>lw rt, offset(rs)</code></td><td>I</td><td class="n">35 / -</td><td>Load word: copies the word at memory address rs + offset into register rt.</td><td><a href="#c05-memory">5.2</a></td></tr>
+<tr data-cmd="sw" data-cat="mem"><td><a href="#cmd-sw"><code>sw</code></a></td><td><code>sw rt, offset(rs)</code></td><td>I</td><td class="n">43 / -</td><td>Store word: copies register rt into memory at address rs + offset.</td><td><a href="#c05-memory">5.2</a></td></tr>
+<tr data-cmd="slt" data-cat="cmp"><td><a href="#cmd-slt"><code>slt</code></a></td><td><code>slt rd, rs, rt</code></td><td>R</td><td class="n">0 / 42</td><td>Set on less than: rd = 1 if rs &lt; rt, otherwise 0.</td><td><a href="#c05-slt">5.7</a></td></tr>
+<tr data-cmd="slti" data-cat="cmp"><td><a href="#cmd-slti"><code>slti</code></a></td><td><code>slti rt, rs, imm</code></td><td>I</td><td class="n">10 / -</td><td>Set on less than a constant: rt = 1 if rs &lt; imm, otherwise 0.</td><td><a href="#c05-decide">5.5</a></td></tr>
+<tr data-cmd="beq" data-cat="branch"><td><a href="#cmd-beq"><code>beq</code></a></td><td><code>beq rs, rt, label</code></td><td>I</td><td class="n">4 / -</td><td>Branch on equal: if rs == rt, jump to the label; otherwise carry on with the next line.</td><td><a href="#c05-if">5.6</a></td></tr>
+<tr data-cmd="bne" data-cat="branch"><td><a href="#cmd-bne"><code>bne</code></a></td><td><code>bne rs, rt, label</code></td><td>I</td><td class="n">5 / -</td><td>Branch on not equal: if rs != rt, jump to the label.</td><td><a href="#c05-if">5.6</a></td></tr>
+<tr data-cmd="j" data-cat="jump"><td><a href="#cmd-j"><code>j</code></a></td><td><code>j label</code></td><td>J</td><td class="n">2</td><td>Jump: always go to the label.</td><td><a href="#c05-jump">5.8</a></td></tr>
+<tr data-cmd="jal" data-cat="jump"><td><a href="#cmd-jal"><code>jal</code></a></td><td><code>jal label</code></td><td>J</td><td class="n">3</td><td>Jump and link: save the address of the next line in $ra, then jump. This is how you call a function.</td><td><a href="#c07-jal">7.2</a></td></tr>
+<tr data-cmd="jr" data-cat="jump"><td><a href="#cmd-jr"><code>jr</code></a></td><td><code>jr rs</code></td><td>R</td><td class="n">0 / 8</td><td>Jump register: go to the address in rs. With $ra it returns from a function.</td><td><a href="#c07-jal">7.2</a></td></tr>
+      </tbody>
+    </table>
+    <div class="box key"><b class="lab">How to read the operands</b>
+      <p><code>rd</code> is the register that receives the result. <code>rs</code> and <code>rt</code> are source registers. <code>imm</code> is a constant written in the instruction. <code>offset(rs)</code> is a memory address: the number in <code>rs</code> plus the byte offset. <code>label</code> is a name for a place in the program. <code>shamt</code> is a shift amount from 0 to 31.</p>
+      <p>Registers by name: <code>$zero</code> (always 0), <code>$v0 $v1</code> (results), <code>$a0 $a3</code> (arguments), <code>$t0 $t7</code> (temporaries), <code>$s0 $s7</code> (saved), <code>$sp</code> (stack pointer), <code>$ra</code> (return address).</p></div>
+
+    <h2>Examples, one command at a time</h2>
+    <p style="max-width:70ch">Each example is a real program. Press <b>Step through it</b> to run it one line at a time and watch the registers change. The <b>Start with</b> box lets you try other numbers.</p>
+    <h2 class="cathead" data-cathead="arith">Arithmetic</h2>
+    <article class="cmdcard" id="cmd-add" data-cmd="add" data-cat="arith">
+      <header><h3><code>add</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>add rd, rs, rt</code></p>
+      <p>Adds two registers: rd = rs + rt.</p>
+      <pre class="code" data-run="1" data-init="s1=7 s2=5" data-expect="s0=12 s3=7">add $s0, $s1, $s2     # s0 = s1 + s2
+add $s3, $s1, $zero    # copying a register: add zero</pre>
+      <ul><li>s1 is 7 and s2 is 5, so s0 becomes 12.</li><li>Adding $zero copies a register: there is no separate move instruction in the slides.</li></ul>
+      <p class="more">Taught in <a href="#c02-format">topic 2.2</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-addi" data-cmd="addi" data-cat="arith">
+      <header><h3><code>addi</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>addi rt, rs, imm</code></p>
+      <p>Adds a constant: rt = rs + imm. The constant may be negative, which is how you subtract one (there is no subi).</p>
+      <pre class="code" data-run="1" data-init="s1=10" data-expect="s0=15 s2=7 s3=100">addi $s0, $s1, 5       # s0 = s1 + 5
+addi $s2, $s1, -3      # subtracting 3: add -3
+addi $s3, $zero, 100   # loading a constant: add to zero</pre>
+      <ul><li>The constant sits inside the instruction, so no second register is needed.</li><li>Adding to $zero is the way to put a constant into a register.</li></ul>
+      <p class="more">Taught in <a href="#c02-lists">topic 2.6</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-sub" data-cmd="sub" data-cat="arith">
+      <header><h3><code>sub</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>sub rd, rs, rt</code></p>
+      <p>Subtracts: rd = rs - rt. The order matters.</p>
+      <pre class="code" data-run="1" data-init="s1=9 s2=4" data-expect="s0=5">sub $s0, $s1, $s2     # s0 = s1 - s2</pre>
+      <ul><li>9 - 4 = 5. Swapping the registers would give -5.</li></ul>
+      <p class="more">Taught in <a href="#c02-first">topic 2.5</a>.</p>
+    </article>
+    <h2 class="cathead" data-cathead="logic">Logical</h2>
+    <article class="cmdcard" id="cmd-and" data-cmd="and" data-cat="logic">
+      <header><h3><code>and</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>and rd, rs, rt</code></p>
+      <p>Bitwise AND: a result bit is 1 only where both inputs have a 1.</p>
+      <pre class="code" data-run="1" data-init="s1=12 s2=10" data-expect="s0=8">and $s0, $s1, $s2     # 1100 AND 1010</pre>
+      <ul><li>12 is 1100 and 10 is 1010 in binary. Only the leftmost bit is 1 in both, so the result is 1000, which is 8.</li></ul>
+      <p class="more">Taught in <a href="#c02-ex1">topic 2.7</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-or" data-cmd="or" data-cat="logic">
+      <header><h3><code>or</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>or rd, rs, rt</code></p>
+      <p>Bitwise OR: a result bit is 1 where either input has a 1.</p>
+      <pre class="code" data-run="1" data-init="s1=12 s2=10" data-expect="s0=14">or $s0, $s1, $s2      # 1100 OR 1010</pre>
+      <ul><li>1100 OR 1010 is 1110, which is 14.</li></ul>
+      <p class="more">Taught in <a href="#c02-ex1">topic 2.7</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-nor" data-cmd="nor" data-cat="logic">
+      <header><h3><code>nor</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>nor rd, rs, rt</code></p>
+      <p>OR, then flip every bit: rd = ~(rs | rt). NOR with $zero is NOT.</p>
+      <pre class="code" data-run="1" data-init="s1=12 s2=10" data-expect="s0=-15 s3=-13">nor $s0, $s1, $s2     # ~(12 | 10)
+nor $s3, $s1, $zero    # NOT s1</pre>
+      <ul><li>All 32 bits are flipped, so the results are negative numbers: ~14 = -15 and ~12 = -13.</li></ul>
+      <p class="more">Taught in <a href="#c02-lists">topic 2.6</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-andi" data-cmd="andi" data-cat="logic">
+      <header><h3><code>andi</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>andi rt, rs, imm</code></p>
+      <p>AND with a constant. Used to keep only some bits, such as the remainder by a power of two.</p>
+      <pre class="code" data-run="1" data-init="s1=29" data-expect="s0=5">andi $s0, $s1, 7      # keep the low 3 bits: s1 % 8</pre>
+      <ul><li>29 is 11101. Keeping the low three bits (AND with 111) leaves 101, which is 5 = 29 % 8.</li></ul>
+      <p class="more">Taught in <a href="#c06-mod">topic 6.5</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-ori" data-cmd="ori" data-cat="logic">
+      <header><h3><code>ori</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>ori rt, rs, imm</code></p>
+      <p>OR with a constant. Used to set bits.</p>
+      <pre class="code" data-run="1" data-init="s1=8" data-expect="s0=255 s2=11">ori $s0, $zero, 255   # load 255
+ori $s2, $s1, 3        # set the low two bits of s1</pre>
+      <ul><li>8 is 1000; OR with 0011 gives 1011, which is 11.</li></ul>
+      <p class="more">Taught in <a href="#c02-ex23">topic 2.8</a>.</p>
+    </article>
+    <h2 class="cathead" data-cathead="shift">Shifts</h2>
+    <article class="cmdcard" id="cmd-sll" data-cmd="sll" data-cat="shift">
+      <header><h3><code>sll</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>sll rd, rt, shamt</code></p>
+      <p>Shift left logical: rd = rt x 2^shamt. Each place doubles the value.</p>
+      <pre class="code" data-run="1" data-init="s1=5" data-expect="s0=40">sll $s0, $s1, 3       # 5 x 8</pre>
+      <ul><li>Shifting left by 3 multiplies by 2^3 = 8, so 5 becomes 40.</li></ul>
+      <p class="more">Taught in <a href="#c05-shift">topic 5.1</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-srl" data-cmd="srl" data-cat="shift">
+      <header><h3><code>srl</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>srl rd, rt, shamt</code></p>
+      <p>Shift right logical: rd = rt / 2^shamt, rounding down. For non-negative numbers.</p>
+      <pre class="code" data-run="1" data-init="s1=40" data-expect="s0=10">srl $s0, $s1, 2       # 40 / 4</pre>
+      <ul><li>Shifting right by 2 divides by 4, so 40 becomes 10.</li></ul>
+      <p class="more">Taught in <a href="#c05-shift">topic 5.1</a>.</p>
+    </article>
+    <h2 class="cathead" data-cathead="mem">Load and store</h2>
+    <article class="cmdcard" id="cmd-lw" data-cmd="lw" data-cat="mem">
+      <header><h3><code>lw</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>lw rt, offset(rs)</code></p>
+      <p>Load word: copies the word at memory address rs + offset into register rt.</p>
+      <pre class="code" data-run="1" data-init="s0=1000" data-mem="1008=7" data-expect="t0=7">lw $t0, 8($s0)        # t0 = arr[2], 2 x 4 = 8</pre>
+      <ul><li>s0 holds the array base, 1000. The offset is in bytes, so arr[2] is at 1000 + 8 = 1008.</li><li>The word stored there, 7, is copied into $t0.</li></ul>
+      <p class="more">Taught in <a href="#c05-memory">topic 5.2</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-sw" data-cmd="sw" data-cat="mem">
+      <header><h3><code>sw</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>sw rt, offset(rs)</code></p>
+      <p>Store word: copies register rt into memory at address rs + offset.</p>
+      <pre class="code" data-run="1" data-init="s0=1000 s1=99" data-expect="mem[1012]=99">sw $s1, 12($s0)       # arr[3] = s1</pre>
+      <ul><li>The address is 1000 + 12 = 1012, which is arr[3].</li><li>The value 99 is written there. Compare with lw: the register is the source here, not the destination.</li></ul>
+      <p class="more">Taught in <a href="#c05-memory">topic 5.2</a>.</p>
+    </article>
+    <h2 class="cathead" data-cathead="cmp">Compare</h2>
+    <article class="cmdcard" id="cmd-slt" data-cmd="slt" data-cat="cmp">
+      <header><h3><code>slt</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>slt rd, rs, rt</code></p>
+      <p>Set on less than: rd = 1 if rs &lt; rt, otherwise 0.</p>
+      <pre class="code" data-run="1" data-init="s1=3 s2=8" data-expect="s0=1 s3=0">slt $s0, $s1, $s2     # 3 &lt; 8 ?
+slt $s3, $s2, $s1      # 8 &lt; 3 ?</pre>
+      <ul><li>The first test is true, so s0 = 1. With the registers swapped it is false, so s3 = 0.</li><li>Follow it with beq or bne on $zero to build a real condition.</li></ul>
+      <p class="more">Taught in <a href="#c05-slt">topic 5.7</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-slti" data-cmd="slti" data-cat="cmp">
+      <header><h3><code>slti</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>slti rt, rs, imm</code></p>
+      <p>Set on less than a constant: rt = 1 if rs &lt; imm, otherwise 0.</p>
+      <pre class="code" data-run="1" data-init="s1=3" data-expect="s0=1 s2=0">slti $s0, $s1, 10     # 3 &lt; 10 ?
+slti $s2, $s1, 3       # 3 &lt; 3 ?</pre>
+      <ul><li>3 is less than 10, so s0 = 1. 3 is not less than 3, so s2 = 0.</li></ul>
+      <p class="more">Taught in <a href="#c05-decide">topic 5.5</a>.</p>
+    </article>
+    <h2 class="cathead" data-cathead="branch">Branches</h2>
+    <article class="cmdcard" id="cmd-beq" data-cmd="beq" data-cat="branch">
+      <header><h3><code>beq</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>beq rs, rt, label</code></p>
+      <p>Branch on equal: if rs == rt, jump to the label; otherwise carry on with the next line.</p>
+      <pre class="code" data-run="1" data-init="s1=5 s2=5" data-expect="s0=1">beq $s1, $s2, Same    # equal? jump over the next two lines
+addi $s0, $zero, 0     # (not equal)
+j Done
+Same:
+addi $s0, $zero, 1     # (equal)
+Done:</pre>
+      <ul><li>s1 and s2 are both 5, so the branch is taken and the program jumps to Same.</li><li>Change the starting values to s1=5 s2=6 and the branch is not taken: s0 becomes 0.</li></ul>
+      <p class="more">Taught in <a href="#c05-if">topic 5.6</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-bne" data-cmd="bne" data-cat="branch">
+      <header><h3><code>bne</code></h3><span class="ty">I-type</span></header>
+      <p class="syn"><code>bne rs, rt, label</code></p>
+      <p>Branch on not equal: if rs != rt, jump to the label.</p>
+      <pre class="code" data-run="1" data-init="s1=5 s2=6" data-expect="s0=1">bne $s1, $s2, Diff    # different? jump
+addi $s0, $zero, 0     # (same)
+j Done
+Diff:
+addi $s0, $zero, 1     # (different)
+Done:</pre>
+      <ul><li>5 and 6 differ, so the branch is taken.</li><li>bne is the form used for loops: &quot;branch back while not equal&quot;.</li></ul>
+      <p class="more">Taught in <a href="#c05-if">topic 5.6</a>.</p>
+    </article>
+    <h2 class="cathead" data-cathead="jump">Jumps and calls</h2>
+    <article class="cmdcard" id="cmd-j" data-cmd="j" data-cat="jump">
+      <header><h3><code>j</code></h3><span class="ty">J-type</span></header>
+      <p class="syn"><code>j label</code></p>
+      <p>Jump: always go to the label.</p>
+      <pre class="code" data-run="1" data-init="" data-expect="s0=0 s1=2">j Skip                # always jump
+addi $s0, $zero, 1     # skipped
+Skip:
+addi $s1, $zero, 2</pre>
+      <ul><li>The first addi is jumped over, so s0 stays 0, and only the line after the label runs.</li></ul>
+      <p class="more">Taught in <a href="#c05-jump">topic 5.8</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-jal" data-cmd="jal" data-cat="jump">
+      <header><h3><code>jal</code></h3><span class="ty">J-type</span></header>
+      <p class="syn"><code>jal label</code></p>
+      <p>Jump and link: save the address of the next line in $ra, then jump. This is how you call a function.</p>
+      <pre class="code" data-run="1" data-init="" data-entry="main" data-expect="s0=12">main:
+addi $a0, $zero, 6      # argument
+jal Double             # call: ra = address of the next line
+add $s0, $v0, $zero    # result comes back in v0
+j End
+Double:
+sll $v0, $a0, 1        # return 2 x argument
+jr $ra
+End:</pre>
+      <ul><li>The argument 6 goes in $a0. jal saves the return address in $ra and jumps to Double.</li><li>Double puts 12 in $v0 and jr $ra comes back to the line after the jal.</li></ul>
+      <p class="more">Taught in <a href="#c07-jal">topic 7.2</a>.</p>
+    </article>
+    <article class="cmdcard" id="cmd-jr" data-cmd="jr" data-cat="jump">
+      <header><h3><code>jr</code></h3><span class="ty">R-type</span></header>
+      <p class="syn"><code>jr rs</code></p>
+      <p>Jump register: go to the address in rs. With $ra it returns from a function.</p>
+      <pre class="code" data-run="1" data-init="" data-entry="main" data-expect="s0=12">main:
+addi $a0, $zero, 4
+jal Triple
+add $s0, $v0, $zero
+j End
+Triple:
+sll $t0, $a0, 1
+add $v0, $t0, $a0     # 2x + x
+jr $ra                 # go back to the caller
+End:</pre>
+      <ul><li>jr $ra sends the program back to the instruction after the jal that called it.</li><li>Step through it and watch the program counter jump back.</li></ul>
+      <p class="more">Taught in <a href="#c07-jal">topic 7.2</a>.</p>
+    </article>
+  </div>
+</section>

@@ -118,13 +118,13 @@
     num: '00', kick: '<b>CSE 3313</b> · Computer Architecture', title: 'Nine decks, one at a time',
     lede: 'This guide follows Tasmin Sanjida’s slides, Content 01 to 09, in the order she taught them. Every deck is split into short topics, and every topic into one-idea cards you step through, the way you step through the slides.',
     meta: chapters.length + ' decks · ' + chapters.reduce(function (n, c) { return n + c._topics.length; }, 0) + ' topics · worked examples you can run',
-    acts: '<a class="hbtn cream" href="#c01">Start with Content 01</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
+    acts: '<a class="hbtn cream" href="#c01">Start with Content 01</a><a class="hbtn" href="#commands">MIPS commands</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
     plate: plateSvg(deckItems(), 'The course as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.', '00')
   });
-  ['cheat', 'lab'].forEach(function (id) {
+  ['commands', 'cheat', 'lab'].forEach(function (id) {
     var p = $('#' + id), h = $('header.c-head', p), t = h ? $('h1', h).textContent : p.dataset.name, l = h ? $('.lede', h).textContent : '';
     if (h) h.remove();
-    addHero(p, { num: id === 'cheat' ? 'Σ' : '>_', kick: '<b>Tool</b>', title: t, lede: esc(l) });
+    addHero(p, { num: id === 'cheat' ? 'Σ' : id === 'commands' ? '$' : '>_', kick: id === 'commands' ? '<b>Reference</b>' : '<b>Tool</b>', title: t, lede: esc(l) });
   });
 
   /* chapter overview pages */
@@ -201,7 +201,7 @@
   groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + GROUPS.map(function (g) {
     var nums = g.decks.length > 1 ? g.decks[0].slice(1) + '\u2013' + g.decks[g.decks.length - 1].slice(1) : g.decks[0].slice(1);
     return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '"><span class="ct">' + nums + '</span>' + g.name + '</a>';
-  }).join('') + '<a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
+  }).join('') + '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
 
   /* ================= 3. progress ================= */
   var total = topics.length;

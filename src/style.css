@@ -384,3 +384,28 @@ pre.code, pre.code .ln, .formula, .tool input, .field input, .runbar input, text
 .stk .r .m { color: var(--hl); font-weight: 700; text-align: right; }
 .stk .r.chg { background: var(--warn-bg); }
 .stk .r.top { box-shadow: inset 0 3px 0 var(--hl); }
+
+/* commands page */
+.cmdpage { max-width: 1080px; padding-bottom: 56px; }
+.cmdpage h2 { font-size: 28px; margin: 34px 0 12px; }
+.cmdbar { padding: 14px 0 14px; margin-top: 18px; border-bottom: 1px solid var(--rule); }
+.cmdbar .srch { display: block; margin-bottom: 10px; }
+.cmdbar .srch span { display: block; font: 700 11.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.cmdbar input { width: 100%; max-width: 460px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font: 16px var(--body); }
+.catchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.catchips button { padding: 6px 13px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; font-weight: 700; }
+.catchips button[aria-pressed="true"] { background: var(--hl); border-color: var(--hl); color: var(--on-hl); }
+.cmdbar .none { margin: 10px 0 0; color: var(--muted); }
+.cmdtable { font-size: 15px; }
+.cmdtable td:first-child code { font-weight: 700; }
+.cmdtable td:nth-child(2) code { white-space: nowrap; }
+.cmdtable td:nth-child(3), .cmdtable td:nth-child(4) { white-space: nowrap; }
+.cathead { font-size: 22px !important; border-top: 1px solid var(--rule); padding-top: 22px; margin-top: 30px !important; }
+.cmdcard { margin: 16px 0; padding: 18px 22px 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-lg); box-shadow: var(--sh); scroll-margin-top: 150px; }
+.cmdcard > header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.cmdcard h3 { font-size: 26px; }
+.cmdcard h3 code { background: none; padding: 0; font-size: .9em; color: var(--hl); }
+.cmdcard .ty { font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 20px; padding: 5px 9px; color: var(--muted); }
+.cmdcard .syn code { font-size: 15px; padding: 3px 8px; }
+.cmdcard .more { font-size: 14px; color: var(--muted); }
+.cmdcard[hidden], .cmdtable tr[hidden], .cathead[hidden] { display: none; }
