@@ -12,7 +12,7 @@
 
 Nothing to install and nothing to sign up for: open the link and start with Content 01.
 
-![The start page of the CA guide](docs/screenshots/home.png)
+![The start page of the CA guide](docs/screenshots/start.png)
 
 ## Quick links for the exam
 
