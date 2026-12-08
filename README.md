@@ -1,6 +1,32 @@
-# CSE 3313 · Computer Architecture Study Guide
+# CSE 3313 Computer Architecture: study guide
 
-**[Open the live guide](https://spicyfalcon619.github.io/cse3313-ca-guide/)**
+**A study guide for CSE 3313 built deck by deck from the lecture slides: MIPS, processor performance, functions and the stack, machine language and computer arithmetic. Every MIPS listing runs in the browser, there are calculators for the formulas, and four midterms and both class tests are solved.**
+
+### [Open the guide: spicyfalcon619.github.io/cse3313-ca-guide](https://spicyfalcon619.github.io/cse3313-ca-guide/)
+
+[![Live site](https://img.shields.io/badge/live%20site-open%20the%20guide-3F7D6C)](https://spicyfalcon619.github.io/cse3313-ca-guide/)
+[![Test, build and publish](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml/badge.svg)](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml)
+![Decks](https://img.shields.io/badge/decks-9-8EADFF)
+![Topics](https://img.shields.io/badge/topics-84-2D766E)
+![Midterms solved](https://img.shields.io/badge/midterms%20solved-4-A4640A)
+
+Nothing to install and nothing to sign up for: open the link and start with Content 01.
+
+![The start page of the CA guide](docs/screenshots/home.png)
+
+## Quick links for the exam
+
+| I want to&hellip; | Go to |
+| --- | --- |
+| Start from the beginning | [Content 01, introduction](https://spicyfalcon619.github.io/cse3313-ca-guide/#c01) |
+| Learn performance (CPU time, CPI, Amdahl, power) | [Content 03](https://spicyfalcon619.github.io/cse3313-ca-guide/#c03) and [Content 04](https://spicyfalcon619.github.io/cse3313-ca-guide/#c04) |
+| Learn MIPS memory, branches, loops, functions | [Content 05](https://spicyfalcon619.github.io/cse3313-ca-guide/#c05), [06](https://spicyfalcon619.github.io/cse3313-ca-guide/#c06) and [07](https://spicyfalcon619.github.io/cse3313-ca-guide/#c07) |
+| Learn machine language and arithmetic | [Content 08](https://spicyfalcon619.github.io/cse3313-ca-guide/#c08) and [Content 09](https://spicyfalcon619.github.io/cse3313-ca-guide/#c09) |
+| See the midterms solved | [Midterms 251 to 261](https://spicyfalcon619.github.io/cse3313-ca-guide/#c10) and [class tests](https://spicyfalcon619.github.io/cse3313-ca-guide/#c11) |
+| Look up an instruction | [MIPS commands](https://spicyfalcon619.github.io/cse3313-ca-guide/#commands) and the [cheat sheet](https://spicyfalcon619.github.io/cse3313-ca-guide/#cheat) |
+| Run my own MIPS program | [MIPS lab](https://spicyfalcon619.github.io/cse3313-ca-guide/#lab) |
+
+## How it is organised
 
 A study guide for CSE 3313 built entirely from Tasmin Sanjida's lecture slides, Content 01 to Content 09. It uses the same navigation as the [CSE 3811 AI guide](https://spicyfalcon619.github.io/cse3811-ai-guide/): a floating top bar with one tab per deck, and a hero band on every page that lists the deck's sub-topics as chips. Each sub-topic is its own page, tagged with the slides it comes from and kept in slide order, so you can read it with the slide deck open beside it. Inside a page the content is a short run of one-idea cards that you step through with Next or the arrow keys, the way you step through slides.
 
@@ -31,6 +57,12 @@ Two extra pages: an [exam cheat sheet](https://spicyfalcon619.github.io/cse3313-
 - Calculators for CPU time, weighted CPI, Amdahl's law, power and array addresses; an encoder and decoder; step-by-step multiplication and division.
 - Amber "slide note" boxes where a slide has a typo or leaves a question unanswered, and teal "beyond the slides" boxes where this guide adds something the slide does not say.
 - "Check yourself" questions with hidden answers, and a per-topic "understood" tick saved in your browser.
+
+![A topic page: one-idea cards you step through](docs/screenshots/lesson.png)
+
+![The MIPS lab: write a program and step through it](docs/screenshots/lab.png)
+
+![Midterms solved question by question](docs/screenshots/midterms.png)
 
 ## Build and test locally
 
@@ -71,6 +103,11 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 
 The [Pages workflow](.github/workflows/pages.yml) runs on manual dispatch. It runs the tests, builds `dist/index.html` and publishes it.
 
+## Related
+
+- [CSE 3811 Artificial Intelligence guide](https://spicyfalcon619.github.io/cse3811-ai-guide/): search, CSP and games with visualisers and solved midterms.
+- [CSE 3421 Software Engineering guide](https://spicyfalcon619.github.io/cse3421-se-guide/): every idea in everyday words, comparisons and the real midterm questions.
+
 ## Author
 
-Ahmad Maruf Hossain ([@SpicyFalcon619](https://github.com/SpicyFalcon619))
+Made by Ahmad Maruf Hossain ([@SpicyFalcon619](https://github.com/SpicyFalcon619)), CSE, United International University.
