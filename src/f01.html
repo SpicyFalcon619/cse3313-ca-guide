@@ -1,0 +1,285 @@
+<article class="page chapter" id="f01" data-num="F1" data-title="Building the Single-Cycle Datapath" data-short="Build the datapath" data-kick="Final" data-lede="The parts inside the processor, what each one does, and how they are wired together until any basic MIPS instruction can run." data-meta="Lecture 9, slides 1–69 · Tasmin Sanjida Final 01, slides 1–7">
+<div class="col">
+<div class="glance">
+  <h2>The whole chapter in five lines</h2>
+  <ul>
+    <li><b>Single-cycle</b> means every instruction finishes in one long clock cycle, set by the slowest instruction (<code>lw</code>).</li>
+    <li>The <b>datapath</b> is the parts (PC, memories, registers, ALU, adders) and the wires that carry data between them.</li>
+    <li>When two instructions need different inputs at the same place, a <b>MUX</b> picks one, and a <b>control signal</b> tells the MUX which.</li>
+    <li>The <b>control unit</b> reads the opcode and sets eight signals. The <b>ALU control</b> also reads the function code.</li>
+    <li>The next PC is PC + 4, or the branch target when <b>Branch AND Zero</b> is 1.</li>
+  </ul>
+</div>
+
+<section class="topic" id="f01-styles" data-title="Three ways to build a processor" data-slides="2–8">
+  <p>The same instructions can run on three kinds of processor. They differ in how the work is spread over clock cycles.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Single-cycle</th><th>Multi-cycle</th><th>Pipelined</th></tr></thead>
+    <tbody>
+      <tr><td><b>One instruction takes</b></td><td>1 long cycle</td><td>Several short cycles</td><td>Several short cycles</td></tr>
+      <tr><td><b>Do instructions overlap?</b></td><td>No</td><td>No</td><td>Yes</td></tr>
+      <tr><td><b>Hardware</b></td><td>A separate unit for each job in the cycle</td><td>One unit can be reused in different cycles</td><td>Each stage has its own hardware, all busy at once</td></tr>
+      <tr><td><b>Good</b></td><td>Simple to design</td><td>Shorter cycles, less hardware</td><td>Highest throughput</td></tr>
+      <tr><td><b>Bad</b></td><td>Fast instructions wait for the slowest</td><td>Still one instruction at a time</td><td>Complex to design and control</td></tr>
+    </tbody>
+  </table>
+  <h3>Everyday picture: doing laundry</h3>
+  <p><b>Single-cycle:</b> every load gets the same long slot, even a load that needs no drying. <b>Multi-cycle:</b> each load uses only the steps it needs, but the next load waits until this one is folded. <b>Pipelined:</b> while one load dries, the next one is already washing.</p>
+  <h3>The same three instructions, multi-cycle and pipelined</h3>
+  <p><b>Multi-cycle:</b> <code>lw</code> starts only after <code>add</code> has finished.</p>
+  <div class="stages" role="img" aria-label="Multi-cycle: add takes cycles 1 to 4, lw 5 to 9, sub 10 to 13">
+    <div class="ln2"><b>add</b><span>IF</span><span>ID</span><span>EX</span><span>WB</span></div>
+    <div class="ln2"><b>lw</b><span class="alt" style="grid-column:6">IF</span><span class="alt">ID</span><span class="alt">EX</span><span class="alt">MEM</span><span class="alt">WB</span></div>
+    <div class="ln2"><b>sub</b><span class="thr" style="grid-column:11">IF</span><span class="thr">ID</span><span class="thr">EX</span><span class="thr">WB</span></div>
+  </div>
+  <p><b>Pipelined:</b> a new instruction starts every cycle. In cycle 3, <code>add</code> executes, <code>lw</code> is decoded and <code>sub</code> is fetched.</p>
+  <div class="stages" role="img" aria-label="Pipelined: add starts in cycle 1, lw in cycle 2, sub in cycle 3">
+    <div class="ln2"><b>add</b><span>IF</span><span>ID</span><span>EX</span><span>MEM</span><span>WB</span></div>
+    <div class="ln2"><b>lw</b><span class="alt" style="grid-column:3">IF</span><span class="alt">ID</span><span class="alt">EX</span><span class="alt">MEM</span><span class="alt">WB</span></div>
+    <div class="ln2"><b>sub</b><span class="thr" style="grid-column:4">IF</span><span class="thr">ID</span><span class="thr">EX</span><span class="thr">MEM</span><span class="thr">WB</span></div>
+  </div>
+  <h3>Why single-cycle needs separate adders</h3>
+  <p>During <code>lw</code> the processor must work out <b>PC + 4</b> and <b>base + offset</b> in the same cycle. One unit cannot do both at once, so there is a dedicated adder for PC + 4 as well as the ALU. A multi-cycle processor can use one ALU for both, in two different cycles.</p>
+  <div class="box key"><b class="lab">What decides the clock cycle</b><p>In a single-cycle processor the cycle must be long enough for the slowest instruction, usually <code>lw</code>, because it uses every stage. That stays true even if the program never runs <code>lw</code>.</p></div>
+</section>
+
+<section class="topic" id="f01-fetch" data-title="Fetching an instruction: PC, instruction memory, adder" data-slides="9–14, 32">
+  <p>Every instruction begins the same way: read it from memory, and get the next address ready.</p>
+  <table class="t">
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>PC</b></td><td>A 32-bit register holding the address of the instruction being fetched.</td></tr>
+      <tr><td><b>Instruction memory</b></td><td>Takes an address and returns the 32-bit instruction stored there.</td></tr>
+      <tr><td><b>Adder</b></td><td>Works out PC + 4, the address of the next instruction in order.</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig" data-dpfig="0">The fetch part. The PC feeds two places at once: instruction memory and the adder.</figure>
+  <h3>With numbers</h3>
+  <ol>
+    <li>PC = 1000, so 1000 goes to instruction memory.</li>
+    <li>Instruction memory returns the instruction stored at 1000.</li>
+    <li>At the same time the adder gives 1000 + 4 = 1004.</li>
+    <li>At the next clock edge the PC becomes 1004. Until then it still holds 1000.</li>
+  </ol>
+  <div class="box key"><b class="lab">Why + 4 and not + 1</b><p>An instruction is 32 bits, which is 4 bytes, and memory gives every <b>byte</b> its own address. So the next instruction is 4 addresses away.</p></div>
+  <div class="box tip"><b class="lab">Two memories</b><p>Real programs keep instructions and data in one main memory. The single-cycle drawing splits it into instruction memory and data memory because <code>lw</code> needs both in the same cycle.</p></div>
+</section>
+
+<section class="topic" id="f01-regs" data-title="The register file" data-slides="16–20">
+  <p>The register file holds the 32 registers. It can read two registers and write one in the same cycle.</p>
+  <table class="t">
+    <thead><tr><th>Port</th><th>Direction</th><th>Size</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Read register 1</td><td>in</td><td>5 bits</td><td>Number of the first register to read</td></tr>
+      <tr><td>Read register 2</td><td>in</td><td>5 bits</td><td>Number of the second register to read</td></tr>
+      <tr><td>Write register</td><td>in</td><td>5 bits</td><td>Number of the register to write</td></tr>
+      <tr><td>Write data</td><td>in</td><td>32 bits</td><td>The value to write</td></tr>
+      <tr><td>Read data 1, Read data 2</td><td>out</td><td>32 bits</td><td>The values that were read</td></tr>
+      <tr><td><b>RegWrite</b></td><td>control</td><td>1 bit</td><td>1 = write, 0 = do not write</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Number or value?</b><p>A register <b>number</b> is 5 bits, because 2<sup>5</sup> = 32 registers. The <b>value</b> inside is 32 bits. <code>$t1</code> is register number 9; it may hold the value 10. Mixing these up is the easiest way to lose marks on a diagram.</p></div>
+  <h3>add $t0, $t1, $t2 with $t1 = 10 and $t2 = 20</h3>
+  <ol>
+    <li>Read register 1 gets 9 and Read register 2 gets 10. Out come the values 10 and 20.</li>
+    <li>The <b>ALU</b>, not the register file, adds them: 30.</li>
+    <li>Write register gets 8 (<code>$t0</code>), Write data gets 30, and RegWrite = 1.</li>
+  </ol>
+  <p>Only <code>$t0</code> changes, from 0 to 30, at the end of the clock cycle.</p>
+</section>
+
+<section class="topic" id="f01-alu" data-title="The ALU and its Zero output" data-slides="21–23">
+  <p>The ALU takes two 32-bit values and does one operation on them. A 4-bit control input says which operation.</p>
+  <table class="t">
+    <thead><tr><th class="n">ALU control</th><th>Operation</th></tr></thead>
+    <tbody>
+      <tr><td class="n">0000</td><td>AND</td></tr><tr><td class="n">0001</td><td>OR</td></tr><tr><td class="n">0010</td><td>add</td></tr>
+      <tr><td class="n">0110</td><td>subtract</td></tr><tr><td class="n">0111</td><td>set less than</td></tr><tr><td class="n">1100</td><td>NOR</td></tr>
+    </tbody>
+  </table>
+  <h3>The Zero output</h3>
+  <p><b>Zero = 1 when the result is 0</b>, otherwise Zero = 0. Read it as a yes or no answer to the question “is the result zero?”</p>
+  <table class="t">
+    <thead><tr><th>Inputs</th><th>Operation</th><th class="n">Result</th><th class="n">Zero</th></tr></thead>
+    <tbody><tr><td>10 and 20</td><td>add</td><td class="n">30</td><td class="n">0</td></tr><tr><td>10 and 10</td><td>subtract</td><td class="n">0</td><td class="n">1</td></tr></tbody>
+  </table>
+  <div class="box key"><b class="lab">What it is for</b><p><code>beq</code> asks whether two registers are equal. The ALU subtracts them: if they are equal the result is 0, so Zero = 1.</p></div>
+</section>
+
+<section class="topic" id="f01-mem" data-title="Data memory" data-slides="24–27, 45–48">
+  <p>Data memory is used by only two of our instructions: <code>lw</code> reads from it and <code>sw</code> writes to it.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th class="n">MemRead</th><th class="n">MemWrite</th></tr></thead>
+    <tbody><tr><td><code>lw</code></td><td class="n">1</td><td class="n">0</td></tr><tr><td><code>sw</code></td><td class="n">0</td><td class="n">1</td></tr><tr><td>everything else</td><td class="n">0</td><td class="n">0</td></tr></tbody>
+  </table>
+  <h3>Loading and storing with $s0 = 2000</h3>
+  <table class="t">
+    <thead><tr><th></th><th><code>lw $t0, 8($s0)</code></th><th><code>sw $t0, 8($s0)</code></th></tr></thead>
+    <tbody>
+      <tr><td>Address (from the ALU)</td><td>2000 + 8 = 2008</td><td>2000 + 8 = 2008</td></tr>
+      <tr><td>Data</td><td>Memory returns 50</td><td><code>$t0</code> = 50 goes to Write data</td></tr>
+      <tr><td>What changes</td><td><code>$t0</code> becomes 50</td><td>Memory[2008] becomes 50</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Address or data?</b><p>2008 says <b>where</b>. 50 is <b>what is there</b>. Keep the two on separate wires in your drawing.</p></div>
+</section>
+
+<section class="topic" id="f01-sx" data-title="Sign extension" data-slides="28–29">
+  <p>The immediate in an I-type instruction is 16 bits, but the ALU works on 32. The sign-extension unit fills the gap without changing the value.</p>
+  <p>The rule: <b>copy the leftmost bit into the 16 new places</b>.</p>
+  <table class="t">
+    <thead><tr><th>Value</th><th>16 bits</th><th>32 bits</th></tr></thead>
+    <tbody>
+      <tr><td>+8</td><td><code>0000 0000 0000 1000</code></td><td><code>0000 0000 0000 0000 0000 0000 0000 1000</code></td></tr>
+      <tr><td>−8</td><td><code>1111 1111 1111 1000</code></td><td><code>1111 1111 1111 1111 1111 1111 1111 1000</code></td></tr>
+    </tbody>
+  </table>
+  <p>+8 stays +8, and −8 stays −8. If −8 were filled with zeros it would turn into 65528.</p>
+</section>
+
+<section class="topic" id="f01-fields" data-title="Five stages, and where each field goes" data-slides="30–34">
+  <p>An instruction moves through up to five stages. They are logical steps, not separate clock cycles: all of them happen inside one cycle.</p>
+  <table class="t">
+    <thead><tr><th>Stage</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td><b>IF</b> Fetch</td><td>Read the instruction from instruction memory</td></tr>
+      <tr><td><b>ID</b> Decode</td><td>Split it into fields and read the registers</td></tr>
+      <tr><td><b>EX</b> Execute</td><td>The ALU calculates a result or an address</td></tr>
+      <tr><td><b>MEM</b> Memory</td><td>Read or write data memory, if needed</td></tr>
+      <tr><td><b>WB</b> Write back</td><td>Put the result in a register, if needed</td></tr>
+    </tbody>
+  </table>
+  <h3>Which bits go where</h3>
+  <table class="t">
+    <thead><tr><th>Bits</th><th>Field</th><th>Goes to</th></tr></thead>
+    <tbody>
+      <tr><td>[31–26]</td><td>opcode</td><td>Control unit</td></tr>
+      <tr><td>[25–21]</td><td>rs</td><td>Read register 1</td></tr>
+      <tr><td>[20–16]</td><td>rt</td><td>Read register 2, and input 0 of the RegDst MUX</td></tr>
+      <tr><td>[15–11]</td><td>rd</td><td>Input 1 of the RegDst MUX</td></tr>
+      <tr><td>[10–6]</td><td>shamt</td><td>Not connected in the basic datapath</td></tr>
+      <tr><td>[5–0]</td><td>funct</td><td>ALU control</td></tr>
+      <tr><td>[15–0]</td><td>immediate</td><td>Sign extend</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><b class="lab">Worth noticing</b><p>The shift amount has <b>no wire</b> in the basic diagram. Any instruction that needs it needs an extra connection, and exam questions like to ask for exactly that.</p></div>
+</section>
+
+<section class="topic" id="f01-mux" data-title="The three MUXes: RegDst, ALUSrc, MemtoReg" data-slides="35–44, 49–52">
+  <p>A multiplexer (MUX) is a switch. It has two inputs and one output, and a 1-bit control signal: 0 passes input 0, and 1 passes input 1. It does no arithmetic.</p>
+  <table class="t">
+    <thead><tr><th>Signal</th><th>The question it answers</th><th>0 picks</th><th>1 picks</th></tr></thead>
+    <tbody>
+      <tr><td><b>RegDst</b></td><td>Which field names the destination register?</td><td>rt [20–16]</td><td>rd [15–11]</td></tr>
+      <tr><td><b>ALUSrc</b></td><td>Where does the second ALU input come from?</td><td>Read data 2</td><td>The extended immediate</td></tr>
+      <tr><td><b>MemtoReg</b></td><td>What is written into the register?</td><td>The ALU result</td><td>The memory output</td></tr>
+    </tbody>
+  </table>
+  <h3>The same MUXes, two instructions</h3>
+  <table class="t">
+    <thead><tr><th></th><th><code>add $t0, $t1, $t2</code></th><th><code>lw $t0, 8($s0)</code></th></tr></thead>
+    <tbody>
+      <tr><td>RegDst</td><td><b>1</b>: destination is rd</td><td><b>0</b>: destination is rt</td></tr>
+      <tr><td>ALUSrc</td><td><b>0</b>: 10 + 20 = 30</td><td><b>1</b>: 2000 + 8 = 2008</td></tr>
+      <tr><td>MemtoReg</td><td><b>0</b>: write 30, the ALU result</td><td><b>1</b>: write 50, from memory</td></tr>
+    </tbody>
+  </table>
+  <figure class="fig" data-dpfig="4">All three MUXes in place. RegDst is on the left, ALUSrc in the middle and MemtoReg on the right.</figure>
+  <div class="box warn"><b class="lab">Trap on the diagram</b><p>The MemtoReg MUX is drawn upside down compared with the others: <b>input 1 (memory) is on top</b> and input 0 (ALU result) is below.</p></div>
+</section>
+
+<section class="topic" id="f01-target" data-title="The branch target address" data-slides="53–57">
+  <p>A branch stores how far away the target is, counted in <b>instructions</b> from PC + 4, not the address itself.</p>
+  <div class="formula">immediate = (target − (PC + 4)) ÷ 4<small>done by the assembler, when it encodes the branch</small></div>
+  <div class="formula">target = (PC + 4) + immediate × 4<small>done by the hardware, when the branch runs</small></div>
+  <h3>beq at address 1000, label at 1016</h3>
+  <ol>
+    <li>PC + 4 = 1004.</li>
+    <li>Distance: 1016 − 1004 = 12 bytes.</li>
+    <li>12 ÷ 4 = <b>3</b> instructions, and 3 is what the immediate field holds.</li>
+    <li>Going back: 1004 + 3 × 4 = 1016.</li>
+  </ol>
+  <div class="memstrip"><div><small>beq</small><b>1000</b></div><div class="cur"><small>PC + 4</small><b>1004</b></div><div><small>1</small><b>1008</b></div><div><small>2</small><b>1012</b></div><div class="cur"><small>3 · label</small><b>1016</b></div></div>
+  <h3>Shift left 2</h3>
+  <p>Moving a binary number two places to the left multiplies it by 4, so the hardware needs only a shifter: <code>0011</code> (3) becomes <code>1100</code> (12). A second adder then adds that to PC + 4.</p>
+  <figure class="fig" data-dpfig="5">New here: the shift-left-2 unit and the branch adder.</figure>
+</section>
+
+<section class="topic" id="f01-decide" data-title="Taking the branch or not" data-slides="58–62">
+  <p>The target is always calculated. Whether it is <b>used</b> depends on two things: is this a branch, and are the registers equal?</p>
+  <div class="formula">take the branch = Branch AND Zero</div>
+  <table class="t">
+    <thead><tr><th class="n">Branch</th><th class="n">Zero</th><th class="n">AND</th><th>Next PC</th></tr></thead>
+    <tbody>
+      <tr><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>PC + 4</td></tr>
+      <tr><td class="n">0</td><td class="n">1</td><td class="n">0</td><td>PC + 4 (not a branch, the result just happened to be 0)</td></tr>
+      <tr><td class="n">1</td><td class="n">0</td><td class="n">0</td><td>PC + 4 (a branch, but not equal)</td></tr>
+      <tr class="tot"><td class="n">1</td><td class="n">1</td><td class="n">1</td><td>branch target</td></tr>
+    </tbody>
+  </table>
+  <h3>Both cases with numbers</h3>
+  <p><b>Equal:</b> 10 − 10 = 0, so Zero = 1 and the AND gives 1. Next PC = 1016.<br><b>Not equal:</b> 10 − 20 = −10, so Zero = 0 and the AND gives 0. Next PC = 1004.</p>
+  <figure class="fig" data-dpfig="6">New here: the AND gate and the next-PC MUX.</figure>
+</section>
+
+<section class="topic" id="f01-control" data-title="The main control unit and its eight signals" data-slides="63–64">
+  <p>The control unit reads one thing, the 6-bit opcode, and sets every signal from it.</p>
+  <table class="t">
+    <thead><tr><th>Signal</th><th>When it is 0</th><th>When it is 1</th></tr></thead>
+    <tbody>
+      <tr><td><b>RegDst</b></td><td>Destination is rt</td><td>Destination is rd</td></tr>
+      <tr><td><b>Branch</b></td><td>Not a branch</td><td>A conditional branch</td></tr>
+      <tr><td><b>MemRead</b></td><td>Memory is not read</td><td>Memory is read</td></tr>
+      <tr><td><b>MemtoReg</b></td><td>Write the ALU result</td><td>Write the memory output</td></tr>
+      <tr><td><b>MemWrite</b></td><td>Memory is not written</td><td>Memory is written</td></tr>
+      <tr><td><b>ALUSrc</b></td><td>Second input is a register</td><td>Second input is the immediate</td></tr>
+      <tr><td><b>RegWrite</b></td><td>No register is written</td><td>A register is written</td></tr>
+      <tr><td><b>ALUOp</b></td><td colspan="2">2 bits, sent to the ALU control unit</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">What X means</b><p>X is <b>don’t care</b>: 0 or 1 would both be fine. If RegWrite = 0, nothing is written to a register, so it does not matter which destination (RegDst) or which value (MemtoReg) is picked. Write X for both.</p></div>
+  <div class="box warn"><b class="lab">Never write X for these</b><p><b>RegWrite, MemWrite, MemRead</b> and <b>Branch</b> must be a real 0 or 1. A careless 1 there would change a register, change memory or send the PC to the wrong place.</p></div>
+</section>
+
+<section class="topic" id="f01-aluctl" data-title="ALU control: ALUOp and the function code" data-slides="65–67">
+  <p>All R-type instructions share opcode 0, so the opcode alone cannot say “add” or “sub”. The ALU control unit settles it using two inputs: ALUOp and the function code.</p>
+  <table class="t">
+    <thead><tr><th class="n">ALUOp</th><th>Meaning</th><th>Used by</th></tr></thead>
+    <tbody><tr><td class="n">00</td><td>Add</td><td><code>lw</code>, <code>sw</code></td></tr><tr><td class="n">01</td><td>Subtract</td><td><code>beq</code></td></tr><tr><td class="n">10</td><td>Look at the function code</td><td>R-type</td></tr></tbody>
+  </table>
+  <h3>The full table</h3>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th class="n">ALUOp</th><th class="n">funct</th><th>Operation</th><th class="n">ALU control</th></tr></thead>
+    <tbody>
+      <tr><td><code>lw</code>, <code>sw</code></td><td class="n">00</td><td class="n">XXXXXX</td><td>ADD</td><td class="n">0010</td></tr>
+      <tr><td><code>beq</code></td><td class="n">01</td><td class="n">XXXXXX</td><td>SUB</td><td class="n">0110</td></tr>
+      <tr><td><code>add</code></td><td class="n">10</td><td class="n">100000</td><td>ADD</td><td class="n">0010</td></tr>
+      <tr><td><code>sub</code></td><td class="n">10</td><td class="n">100010</td><td>SUB</td><td class="n">0110</td></tr>
+      <tr><td><code>and</code></td><td class="n">10</td><td class="n">100100</td><td>AND</td><td class="n">0000</td></tr>
+      <tr><td><code>or</code></td><td class="n">10</td><td class="n">100101</td><td>OR</td><td class="n">0001</td></tr>
+      <tr><td><code>slt</code></td><td class="n">10</td><td class="n">101010</td><td>SLT</td><td class="n">0111</td></tr>
+      <tr><td><code>nor</code></td><td class="n">10</td><td class="n">100111</td><td>NOR</td><td class="n">1100</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Two signals, easy to confuse</b><p><b>ALUOp</b> is 2 bits and comes from the main control unit. The <b>ALU operation</b> is 4 bits and comes from the ALU control unit. On the worked diagrams, both teachers write the operation as a word, such as ADD or SUB.</p></div>
+</section>
+
+<section class="topic" id="f01-whole" data-title="The complete datapath, piece by piece" data-slides="68–69">
+  <p>This is the full diagram from the lecture, the assignment sheet and the exam. Add one piece at a time and check that you know why each one is there.</p>
+  <div data-tool="dpbuild"></div>
+  <h3>How to remember the drawing</h3>
+  <p>Read it from left to right: <b>PC → instruction memory → registers → ALU → data memory → back to the registers</b>. The top strip only works out the next PC. The blue lines carry control signals, and the black lines carry data.</p>
+  <div class="box tip"><b class="lab">Count them</b><p>Fifteen parts: PC, instruction memory, PC + 4 adder, register file, ALU, data memory, sign extend, four MUXes, shift left 2, branch adder, AND gate and main control. The ALU control unit makes sixteen.</p></div>
+</section>
+
+<section class="topic" id="f01-check" data-title="Check yourself" data-slides="whole chapter">
+  <details class="check"><summary>1. Why is the clock cycle of a single-cycle processor long?</summary><div class="ans"><p>Every instruction must finish in one cycle, so the cycle has to fit the slowest one, usually <code>lw</code>.</p></div></details>
+  <details class="check"><summary>2. Why are there separate adders when there is already an ALU?</summary><div class="ans"><p>PC + 4, the branch target and the ALU’s own calculation all happen in the same cycle. One unit cannot do several jobs at once.</p></div></details>
+  <details class="check"><summary>3. Why is a register number 5 bits but its value 32 bits?</summary><div class="ans"><p>Five bits are enough to name one of 32 registers. The value stored in the register is a full 32-bit word.</p></div></details>
+  <details class="check"><summary>4. Which MUX input does RegDst = 0 select, and which instructions use it?</summary><div class="ans"><p>rt, bits [20–16]. I-type instructions that write a register use it: <code>lw</code>, <code>addi</code>, <code>andi</code>, <code>ori</code>.</p></div></details>
+  <details class="check"><summary>5. A beq at address 2000 jumps to 2040. What is in the immediate field?</summary><div class="ans"><p>(2040 − 2004) ÷ 4 = 36 ÷ 4 = <b>9</b>.</p></div></details>
+  <details class="check"><summary>6. The ALU result is 0 for an and instruction. Is a branch taken?</summary><div class="ans"><p>No. Zero = 1 but Branch = 0, so the AND gate gives 0.</p></div></details>
+  <details class="check"><summary>7. Which inputs does the ALU control unit need for sub?</summary><div class="ans"><p>ALUOp = 10 and the function code 100010. It outputs 0110, subtract.</p></div></details>
+</section>
+</div>
+</article>

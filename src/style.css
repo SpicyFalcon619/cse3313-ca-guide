@@ -294,7 +294,7 @@ pre.code .lbl { color: var(--hl); font-weight: 700; }
 /* tools */
 .tool { margin: 20px 0; border: 1px solid var(--hl); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); overflow: hidden; }
 .tool > header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--hl); color: #fff; font: 700 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-:root[data-theme="dark"] .tool > header { color: var(--on-hl); }
+:root[data-theme="black"] .tool > header, :root[data-theme="dark"] .tool > header { color: var(--on-hl); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tool > header { color: var(--on-hl); } }
 .tool > div { padding: 16px 18px 14px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
@@ -415,3 +415,45 @@ pre.code, pre.code .ln, .formula, .tool input, .field input, .runbar input, text
 .mk { font: 700 12px/1 var(--mono); color: var(--muted); letter-spacing: .02em; }
 details.check summary .mk { margin-left: auto; padding-left: 12px; white-space: nowrap; }
 .fnote { font-size: 14px; color: var(--muted); }
+
+/* ---------- the single-cycle datapath ---------- */
+.topic-page:has(.dp) > .col { max-width: 1200px; }
+.dpwrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); }
+svg.dp { display: block; width: 100%; min-width: 900px; height: auto; }
+.dp text { font: 11.5px var(--body); fill: var(--ink); text-anchor: middle; }
+.dp text.l { text-anchor: start; } .dp text.r { text-anchor: end; }
+.dp text.b { font-weight: 700; font-size: 12.5px; } .dp text.b2 { font-weight: 700; font-size: 10.5px; } .dp text.b3 { font-weight: 700; font-size: 8px; }
+.dp text.ct, .dp text.cn { fill: var(--dpc); } .dp text.cn.x { opacity: .5; } .dp .cv { font-weight: 700; }
+.dp text.s { font: 700 11px var(--mono); } .dp text.sm, .dp text.mx { font-size: 9px; fill: var(--muted); }
+.dp { --dpc: #2B6CB0; --dpn: #B3245E; --f1: #F6E7B4; --f2: #DCE9F5; --f3: #DFEEDB; --f4: #F6E0D2; --f5: #F5DDE0; --f6: #E6DDF2; --f7: #D6EDE7; --f8: #F8E6CF; --f9: #E2EEF9; }
+:root[data-theme="dark"] .dp, :root[data-theme="black"] .dp { --dpc: #8DBDF0; --dpn: #F58CB4; --f1: #473D1B; --f2: #22364A; --f3: #26402A; --f4: #4A3226; --f5: #4A2A31; --f6: #382D4C; --f7: #1E433B; --f8: #4A3820; --f9: #213448; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="black"]) .dp { --dpc: #8DBDF0; --dpn: #F58CB4; --f1: #473D1B; --f2: #22364A; --f3: #26402A; --f4: #4A3226; --f5: #4A2A31; --f6: #382D4C; --f7: #1E433B; --f8: #4A3820; --f9: #213448; } }
+.dp .bx { fill: var(--tint); stroke: var(--ink); stroke-width: 1.4; }
+.dp .f1 { fill: var(--f1); } .dp .f2 { fill: var(--f2); } .dp .f3 { fill: var(--f3); } .dp .f4 { fill: var(--f4); } .dp .f5 { fill: var(--f5); } .dp .f6 { fill: var(--f6); } .dp .f7 { fill: var(--f7); } .dp .f8 { fill: var(--f8); } .dp .f9 { fill: var(--f9); stroke: var(--dpc); }
+.dp .w { fill: none; stroke: var(--ink); stroke-width: 1.4; } .dp .w.c { stroke: var(--dpc); } .dp .w.thick { stroke-width: 2.6; }
+.dp .w.on { stroke-width: 2.4; } .dp .w.cur { stroke: var(--hl); stroke-width: 4; } .dp .w.c.cur { stroke: var(--dpc); stroke-width: 3.6; } .dp .w.off { opacity: .2; }
+.dp .dot { fill: var(--ink); }
+.dp .dim { opacity: .28; }
+.dp .newp .bx { stroke: var(--hl); stroke-width: 3; }
+.dp .nw { fill: none; stroke: var(--dpn); stroke-width: 2.4; } .dp .nw.nd { stroke-dasharray: 4 3; stroke-width: 1.8; }
+.dp .nb { fill: var(--surface); stroke: var(--dpn); stroke-width: 2; }
+.dp .ex text { fill: var(--dpn); }
+.dp .tag rect { fill: var(--surface); stroke: var(--line); } .dp .tag text { font: 700 11px var(--mono); fill: var(--ink); }
+.dp .tag.now rect { fill: var(--hl-bg); stroke: var(--hl); } .dp .tag.n rect { stroke: var(--dpn); } .dp .tag.n text { fill: var(--dpn); }
+.dppick, .dpsteps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dppick button, .dpsteps button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 14px; }
+.dppick button { font: 500 13.5px var(--mono); }
+.dpsteps button { display: inline-flex; align-items: center; gap: 7px; } .dpsteps i { font: 700 11px/1 var(--mono); color: var(--hl); }
+.dppick button[aria-pressed="true"], .dpsteps button[aria-pressed="true"] { background: var(--hl-bg); border-color: var(--hl); font-weight: 700; }
+.dpgiven { margin: 0 0 12px; } .dpgiven code { font-size: 16px; font-weight: 700; } .dpgiven span { color: var(--muted); margin-left: 8px; }
+.card .dpnote { max-width: none; min-height: 58px; margin: 14px 0 6px; }
+.dpnav { display: flex; justify-content: space-between; margin-bottom: 10px; } .dpnav .btn[disabled] { opacity: .4; cursor: default; }
+.dpout h4 { font-size: 18px; margin: 14px 0 10px; }
+.sigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.sigs div { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--bg); } .sigs small { display: block; font: 500 11.5px/1.2 var(--mono); color: var(--muted); margin-bottom: 4px; } .sigs b { font: 700 18px/1.1 var(--mono); }
+.sigs .one { border-color: var(--hl); background: var(--hl-bg); } .sigs .x b { color: var(--muted); } .sigs .n { border-color: var(--bad); background: var(--bad-bg); }
+.stages { display: grid; gap: 4px; margin: 14px 0; overflow-x: auto; } .stages .ln2 { display: grid; grid-template-columns: 54px repeat(15, minmax(34px, 1fr)); gap: 3px; align-items: center; font: 500 12px/1 var(--mono); min-width: 640px; }
+.stages .ln2 span { padding: 9px 2px; text-align: center; background: var(--hl-bg); border-radius: 4px; } .stages .ln2 b { font-weight: 700; } .stages .ln2 .alt { background: var(--warn-bg); } .stages .ln2 .thr { background: var(--tip-bg); }
+
+.groups { justify-content: space-between; }
+@media (min-width: 1000px) and (max-width: 1240px) { .groups { padding: 0 2px; } .groups a { padding: 7px 6px; font-size: 13.5px; } .prog i { display: none; } }

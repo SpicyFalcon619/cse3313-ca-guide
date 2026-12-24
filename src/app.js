@@ -44,7 +44,7 @@
     sections.forEach(function (sec, i) {
       var page = document.createElement('article');
       page.className = 'page topic-page'; page.id = sec.id; page.hidden = false;
-      var num = (ci + 1) + '.' + (i + 1);
+      var num = (/^F/.test(ch.dataset.num) ? ch.dataset.num : ci + 1) + '.' + (i + 1);
       page.dataset.deck = ch.id; page.dataset.num = num; page.dataset.title = sec.dataset.title; page.dataset.slides = sec.dataset.slides;
       var kids = [].slice.call(sec.children);
       var lede = '', first = kids[0];
@@ -74,15 +74,18 @@
     return '<figure class="plate"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(caption) + '">' + g + '</svg><figcaption><b>Plate ' + plateNo + '.</b> ' + esc(caption) + '</figcaption></figure>';
   }
 
-  /* the top bar shows seven tabs; the decks inside a group are switched from the hero band */
+  /* the top bar shows one tab per group; the decks inside a group are switched from the hero band */
   var GROUPS = [
+    { id: 'final', name: 'Final', decks: ['f01', 'f02', 'f03'] },
     { id: 'basics', name: 'Basics', decks: ['c01', 'c02'] },
     { id: 'performance', name: 'Performance', decks: ['c03', 'c04'] },
     { id: 'mips', name: 'MIPS', decks: ['c05', 'c06', 'c07', 'c08'] },
     { id: 'arithmetic', name: 'Arithmetic', decks: ['c09'] },
-    { id: 'exams', name: 'Exams', decks: ['c10', 'c11'] }
+    { id: 'exams', name: 'Midterms', decks: ['c10', 'c11'] }
   ];
   function groupOf(deckId) { return GROUPS.filter(function (g) { return g.decks.indexOf(deckId) > -1; })[0]; }
+  function isFinal(c) { return /^F/.test(c.dataset.num); }
+  function deckName(c) { return c.dataset.exam || isFinal(c) ? c.dataset.short : 'Content ' + c.dataset.num; }
   function deckRow(deck) {
     var g = groupOf(deck.id); if (!g || g.decks.length < 2) return '';
     return '<nav class="chips deckrow" aria-label="Decks in ' + g.name + '"><span class="lead">' + g.name + '</span>' + g.decks.map(function (id) {
@@ -92,7 +95,7 @@
   }
   function chipsHtml(deck, curId) {
     var d = done();
-    return deckRow(deck) + '<nav class="chips" aria-label="Sub-topics of Content ' + deck.dataset.num + '"><a class="ov" href="#' + deck.id + '"' + (curId === deck.id ? ' aria-current="page"' : '') + '><span class="n">00</span>Overview</a>' +
+    return deckRow(deck) + '<nav class="chips" aria-label="Sub-topics of ' + esc(deckName(deck)) + '"><a class="ov" href="#' + deck.id + '"' + (curId === deck.id ? ' aria-current="page"' : '') + '><span class="n">00</span>Overview</a>' +
       deck._topics.map(function (t) { return '<a href="#' + t.id + '" data-p="' + t.id + '"' + (t.id === curId ? ' aria-current="page"' : '') + (d[t.id] ? ' class="done"' : '') + '><span class="n">' + t.dataset.num + '</span>' + esc(t.dataset.title) + '<span class="ok" aria-hidden="true"></span></a>'; }).join('') + '</nav>';
   }
 
@@ -106,7 +109,7 @@
 
   function deckItems(curId) {
     var d = done();
-    return chapters.filter(function (c) { return !c.dataset.exam; }).map(function (c) {
+    return chapters.filter(function (c) { return !c.dataset.exam && !isFinal(c); }).map(function (c) {
       var n = c._topics.filter(function (t) { return d[t.id]; }).length;
       return { id: c.id, mark: c.dataset.num, label: c.dataset.short, state: n === c._topics.length ? 'done' : n ? 'part' : '', cur: c.id === curId };
     });
@@ -117,11 +120,11 @@
   /* home and the tool pages */
   var homeEl = $('#home');
   addHero(homeEl, {
-    num: '00', kick: '<b>CSE 3313</b> · Computer Architecture', title: 'Nine decks, one at a time',
-    lede: 'This guide follows Tasmin Sanjida’s slides, Content 01 to 09, in the order she taught them. Every deck is split into short topics, and every topic into one-idea cards you step through, the way you step through the slides.',
-    meta: chapters.filter(function (c) { return !c.dataset.exam; }).length + ' decks · ' + chapters.reduce(function (n, c) { return n + (c.dataset.exam ? 0 : c._topics.length); }, 0) + ' topics · worked examples you can run · past exams solved',
-    acts: '<a class="hbtn cream" href="#c01">Start with Content 01</a><a class="hbtn" href="#c10">Exam practice</a><a class="hbtn" href="#commands">MIPS commands</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
-    plate: plateSvg(deckItems(), 'The course as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.', '00')
+    num: '00', kick: '<b>CSE 3313</b> · Computer Architecture', title: 'Midterm done, final next',
+    lede: 'The final part starts with the single-cycle datapath: build it piece by piece, run every instruction on it, then solve the past final questions. The nine midterm decks are still here, in slide order.',
+    meta: chapters.filter(isFinal).reduce(function (n, c) { return n + c._topics.length; }, 0) + ' final topics so far · ' + chapters.reduce(function (n, c) { return n + (c.dataset.exam || isFinal(c) ? 0 : c._topics.length); }, 0) + ' midterm topics · past exams solved',
+    acts: '<a class="hbtn cream" href="#f01">Start the final part</a><a class="hbtn" href="#f03">Past final questions</a><a class="hbtn" href="#c01">Midterm, from Content 01</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
+    plate: plateSvg(deckItems(), 'The midterm half as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.', '00')
   });
   ['commands', 'cheat', 'lab'].forEach(function (id) {
     var p = $('#' + id), h = $('header.c-head', p), t = h ? $('h1', h).textContent : p.dataset.name, l = h ? $('.lede', h).textContent : '';
@@ -134,7 +137,7 @@
     var col = ch.querySelector(':scope > .col');
     ch.classList.add('page');
     var sections = ch._topics;
-    var toc = document.createElement('nav'); toc.className = 'contents'; toc.setAttribute('aria-label', 'Topics in Content ' + ch.dataset.num);
+    var toc = document.createElement('nav'); toc.className = 'contents'; toc.setAttribute('aria-label', 'Topics in ' + deckName(ch));
     toc.innerHTML = '<h2>In this deck, in slide order</h2><ol>' + sections.map(function (t) {
       return '<li><a href="#' + t.id + '" data-p="' + t.id + '"><span class="cn">' + t.dataset.num + '</span><span>' + esc(t.dataset.title) + '</span><span class="cs">' + (/^\d/.test(t.dataset.slides) ? 'slides ' : '') + esc(t.dataset.slides) + '</span></a></li>';
     }).join('') + '</ol>';
@@ -156,7 +159,7 @@
     var hasTry = cards.some(function (c) { return c.els.some(function (e) { return e.matches('pre[data-run], .tool, [data-tool]') || e.querySelector('pre[data-run], [data-tool]'); }); });
     addHero(page, {
       num: page.dataset.num, kick: '<b>' + esc(ch.dataset.short) + '</b> · ' + esc(slides), title: page.dataset.title, lede: page.dataset.lede,
-      meta: (ch.dataset.exam ? ch.dataset.short : 'Content ' + ch.dataset.num) + ' · ' + n + (n === 1 ? ' card' : ' cards') + ' · about ' + page.dataset.min + ' min',
+      meta: deckName(ch) + ' · ' + n + (n === 1 ? ' card' : ' cards') + ' · about ' + page.dataset.min + ' min',
       acts: (hasTry ? '<button type="button" class="hbtn cream" data-try>Try it</button>' : '') + '<button type="button" class="hbtn" data-done="' + page.id + '" data-hero-done></button>',
       chips: chipsHtml(ch, page.id)
     });
@@ -181,28 +184,28 @@
 
   /* ordering for the bottom pager */
   var order = [];
-  chapters.forEach(function (c) { order.push(c); c._topics.forEach(function (t) { order.push(t); }); });
+  chapters.filter(isFinal).concat(chapters.filter(function (c) { return !isFinal(c); })).forEach(function (c) { order.push(c); c._topics.forEach(function (t) { order.push(t); }); });
   order.forEach(function (p, i) {
     var prev = order[i - 1], next = order[i + 1];
-    function label(pg) { return pg.classList.contains('topic-page') ? pg.dataset.num + ' · ' + pg.dataset.title : (pg.dataset.exam ? pg.dataset.short : 'Content ' + pg.dataset.num) + ' · overview'; }
+    function label(pg) { return pg.classList.contains('topic-page') ? pg.dataset.num + ' · ' + pg.dataset.title : deckName(pg) + ' · overview'; }
     var pg = document.createElement('nav'); pg.className = 'pager'; pg.setAttribute('aria-label', 'Previous and next');
-    pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>← Previous</span><b>' + esc(label(prev)) + '</b></a>' : '<a href="#home"><span>← Back to</span><b>All nine decks</b></a>') +
+    pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>← Previous</span><b>' + esc(label(prev)) + '</b></a>' : '<a href="#home"><span>← Back to</span><b>Start page</b></a>') +
       (next ? '<a class="nx" href="#' + next.id + '"><span>Next →</span><b>' + esc(label(next)) + '</b></a>' : '<a class="nx" href="#cheat"><span>Next →</span><b>Exam cheat sheet</b></a>');
     var host = p.classList.contains('topic-page') ? $('.col', p) : p.querySelector(':scope > .col');
     host.appendChild(pg);
   });
 
   /* home deck cards */
-  var grid = $('#deckGrid');
-  if (grid) grid.innerHTML = chapters.map(function (ch) {
+  function deckCard(ch) {
     return '<a class="deck" href="#' + ch.id + '"><span class="dn">' + ch.dataset.num + '</span><h3>' + esc(ch.dataset.title) + '</h3><span class="meta">' + esc(ch.dataset.meta) + '</span><ul>' + ch._topics.map(function (t) { return '<li>' + esc(t.dataset.title) + '</li>'; }).join('') + '</ul><span class="bar"><i><b data-bar="' + ch.id + '"></b></i><span data-barn="' + ch.id + '"></span></span></a>';
-  }).join('');
+  }
+  $('#finalGrid').innerHTML = chapters.filter(isFinal).map(deckCard).join('');
+  $('#deckGrid').innerHTML = chapters.filter(function (c) { return !isFinal(c); }).map(deckCard).join('');
 
   /* top navigation */
   var groups = $('#groups');
   groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + GROUPS.map(function (g) {
-    var nums = g.id === 'exams' ? '' : g.decks.length > 1 ? g.decks[0].slice(1) + '\u2013' + g.decks[g.decks.length - 1].slice(1) : g.decks[0].slice(1);
-    return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '">' + (nums ? '<span class="ct">' + nums + '</span>' : '') + g.name + '</a>';
+    return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '">' + g.name + '</a>';
   }).join('') + '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
 
   /* ================= 3. progress ================= */

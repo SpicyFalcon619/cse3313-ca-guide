@@ -1,0 +1,181 @@
+<article class="page chapter" id="f02" data-num="F2" data-title="Running Instructions on the Datapath" data-short="Trace instructions" data-kick="Final" data-lede="Take one instruction at a time, follow it through the diagram, and write down the control signals." data-meta="Lecture 9, slides 70–102 · Tasmin Sanjida Final 01, slides 8–21">
+<div class="col">
+<div class="glance">
+  <h2>The whole chapter in five lines</h2>
+  <ul>
+    <li><b>R-type</b> (<code>add, sub, and, or, nor</code>) all light up the same path. Only the ALU operation changes.</li>
+    <li><b>lw</b> uses every stage. <b>sw</b> stops at memory and writes no register.</li>
+    <li><b>beq</b> subtracts, then uses Zero to choose the next PC. <b>bne</b> needs one small addition.</li>
+    <li><b>addi</b> works as it is. <b>andi</b> and <b>ori</b> need zero extension.</li>
+    <li><b>j</b> needs its own path: 26 bits, two zeros on the right, four bits of PC + 4 on the left.</li>
+  </ul>
+</div>
+
+<section class="topic" id="f02-method" data-title="How to trace any instruction on paper" data-slides="method">
+  <p>Exam and assignment questions hand you the blank diagram. The same six questions, in the same order, work every time.</p>
+  <table class="t">
+    <thead><tr><th>Ask</th><th>Then decide</th></tr></thead>
+    <tbody>
+      <tr><td>1. Which registers are <b>read</b>?</td><td>Trace rs to Read register 1, and rt to Read register 2 if it is a source</td></tr>
+      <tr><td>2. Is a register <b>written</b>? Which field names it?</td><td>RegWrite, then RegDst (rd = 1, rt = 0). If nothing is written: RegWrite = 0 and RegDst = X</td></tr>
+      <tr><td>3. What are the <b>two ALU inputs</b>, and the operation?</td><td>ALUSrc and the ALU operation</td></tr>
+      <tr><td>4. Is <b>memory</b> used?</td><td>MemRead and MemWrite</td></tr>
+      <tr><td>5. What value is <b>written back</b>?</td><td>MemtoReg, or X if nothing is written</td></tr>
+      <tr><td>6. What is the <b>next PC</b>?</td><td>Branch, and Jump if the diagram has it</td></tr>
+    </tbody>
+  </table>
+  <h3>Then draw it</h3>
+  <ol>
+    <li>Darken only the wires that are used. Leave the others alone.</li>
+    <li>Write each control value beside its wire, including the 0s and the Xs.</li>
+    <li>Write the ALU operation beside ALU control, as a word.</li>
+    <li>If the diagram cannot do the job, add the smallest part that can, usually a shifter, a MUX and one new control signal.</li>
+  </ol>
+  <div class="box tip"><b class="lab">Exam habit</b><p>PC → instruction memory and PC → adder are used by every instruction, so draw them first. It gets you started while you think.</p></div>
+</section>
+
+<section class="topic" id="f02-add" data-title="R-type: add" data-slides="70–80">
+  <p><code>add $t0, $t1, $t2</code> with $t1 = 10, $t2 = 20 and PC = 1000. The result should be $t0 = 30 and the next PC 1004.</p>
+  <div class="bits r2" style="grid-template-columns: 6fr 5fr 5fr 5fr 5fr 6fr"><div><small>op</small><b>000000</b></div><div><small>rs · $t1</small><b>01001</b></div><div><small>rt · $t2</small><b>01010</b></div><div><small>rd · $t0</small><b>01000</b></div><div><small>shamt</small><b>00000</b></div><div><small>funct</small><b>100000</b></div></div>
+  <div data-tool="datapath" data-list="add" data-start="0" data-name="add, one stage at a time"></div>
+  <div class="box key"><b class="lab">Memory stage for add</b><p>The ALU result is wired to the memory address, so 30 does arrive there. Nothing happens, because MemRead = 0 and MemWrite = 0.</p></div>
+</section>
+
+<section class="topic" id="f02-rtype" data-title="and, or, nor, sub: what changes?" data-slides="81–87">
+  <p>Almost nothing changes. These use the same wires and the same eight signals as <code>add</code>. Only the function code, and so the ALU operation, is different.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th class="n">funct</th><th>ALU operation</th><th class="n">Result (10, 20)</th><th class="n">Zero</th></tr></thead>
+    <tbody>
+      <tr><td><code>add</code></td><td class="n">100000</td><td>ADD</td><td class="n">30</td><td class="n">0</td></tr>
+      <tr><td><code>sub</code></td><td class="n">100010</td><td>SUB</td><td class="n">−10</td><td class="n">0</td></tr>
+      <tr><td><code>and</code></td><td class="n">100100</td><td>AND</td><td class="n">0</td><td class="n">1</td></tr>
+      <tr><td><code>or</code></td><td class="n">100101</td><td>OR</td><td class="n">30</td><td class="n">0</td></tr>
+      <tr><td><code>nor</code></td><td class="n">100111</td><td>NOR</td><td class="n">−31</td><td class="n">0</td></tr>
+    </tbody>
+  </table>
+  <h3>The bit work</h3>
+  <p>10 is <code>01010</code> and 20 is <code>10100</code>. They share no 1s, so AND gives <code>00000</code> and OR gives <code>11110</code> = 30. NOR flips all 32 bits of 30, which gives −31.</p>
+  <div data-tool="datapath" data-list="sub,and,or,nor" data-name="Compare the R-type instructions"></div>
+  <div class="box warn"><b class="lab">A favourite trap</b><p><code>and</code> gives 0 here, so Zero = 1. The PC still goes to PC + 4, because Branch = 0.</p></div>
+</section>
+
+<section class="topic" id="f02-sw" data-title="sw: store a word" data-slides="88–89">
+  <p><code>sw $t0, 8($s0)</code> with $s0 = 2000 and $t0 = 50. It should put 50 at address 2008 and change no register.</p>
+  <div class="bits" style="grid-template-columns: 6fr 5fr 5fr 16fr"><div><small>op · 43</small><b>101011</b></div><div><small>rs · $s0</small><b>10000</b></div><div><small>rt · $t0</small><b>01000</b></div><div><small>offset · 8</small><b>0000 0000 0000 1000</b></div></div>
+  <div data-tool="datapath" data-list="sw" data-start="0" data-name="sw, one stage at a time"></div>
+  <h3>Compared with add</h3>
+  <ul>
+    <li>The second ALU input is the immediate, so ALUSrc = 1.</li>
+    <li>The ALU result is an <b>address</b>, not an answer.</li>
+    <li>rt is <b>read</b>, not written. Its value goes along the bottom wire to Write data.</li>
+    <li>No register is written: RegWrite = 0, so RegDst = X and MemtoReg = X.</li>
+  </ul>
+</section>
+
+<section class="topic" id="f02-lw" data-title="lw: load a word" data-slides="90–91">
+  <p><code>lw $t0, 8($s0)</code> with $s0 = 2000 and 50 stored at address 2008. It should put 50 in $t0.</p>
+  <div class="bits" style="grid-template-columns: 6fr 5fr 5fr 16fr"><div><small>op · 35</small><b>100011</b></div><div><small>rs · $s0</small><b>10000</b></div><div><small>rt · $t0</small><b>01000</b></div><div><small>offset · 8</small><b>0000 0000 0000 1000</b></div></div>
+  <div data-tool="datapath" data-list="lw" data-start="0" data-name="lw, one stage at a time"></div>
+  <h3>lw and sw side by side</h3>
+  <table class="t">
+    <thead><tr><th>Signal</th><th class="n">lw</th><th class="n">sw</th><th>Why they differ</th></tr></thead>
+    <tbody>
+      <tr><td>ALUSrc</td><td class="n">1</td><td class="n">1</td><td>Same: base + offset</td></tr>
+      <tr><td>MemRead</td><td class="n">1</td><td class="n">0</td><td>lw reads memory</td></tr>
+      <tr><td>MemWrite</td><td class="n">0</td><td class="n">1</td><td>sw writes memory</td></tr>
+      <tr><td>RegWrite</td><td class="n">1</td><td class="n">0</td><td>lw fills a register</td></tr>
+      <tr><td>RegDst</td><td class="n">0</td><td class="n">X</td><td>lw writes rt</td></tr>
+      <tr><td>MemtoReg</td><td class="n">1</td><td class="n">X</td><td>The value comes from memory</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><b class="lab">Slide note</b><p>Tasmin Sanjida’s slide 15 calls the signal “MemtoRead”. On the diagram it is <b>MemRead</b>. Her slides also list only the signals that matter for each instruction; in an answer, write all eight.</p></div>
+</section>
+
+<section class="topic" id="f02-beq" data-title="beq: branch if equal" data-slides="92">
+  <p><code>beq $t1, $t2, LABEL</code> at address 1000, with LABEL at 1016. The immediate field holds 3.</p>
+  <div data-tool="datapath" data-list="beq,beqno" data-start="0" data-name="beq, equal and not equal"></div>
+  <h3>What to notice</h3>
+  <ul>
+    <li>The ALU <b>subtracts</b>, only to find out whether the result is 0. The result itself goes nowhere.</li>
+    <li>The immediate goes <b>up</b> to the shifter, not across to the ALU. That is why ALUSrc = 0.</li>
+    <li>No register or memory is written: RegWrite = 0, MemWrite = 0, RegDst = X, MemtoReg = X.</li>
+  </ul>
+  <div class="box warn"><b class="lab">Slide note</b><p>Tasmin Sanjida’s slide 17 encodes <code>beq $s0, $s1, 2000</code> with $s1 in rs, $s0 in rt and 500 in the last field. In written order $s0 goes in rs; swapping them does not change the result, because the test is only “equal or not”. And 500 = 2000 ÷ 4 is right only if 2000 means a <b>distance in bytes from PC + 4</b>. If 2000 is the target <b>address</b>, use (2000 − (PC + 4)) ÷ 4.</p></div>
+</section>
+
+<section class="topic" id="f02-bne" data-title="bne: one small change" data-slides="93">
+  <p><code>bne</code> does the same subtraction as <code>beq</code> but branches when Zero is <b>0</b>. The basic datapath can only branch when Zero is 1, so it needs new hardware.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th class="n">Branch</th><th class="n">BranchNE</th><th>Sent to the AND gate</th></tr></thead>
+    <tbody><tr><td><code>beq</code></td><td class="n">1</td><td class="n">0</td><td>Zero</td></tr><tr><td><code>bne</code></td><td class="n">1</td><td class="n">1</td><td>NOT Zero</td></tr><tr><td>not a branch</td><td class="n">0</td><td class="n">X</td><td>does not matter</td></tr></tbody>
+  </table>
+  <p><b>Added:</b> a NOT gate, a MUX (input 0 = Zero, input 1 = NOT Zero) and one control signal, BranchNE.</p>
+  <div data-tool="datapath" data-list="bne" data-name="bne with $t1 = 10 and $t2 = 20"></div>
+</section>
+
+<section class="topic" id="f02-imm" data-title="addi, andi, ori: two kinds of extension" data-slides="94–99">
+  <p><code>addi</code> runs on the datapath exactly as it is. <code>andi</code> and <code>ori</code> do not, because they need their immediate extended differently.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Sign extension</th><th>Zero extension</th></tr></thead>
+    <tbody>
+      <tr><td><b>New 16 bits</b></td><td>Copies of the leftmost bit</td><td>Always 0</td></tr>
+      <tr><td><b>Used by</b></td><td><code>addi, lw, sw, beq</code></td><td><code>andi, ori</code></td></tr>
+      <tr><td><b>0xFFF0 becomes</b></td><td>0xFFFFFFF0 = −16</td><td>0x0000FFF0 = 65520</td></tr>
+      <tr><td><b>0x0014 becomes</b></td><td>0x00000014 = 20</td><td>0x00000014 = 20</td></tr>
+    </tbody>
+  </table>
+  <p>When the leftmost bit is 0 both give the same answer. They differ only when it is 1.</p>
+  <h3>The change to the datapath</h3>
+  <p>Replace the sign-extension unit with an <b>immediate extension unit</b>, and add one control signal: <b>ExtOp = 0</b> for sign extension, <b>ExtOp = 1</b> for zero extension. Everything else stays.</p>
+  <div data-tool="datapath" data-list="addi,andi,ori" data-name="Immediate instructions, $t1 = 10"></div>
+  <div class="box key"><b class="lab">addi compared with add</b><p>RegDst becomes 0 (the destination is rt) and ALUSrc becomes 1 (the second input is the immediate). The function code is not used, because I-type instructions do not have one.</p></div>
+</section>
+
+<section class="topic" id="f02-j" data-title="j: the jump path" data-slides="100–102">
+  <p><code>j LABEL</code> compares nothing and calculates nothing. It just replaces the PC. The difficulty is fitting a 32-bit address into a 26-bit field.</p>
+  <h3>How 26 bits become 32</h3>
+  <ol>
+    <li>Instruction addresses are multiples of 4, so the last two bits are always 00. They are not stored: 2000 ÷ 4 = <b>500</b> goes in the field.</li>
+    <li>The hardware puts them back by shifting left 2. That makes 28 bits.</li>
+    <li>The top 4 bits are copied from <b>PC + 4</b>. That makes 32 bits.</li>
+  </ol>
+  <div class="bits" style="grid-template-columns: 4fr 26fr 3fr"><div><small>from PC + 4</small><b>0000</b></div><div><small>26 bits from the instruction · 500</small><b>00 0000 0000 0000 0001 1111 0100</b></div><div><small>added</small><b>00</b></div></div>
+  <div data-tool="datapath" data-list="j" data-name="j LABEL, with LABEL at 2000"></div>
+  <h3>Three ways to get the next PC</h3>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Next PC</th></tr></thead>
+    <tbody><tr><td><code>add, lw, sw …</code></td><td>PC + 4</td></tr><tr><td><code>beq</code>, taken</td><td>(PC + 4) + offset × 4</td></tr><tr><td><code>j</code></td><td>top 4 bits of PC + 4, then the 26-bit field, then 00</td></tr></tbody>
+  </table>
+  <p>The new parts are a shift-left-2 unit, a MUX after the branch MUX, and the control signal <b>Jump</b>: 1 for <code>j</code>, 0 for everything so far.</p>
+</section>
+
+<section class="topic" id="f02-table" data-title="Every control signal in one table" data-slides="summary">
+  <p>Cover the table and rebuild a row using the six questions. It is far easier to work a row out than to memorise it.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>Jump</th><th>ALU</th></tr></thead>
+    <tbody data-ctltable>
+      <tr data-op="add"><td>R-type</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>by funct</td></tr>
+      <tr data-op="lw"><td><code>lw</code></td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>ADD</td></tr>
+      <tr data-op="sw"><td><code>sw</code></td><td class="n">X</td><td class="n">1</td><td class="n">X</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td>ADD</td></tr>
+      <tr data-op="beq"><td><code>beq</code>, <code>bne</code></td><td class="n">X</td><td class="n">0</td><td class="n">X</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td>SUB</td></tr>
+      <tr data-op="addi"><td><code>addi</code></td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>ADD</td></tr>
+      <tr data-op="andi"><td><code>andi</code></td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>AND</td></tr>
+      <tr data-op="ori"><td><code>ori</code></td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>OR</td></tr>
+      <tr data-op="j"><td><code>j</code></td><td class="n">X</td><td class="n">X</td><td class="n">X</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td>X</td></tr>
+    </tbody>
+  </table>
+  <p><code>bne</code> also needs BranchNE = 1. <code>andi</code> and <code>ori</code> also need ExtOp = 1.</p>
+  <div class="box key"><b class="lab">Three shortcuts</b><p>RegWrite = 0 means RegDst = X and MemtoReg = X. Only <code>lw</code> has MemtoReg = 1 and MemRead = 1. Only <code>sw</code> has MemWrite = 1.</p></div>
+</section>
+
+<section class="topic" id="f02-check" data-title="Check yourself" data-slides="whole chapter">
+  <details class="check"><summary>1. Which instruction uses all five stages?</summary><div class="ans"><p><code>lw</code>: fetch, decode, address in the ALU, read memory, write the register.</p></div></details>
+  <details class="check"><summary>2. add is changed to sub. Which of the eight main control signals change?</summary><div class="ans"><p>None. The opcode is still 0. Only the function code changes, and the ALU control unit turns it into SUB.</p></div></details>
+  <details class="check"><summary>3. Why is RegDst = X for sw but 0 for lw?</summary><div class="ans"><p><code>sw</code> writes no register, so the destination does not matter. <code>lw</code> writes the register named by rt, which is input 0.</p></div></details>
+  <details class="check"><summary>4. Why does beq use ALUSrc = 0 although it has an immediate?</summary><div class="ans"><p>The ALU compares two registers. The immediate is used by the branch adder, not the ALU.</p></div></details>
+  <details class="check"><summary>5. What is the value of andi’s immediate 0x8000 after extension? And addi’s?</summary><div class="ans"><p>andi: zero extension gives 0x00008000 = 32768. addi: sign extension gives 0xFFFF8000 = −32768.</p></div></details>
+  <details class="check"><summary>6. j is at address 1000 and the target is 4096. What is in the 26-bit field?</summary><div class="ans"><p>4096 ÷ 4 = 1024.</p></div></details>
+  <details class="check"><summary>7. beq has $t1 = 5 and $t2 = 7, PC = 400, immediate = 10. What is the next PC?</summary><div class="ans"><p>5 − 7 is not 0, so Zero = 0 and the branch is not taken: <b>404</b>. If they were equal it would be 404 + 40 = 444.</p></div></details>
+</section>
+</div>
+</article>

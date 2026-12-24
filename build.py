@@ -9,8 +9,8 @@ import re
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
-CHAPTERS = [f"c{n:02d}.html" for n in range(1, 12)]
-SCRIPTS = ["perf.js", "mips.js", "arith.js", "mipsrun.js", "tools.js", "app.js"]
+CHAPTERS = [f"c{n:02d}.html" for n in range(1, 12)] + ["f01.html", "f02.html", "f03.html"]
+SCRIPTS = ["perf.js", "mips.js", "arith.js", "mipsrun.js", "datapath.js", "tools.js", "app.js"]
 
 
 def read(name):
@@ -39,8 +39,8 @@ def build():
             if need not in attrs:
                 raise SystemExit(f"topic section missing {need}: {attrs[:80]}")
     chapters = re.findall(r'<article class="page chapter"', html)
-    if len(chapters) != 11:
-        raise SystemExit(f"expected 11 chapters, found {len(chapters)}")
+    if len(chapters) != len(CHAPTERS):
+        raise SystemExit(f"expected {len(CHAPTERS)} chapters, found {len(chapters)}")
     os.makedirs(DIST, exist_ok=True)
     out = os.path.join(DIST, "index.html")
     with open(out, "w", encoding="utf-8") as f:

@@ -382,11 +382,13 @@
   }
 
   const TOOLS = { cpu: cpuTool, mix: mixTool, amdahl: amdahlTool, power: powerTool, address: addressTool, encode: encodeTool, mul: el => arithTool(el, 'mul'), div: el => arithTool(el, 'div'), lab: labTool };
+  if (window.Datapath) Object.assign(TOOLS, window.Datapath.widgets);
 
   function init() {
     $$('pre.code').forEach(decorate);
     $$('pre.code[data-run]').forEach(pre => { if (!pre.closest('.runbox')) runbox(pre); });
     $$('[data-cmdfilter]').forEach(cmdFilter);
+    if (window.Datapath) window.Datapath.figures();
     $$('[data-tool]').forEach(el => { if (!el.dataset.ready) { el.dataset.ready = '1'; el.classList.add('tool'); TOOLS[el.dataset.tool](el); } });
   }
   window.CaTools = { init };

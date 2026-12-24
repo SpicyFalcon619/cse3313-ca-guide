@@ -1,0 +1,132 @@
+<article class="page chapter" id="f03" data-exam="1" data-num="F3" data-title="Past Final Questions on the Datapath" data-short="Past finals" data-kick="Final exam practice" data-lede="Question 1 from Summer 2025, Fall 2025 and Spring 2026: made-up instructions that you add to the datapath yourself." data-meta="Lecture 9, slides 103–119 · 3 papers">
+<div class="col">
+<div class="glance">
+  <h2>What these questions ask, in five lines</h2>
+  <ul>
+    <li>The exam invents an instruction (<code>ds</code>, <code>cat</code>, <code>cs</code>, <code>js</code>, <code>cp</code>) and tells you what it does.</li>
+    <li>You mark the path on a printed datapath, <b>add</b> any missing hardware, and write the control values. Each is worth 5 marks.</li>
+    <li>× 8 is a shift left by 3, and ÷ 64 is a shift right by 6. No multiplier or divider is needed.</li>
+    <li>New hardware is nearly always a shifter plus a <b>MUX with its own new control signal</b>.</li>
+    <li>The same name can mean different things in different papers. <code>ds</code> and <code>cs</code> both did.</li>
+  </ul>
+</div>
+
+<section class="topic" id="f03-how" data-title="How to answer a “modify the datapath” question" data-slides="method">
+  <p>These look frightening because the instruction is new. The trick is to turn the sentence into one line of maths, then ask what the normal datapath cannot do.</p>
+  <ol>
+    <li><b>Write it as an equation.</b> For example: $s0 = Memory[$s1 − 255 ÷ 64].</li>
+    <li><b>Find the nearest real instruction.</b> That one is almost <code>lw</code>.</li>
+    <li><b>List what is different.</b> The offset is divided by 64, and the ALU subtracts.</li>
+    <li><b>Add one part for each difference</b>, followed by a MUX, so the old instructions still work.</li>
+    <li><b>Name the new control signal</b> and write its value.</li>
+    <li><b>Fill in all the usual signals</b>, with X where nothing is written.</li>
+  </ol>
+  <h3>The parts you will reach for</h3>
+  <table class="t">
+    <thead><tr><th>The question says</th><th>Add</th></tr></thead>
+    <tbody>
+      <tr><td>Multiply by 2, 4, 8 …</td><td>Shift left by 1, 2, 3 …</td></tr>
+      <tr><td>Divide by 2, 4, 64 …</td><td>Shift right by 1, 2, 6 …</td></tr>
+      <tr><td>The value should come from somewhere new</td><td>A MUX at that input, and a control signal</td></tr>
+      <tr><td>The greater, or the smaller, of two</td><td>SLT in the ALU, and its result bit drives a MUX</td></tr>
+      <tr><td>The PC gets a register or a calculated value</td><td>A MUX just before the PC</td></tr>
+      <tr><td>A shift by the amount in the instruction</td><td>A wire from shamt, bits [10–6]</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Why always a MUX?</b><p>Without it, your new part would change every other instruction as well. With the MUX set to 0 the old path still works.</p></div>
+</section>
+
+<section class="topic" id="f03-253b" data-title="Fall 2025 Q1(b): ds $s0, $s1, 1024" data-slides="103–104">
+  <div class="exq"><p class="q">Annotate the datapath and write the control values. <span class="mk">5 marks</span></p><p>Add the value in $s1 and the offset, and store the result in $s0. $s0 is in rt, $s1 is in rs, and 1024 is in the offset.</p></div>
+  <details class="check"><summary>Which real instruction is this?</summary><div class="ans"><p><code>addi $s0, $s1, 1024</code>. So no new hardware is needed.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="dsadd" data-hide="1" data-name="ds $s0, $s1, 1024 (Fall 2025)"></div>
+  <div class="box tip"><b class="lab">Check first</b><p>This question says “annotate”, not “modify and annotate”. That is a hint that nothing has to be added.</p></div>
+</section>
+
+<section class="topic" id="f03-253a" data-title="Fall 2025 Q1(a): cs, shift and jump to a register" data-slides="113–114">
+  <div class="exq"><p class="q">Modify and annotate the datapath and write the control values: cs $s0, $s1, $s2 <span class="mk">5 marks</span></p><p>Read $s1, multiply it by 8 and store the product in $s0. Then the PC is updated with the address stored in $s2. $s0, $s1 and $s2 are in rd, rs and rt.</p></div>
+  <details class="check"><summary>Hint: what can the normal datapath not do here?</summary><div class="ans"><p>Two things: multiply by 8, and load the PC from a register. So add two pieces, each with its own MUX.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="cspc" data-hide="1" data-name="cs $s0, $s1, $s2 (Fall 2025)"></div>
+  <div class="box tip"><b class="lab">Labels instead of long wires</b><p>Lecture 9 writes “Read data 2” at both ends rather than drawing a wire across the whole page. It is tidy, as long as both labels match exactly.</p></div>
+</section>
+
+<section class="topic" id="f03-253c" data-title="Fall 2025 Q1(c): js 1024" data-slides="115–116">
+  <div class="exq"><p class="q">Modify the datapath for this J-type instruction and write the control values: js 1024 <span class="mk">5 marks</span></p><p>1024 is in the 26-bit constant field. The instruction does PC = PC + 1024 × 4.</p></div>
+  <details class="check"><summary>Hint: how is this different from j?</summary><div class="ans"><p><code>j</code> <b>builds</b> an address from pieces. <code>js</code> <b>adds</b> a distance to the PC, so it needs an adder. The × 4 is already there in the jump path.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="js" data-hide="1" data-name="js 1024 (Fall 2025)"></div>
+  <div class="box warn"><b class="lab">PC, not PC + 4</b><p>The formula uses the current PC. Take the adder’s input straight from the PC output, before the + 4.</p></div>
+</section>
+
+<section class="topic" id="f03-253d" data-title="Fall 2025 Q1(d): branch offset, and next PC for slt and jr" data-slides="105–106">
+  <div class="exq"><p class="q">(i) A beq is at 440. If the condition is true, the instruction at 1004 runs next. Write the branch instruction and explain. <span class="mk">3 marks</span></p></div>
+  <details class="check"><summary>Answer to (i)</summary><div class="ans">
+    <p>PC + 4 = 444. Offset = (1004 − 444) ÷ 4 = 560 ÷ 4 = <b>140</b>.</p>
+    <p><code>beq $t0, $t1, LABEL</code>, with LABEL at address 1004 and 140 in the immediate field. The question gives no registers, so any two will do; say that you assumed them.</p>
+    <p>Check: 444 + 140 × 4 = 444 + 560 = 1004.</p></div></details>
+  <div class="exq"><p class="q">(ii) What are the PC values after executing slt and jr? <span class="mk">2 marks</span></p></div>
+  <details class="check"><summary>Answer to (ii)</summary><div class="ans">
+    <p><b>slt:</b> PC + 4. It writes 1 or 0 into a register and never branches, whatever the comparison says.</p>
+    <p><b>jr:</b> the value stored in the register it names, R[rs]. For <code>jr $ra</code> with $ra = 2000, the next PC is 2000.</p></div></details>
+</section>
+
+<section class="topic" id="f03-252a" data-title="Summer 2025 Q1(a): cat $s0, $s1, 1024" data-slides="107–108">
+  <div class="exq"><p class="q">Modify and annotate the datapath and write the control values: cat $s0, $s1, 1024 <span class="mk">5 marks</span></p><p>Read $s1 (rs) and multiply it by 8 to get the first ALU operand. The second operand is 1024, from the offset. Add them, and store the sum <b>at the address found in $s0</b> (rt).</p></div>
+  <details class="check"><summary>Hint: write it as an equation</summary><div class="ans"><p>Memory[$s0] = ($s1 × 8) + 1024. It is like <code>sw</code>, but the roles are swapped: the ALU makes the <b>data</b> and the register holds the <b>address</b>.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="cat" data-hide="1" data-name="cat $s0, $s1, 1024 (Summer 2025)"></div>
+</section>
+
+<section class="topic" id="f03-252b" data-title="Summer 2025 Q1(b): cp $s0, $s1, 5" data-slides="117–118">
+  <div class="exq"><p class="q">Modify the datapath for this R-type instruction and write the control values: cp $s0, $s1, 5 <span class="mk">5 marks</span></p><p>Shift $s1 left by 5. Compare that with the value in memory at the address in $s0. If the shifted value is greater, the PC jumps to the difference of the two. Opcode 0, function code 12; $s0 is 16 and $s1 is 17.</p></div>
+  <details class="check"><summary>Hint: name the two values first</summary><div class="ans"><p>Let A = $s1 &lt;&lt; 5 and B = Memory[$s0]. If A &gt; B, next PC = A − B. Otherwise next PC = PC + 4.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="cp" data-hide="1" data-name="cp $s0, $s1, 5 (Summer 2025)"></div>
+  <div class="box key"><b class="lab">The order of the parts matters</b><p>Memory must be read before the comparison, so the subtractor and the comparator come <b>after</b> data memory. The ALU sits before memory, which is why this solution does not use it.</p></div>
+  <div class="box tip"><b class="lab">Opcode 0 again</b><p>With opcode 0, the main control unit cannot tell <code>cp</code> from <code>add</code>. It must also read the function code (12), so draw a wire from bits [5–0] to it.</p></div>
+</section>
+
+<section class="topic" id="f03-261a" data-title="Spring 2026 Q1(a): cs, the greater value times 8" data-slides="111–112">
+  <div class="exq"><p class="q">Modify and annotate the datapath and write the control values: cs $s0, $s1, $s2 <span class="mk">5 marks</span></p><p>Find the higher of $s1 and $s2, multiply it by 8, and store it in $s0. $s0, $s1 and $s2 are in rd, rs and rt.</p></div>
+  <details class="check"><summary>Hint: the ALU can compare, but what does it output?</summary><div class="ans"><p>SLT outputs 1 or 0, not the greater number. Use that bit as the <b>select of a MUX</b> whose inputs are $s1 and $s2.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="csmax" data-hide="1" data-name="cs $s0, $s1, $s2 (Spring 2026)"></div>
+  <h3>Try it with numbers</h3>
+  <p>$s1 = 3 and $s2 = 7: is 3 &lt; 7? Yes, so SLT = 1. The MUX passes input 1, which is $s2 = 7, and 7 × 8 = 56. With $s1 = 9 and $s2 = 7, SLT = 0, so the MUX passes 9 and the result is 72.</p>
+</section>
+
+<section class="topic" id="f03-261b" data-title="Spring 2026 Q1(b): ds $s0, $s1, 255" data-slides="109–110">
+  <div class="exq"><p class="q">Modify and annotate the datapath and write the control values: ds $s0, $s1, 255 <span class="mk">5 marks</span></p><p>Divide the offset, 255, by 64. Subtract the result from the value in $s1. That gives an address; read the value there and store it in $s0. $s0 is in rt and $s1 is in rs.</p></div>
+  <details class="check"><summary>Hint: 64 is 2 to the power of what?</summary><div class="ans"><p>2<sup>6</sup>. So shift right by 6: 255 = <code>11 111111</code> becomes <code>11</code> = 3. The remainder is dropped.</p></div></details>
+  <h3>Worked answer</h3>
+  <div data-tool="datapath" data-list="dsdiv" data-hide="1" data-name="ds $s0, $s1, 255 (Spring 2026)"></div>
+</section>
+
+<section class="topic" id="f03-asg" data-title="Assignment: how to approach the six instructions" data-slides="119">
+  <p>The assignment is on the same topic as this whole part. It gives six instructions, and each one goes on its own printed copy of the blank diagram.</p>
+  <h3>The rules from slide 119</h3>
+  <ul>
+    <li>Use the <b>original</b> datapath, with the sign-extension unit and <b>without</b> the jump hardware.</li>
+    <li>Treat each instruction on its own. A part you add for one is not there for the next.</li>
+    <li>Write ALU operations as words, and assume signed comparison for <code>slt</code> and <code>slti</code>. Ignore delay slots.</li>
+    <li>For each one: add hardware if it is needed, trace the path, and write the control values.</li>
+    <li>Work in pencil, with your name, ID and the instruction on every sheet. Scan all six into one PDF.</li>
+  </ul>
+  <h3>Where to start each one</h3>
+  <p>These are questions to ask yourself, not answers. The assignment is still open, so its solutions are not on this page.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Ask yourself</th><th>Closest page</th></tr></thead>
+    <tbody>
+      <tr><td><code>sll $t0, $t1, 3</code></td><td>Which field holds the 3? Does the diagram have a wire for it? Which field holds $t1 in a shift?</td><td><a href="#f03-252b">cp</a>, <a href="#f03-253a">cs (Fall 2025)</a></td></tr>
+      <tr><td><code>srl $t0, $t1, 3</code></td><td>What is the only thing that differs from sll?</td><td>your own sll sheet</td></tr>
+      <tr><td><code>slt $t0, $t1, $t2</code></td><td>Is the operation already in the ALU table? Is anything missing at all?</td><td><a href="#f02-add">add</a>, <a href="#f01-aluctl">ALU control</a></td></tr>
+      <tr><td><code>slti $t0, $t1, 20</code></td><td>What changes from slt when the second value is an immediate?</td><td><a href="#f02-imm">addi</a></td></tr>
+      <tr><td><code>jr $ra</code></td><td>Where does the new PC value come from, and what must sit just before the PC?</td><td><a href="#f03-253a">cs (Fall 2025)</a></td></tr>
+      <tr><td><code>jal LABEL</code></td><td>It does two jobs. What is written, into which register, and which field names that register? How is the address built without the jump hardware?</td><td><a href="#f02-j">j</a></td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</article>

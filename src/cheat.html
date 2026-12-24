@@ -113,6 +113,28 @@ func:    addi $sp,$sp,-4n   # n regs
       </tbody>
     </table>
 
+    <h2>Single-cycle datapath <small style="font:500 13px var(--mono);color:var(--muted)">Final, F1 to F3</small></h2>
+    <table class="t">
+      <thead><tr><th>Instruction</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>ALU</th></tr></thead>
+      <tbody>
+        <tr><td>R-type</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>by funct</td></tr>
+        <tr><td><code>lw</code></td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td>ADD</td></tr>
+        <tr><td><code>sw</code></td><td class="n">X</td><td class="n">1</td><td class="n">X</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td>ADD</td></tr>
+        <tr><td><code>beq</code></td><td class="n">X</td><td class="n">0</td><td class="n">X</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td>SUB</td></tr>
+        <tr><td><code>addi</code></td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>ADD</td></tr>
+      </tbody>
+    </table>
+    <table class="t">
+      <thead><tr><th>Next PC</th><th>Formula</th></tr></thead>
+      <tbody>
+        <tr><td>Normal</td><td>PC + 4</td></tr>
+        <tr><td>Branch taken (Branch AND Zero = 1)</td><td>(PC + 4) + immediate × 4, where immediate = (target − (PC + 4)) ÷ 4</td></tr>
+        <tr><td><code>j</code></td><td>top 4 bits of PC + 4, the 26-bit field, 00</td></tr>
+        <tr><td><code>jr</code></td><td>the value in the register</td></tr>
+      </tbody>
+    </table>
+    <p>× 2<sup>n</sup> is a shift left by n and ÷ 2<sup>n</sup> is a shift right by n. New hardware needs a MUX and its own control signal. More in <a href="#f03-how">F3</a>.</p>
+
     <h2>Slide errors to know about</h2>
     <p>These are places where a slide has a typo or leaves something unanswered. Each is marked with an amber box in its topic.</p>
     <table class="t">
@@ -127,6 +149,8 @@ func:    addi $sp,$sp,-4n   # n regs
         <tr><td><a href="#c08-j">8.8</a> · Content 08 slide 20</td><td>jal 10000 binary <code>…010011100010</code></td><td>That equals 1250. The field for 2500 is <code>00000000000000100111000100</code>.</td></tr>
         <tr><td><a href="#c04-ex3">4.8</a> · Content 04 slide 14</td><td>"reduced by 20"</td><td>The working treats it as a factor of 20 (80 ÷ 20 = 4 ns).</td></tr>
         <tr><td><a href="#c04-ex45">4.9</a> · Content 04 slide 18</td><td>No answer printed</td><td>Can't be done: the unaffected 60 ns exceeds the target 53.3 ns.</td></tr>
+        <tr><td><a href="#f02-lw">F2.5</a> · Final Content 01 slide 15</td><td>“MemtoRead = 1”</td><td>The signal is <b>MemRead</b>.</td></tr>
+        <tr><td><a href="#f02-beq">F2.6</a> · Final Content 01 slide 17</td><td><code>beq $s0, $s1, 2000</code> with 500 in the field</td><td>Right only if 2000 is a distance in bytes. For a target address use (target − (PC + 4)) ÷ 4.</td></tr>
         <tr><td><a href="#c02-table">2.4</a> · Content 02 slide 7</td><td>srl example printed <code>$$s1</code></td><td><code>srl $s1, $s2, 10</code>.</td></tr>
       </tbody>
     </table>
