@@ -148,6 +148,11 @@
     cspc: [['wb', nw('M676 288V475H986M1014 475H1030M1048 436H1172V368H1183') + ncirc(1000, 475, 14, 'Shift', 'left 3') + nmux(1030, 426, 60, 436, 475) + nc('M1039 414V426') + tag(1039, 396, 'ShiftWB = 1', 'n')],
       ['pc', nmux(1200, 34, 44, 45, 66) + nw('M1184 66H1200') + tag(1146, 70, 'Read data 2', 'n') + nw('M640 339H712V326') + tag(720, 319, 'Read data 2', 'n') + nc('M1209 92V78') + tag(1190, 104, 'PCFromReg2 = 1', 'n')]],
     js: [['pc', '<path class="nb" d="M620 12L660 22V48L620 58V41L627 35L620 29Z"/>' + T(643, 39, 'Add', 'b3') + nw('M602 21H620M560 88H604V49H620M660 34H684V28H900') + nw('M340 88H560M918 8H1040V30H1060') + nmux(900, -3, 40, 8, 28) + tag(586, 20, 'PC', 'n') + nc('M909 52V37') + tag(866, 60, 'JumpRel = 1', 'n') + tag(604, 104, '0000 added in front', 'n')]],
+    sum64: [['mem', nw('M903 334H930V372H934M962 372H975M993 334H1020') + ncirc(948, 372, 14, 'Shift', 'left 6') + nmux(975, 320, 66, 334, 372) + nc('M984 308V320') + tag(984, 306, 'ShiftAddr = 1', 'n')]],
+    mask: [['ex', nw('M714 388H722M740 368H752') + nmux(722, 356, 42, 368, 388) + tag(674, 392, '0x55555555', 'n') + nc('M731 412V398') + tag(718, 425, 'MaskSrc = 1', 'n')]],
+    twice: [['ex', nw('M676 288V262H680M708 262H718M736 288H800') + ncirc(694, 262, 14, 'Shift', 'left 1') + nmux(718, 250, 52, 288, 262) + nw('M640 339H662V355H677M703 355H718M736 339H752') + ncirc(690, 355, 13, 'Shift', 'left 1') + nmux(718, 329, 38, 339, 355) + nc('M727 302V308M727 323V329') + tag(711, 319, 'Double = 1', 'n')]],
+    aj: [['mem', nmux(975, 322, 44, 334, 352) + nw('M960 352H975M993 334H1020') + tag(914, 356, 'Jump address', 'n') + nc('M984 308V322') + tag(984, 306, 'AJ = 1', 'n')],
+      ['pc', nw('M1165 340H1174V322') + tag(1174, 318, 'B', 'n') + nmux(1200, 34, 44, 45, 66) + nw('M1184 66H1200') + tag(1138, 70, 'Jump address', 'n') + '<rect class="nb" x="1000" y="128" width="76" height="24" rx="4"/>' + T(1038, 144, 'B > PC + 4?', 'b3') + nw('M1076 140H1110') + '<path class="nb" d="M1110 134H1122A11 11 0 0 1 1122 156H1110Z"/>' + nc('M1098 150H1110') + tag(1076, 169, 'AJ = 1', 'n') + nw('M1133 145H1209V78')]],
     cp: [['ex', nw('M640 339H672V314H677M703 314H716') + ncirc(690, 314, 13, 'Shift', 'left') + tag(726, 318, 'A', 'n') + nw('M690 301V276') + tag(690, 270, 'Instruction [10–6] = 5', 'n')],
       ['mem', nmux(975, 322, 44, 334, 352) + nw('M954 352H975M993 334H1020') + tag(916, 356, 'Read data 1', 'n') + nc('M984 308V322') + tag(984, 306, 'CP = 1', 'n')],
       ['pc', nw('M1165 340H1174V322') + tag(1174, 318, 'B', 'n') + '<path class="nb" d="M1120 84L1160 94V116L1120 126V111L1127 105L1120 99Z"/>' + T(1144, 109, 'Sub', 'b3') + tag(1100, 96, 'A', 'n') + tag(1100, 121, 'B', 'n') + nw('M1110 92H1120M1110 117H1120M1160 105H1184V66H1200') + tag(1206, 116, 'A − B', 'n') +
@@ -257,7 +262,7 @@
     return { key, title: text(i) + (key === 'beq' ? '  (equal)' : key === 'beqno' ? '  (not equal)' : ''), given, ctl: c, on, used, val, jump: 0, aluOp: r.aluOp, result, notes, extra, news: i.op === 'bne' ? { BranchNE: 1 } : extra.length ? { ExtOp: 1 } : null, r };
   }
 
-  /* the past-final instructions, worked on Lecture 9 slides 103 to 118 */
+  /* the past-final instructions: 252, 253 and 261 are worked on Lecture 9 slides 103 to 118; 243 and 251 are this guide's own */
   const row = (a, b, c, d, e, f, g, h, Jump) => ({ RegDst: a, Branch: b, MemRead: c, MemtoReg: d, ALUOp: e, MemWrite: f, ALUSrc: g, RegWrite: h, Jump });
   const FETCH = ['pcim', 'pcadd', 'four', 'pc4', 'instr', 'op'], BASE = ['PC', 'IM', 'ADD4', 'CTL'];
   const F0 = 'Instruction memory returns the instruction and the adder works out PC + 4, as always.', PC4 = 'Branch = 0 and Jump = 0, so <b>next PC = PC + 4</b>.';
@@ -292,6 +297,26 @@
       val: { op: 'js', j26: '1024', npcj: 'Next PC = PC + 4096' },
       notes: { if: 'Instruction memory returns the instruction.', id: 'J-type: the only operand is the 26-bit constant, 1024. No registers are read.', ex: 'The ALU is not needed.', mem: 'Data memory is not used: MemRead = 0, MemWrite = 0.', wb: 'No register is written: <b>RegWrite = 0</b>.', pc: 'Reuse the jump path’s shift left 2: 1024 × 4 = 4096. New: an adder that adds it to the <b>current PC</b>, not PC + 4, and a MUX with <b>JumpRel = 1</b>. Jump = 1 sends it to the PC.' },
       result: 'Next PC = PC + 4096. No register or memory location changes.' },
+    sum64: { title: 'cat $s0, $s1, $s2', given: '$s0 = Memory[($s1 + $s2) × 64]', jump: 1, aluOp: 'ADD', extra: ['sum64'], news: { ShiftAddr: 1 }, ctl: row(1, 0, 1, 1, 'ADD', 0, 0, 1, 0),
+      on: FETCH.concat(['rs', 'rt', 'rd', 'wreg', 'rd1', 'rd1b', 'rd2', 'rd2b', 'b', 'aluctl', 'mem', 'wb', 'njin', 'npcj']), used: BASE.concat(['REG', 'M1', 'M2', 'ALU', 'AC', 'DM', 'M3', 'M4', 'MJ']),
+      val: { op: 'cat', rs: '$s1', rt: '$s2', rd: '$s0', wreg: '$s0', rd1: '$s1', rd2: '$s2', aluctl: 'ADD', wb: 'Write data = Memory[($s1 + $s2) × 64]', npcj: 'Next PC = PC + 4' },
+      notes: { if: F0, id: 'R-type layout: rs gives $s1, rt gives $s2, and <b>RegDst = 1</b> picks rd ($s0).', ex: '<b>ALUSrc = 0</b> picks $s2. The ALU does ADD: $s1 + $s2.', mem: '64 = 2<sup>6</sup>, so × 64 is a <b>shift left by 6</b>. New: that shifter on the ALU result and a MUX before the memory address, with <b>ShiftAddr = 1</b>. <b>MemRead = 1</b> reads that address.', wb: '<b>MemtoReg = 1</b> picks the memory output and <b>RegWrite = 1</b> writes it into $s0.', pc: PC4 },
+      result: '$s0 = Memory[($s1 + $s2) × 64]. It is lw with two registers making the address.' },
+    mask: { title: 'fa $s1, $s0', given: '$s1 = $s0 with every odd bit made 0', jump: 1, aluOp: 'AND', extra: ['mask'], news: { MaskSrc: 1 }, ctl: row(0, 0, 0, 0, 'AND', 0, 1, 1, 0),
+      on: FETCH.concat(['rs', 'rt', 'rtmux', 'wreg', 'rd1', 'rd1b', 'b', 'aluctl', 'alu2', 'wb', 'njin', 'npcj']), used: BASE.concat(['REG', 'M1', 'M2', 'ALU', 'AC', 'M3', 'M4', 'MJ']),
+      val: { op: 'fa', rs: '$s0', rt: '$s1', wreg: '$s1', rd1: '$s0', aluctl: 'AND', wb: 'Write data = $s0 AND 0x55555555', npcj: 'Next PC = PC + 4' },
+      notes: { if: F0, id: 'rs gives $s0. The paper puts rd in the <b>second</b> 5-bit field, bits [20–16], which is where rt normally sits. So <b>RegDst = 0</b> is what picks $s1.', ex: 'New: the constant 0x55555555 and a MUX, with <b>MaskSrc = 1</b>. <b>ALUSrc = 1</b> passes it on and the ALU does AND, which keeps the even bits and clears the odd ones.', mem: 'Data memory is not used: MemRead = 0, MemWrite = 0.', wb: '<b>MemtoReg = 0</b> picks the ALU result and <b>RegWrite = 1</b> writes it into $s1.', pc: PC4 },
+      result: '$s1 = $s0 AND 0x55555555. It is andi with a fixed 32-bit constant.' },
+    twice: { title: 'powerload $s0, $s1, $s2', given: '$s0 = Memory[2 × $s1 + 2 × $s2]', jump: 1, aluOp: 'ADD', extra: ['twice'], news: { Double: 1 }, ctl: row(1, 0, 1, 1, 'ADD', 0, 0, 1, 0),
+      on: FETCH.concat(['rs', 'rt', 'rd', 'wreg', 'rd1', 'rd2', 'b', 'aluctl', 'alu', 'mem', 'wb', 'njin', 'npcj']), used: BASE.concat(['REG', 'M1', 'M2', 'ALU', 'AC', 'DM', 'M3', 'M4', 'MJ']),
+      val: { rs: '$s1', rt: '$s2', rd: '$s0', wreg: '$s0', aluctl: 'ADD', wb: 'Write data = Memory[2$s1 + 2$s2]', npcj: 'Next PC = PC + 4' },
+      notes: { if: F0, id: 'R-type layout: rs gives $s1 (a), rt gives $s2 (b), and <b>RegDst = 1</b> picks rd ($s0).', ex: '× 2 is a <b>shift left by 1</b>. New: a shifter and a MUX on each register value. One signal can drive both MUXes, <b>Double = 1</b>. ALUSrc = 0 and the ALU does ADD: 2a + 2b.', mem: 'The sum is an address. <b>MemRead = 1</b> reads it.', wb: '<b>MemtoReg = 1</b> picks the memory output and <b>RegWrite = 1</b> writes it into $s0.', pc: PC4 },
+      result: '$s0 = Memory[2 × $s1 + 2 × $s2].' },
+    aj: { title: 'aj 1024', given: 'if Memory[1024] > PC + 4 then PC = 1024', jump: 2, aluOp: X, extra: ['aj'], news: { AJ: 1 }, ctl: row(X, 0, 1, X, X, 0, X, 0, 0),
+      on: FETCH.concat(['j26', 'jtop', 'jaddr', 'njin', 'npcq', 'npcp']), used: BASE.concat(['DM', 'M4', 'JSH', 'MJ']),
+      val: { op: 'aj', j26: '256', npcp: 'Next PC = 1024 or PC + 4' },
+      notes: { if: F0 + ' Here PC + 4 is needed twice: for the comparison, and as the next PC if there is no jump.', id: 'J-type: no registers. As with <code>j</code>, the field holds 1024 ÷ 4 = <b>256</b>, and the shift left 2 turns it back into 1024.', ex: 'The ALU is not needed.', mem: 'New: a MUX on the memory address, with <b>AJ = 1</b>, so the address is the jump address, 1024. <b>MemRead = 1</b> gives B = Memory[1024].', wb: 'No register is written: <b>RegWrite = 0</b>, so RegDst and MemtoReg are X.', pc: 'New: a comparator (is B > PC + 4?), an AND gate with AJ, and a MUX before the PC. True: <b>next PC = 1024</b>. False: Jump = 0 lets PC + 4 through.' },
+      result: 'Next PC = 1024 if Memory[1024] > PC + 4, otherwise PC + 4. Memory is only read.' },
     cp: { title: 'cp $s0, $s1, 5', given: 'A = $s1 << 5, B = Memory[$s0]; if A > B then PC = A − B', jump: 2, aluOp: X, extra: ['cp'], news: { CP: 1 }, ctl: row(X, 0, 1, X, X, 0, X, 0, 0),
       on: FETCH.concat(['rs', 'rt', 'rd1', 'rd2', 'njin', 'npcq', 'npcp']), used: BASE.concat(['REG', 'DM', 'M4', 'MJ']),
       val: { op: '0', rs: '16', rt: '17', npcp: 'Next PC = A − B or PC + 4' },

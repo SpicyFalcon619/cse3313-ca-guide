@@ -1,9 +1,6 @@
 <section class="page on" id="home" data-name="Start here" data-title="Computer Architecture">
   <div class="wrapx">
-    <div class="h-sec"><h2>Final</h2></div>
-    <div class="deck-grid" id="finalGrid" style="padding-top:6px"></div>
-    <div class="h-sec"><h2>Midterm</h2></div>
-    <div class="deck-grid" id="deckGrid" style="padding-top:6px"></div>
+    <div class="deck-grid halves" id="halfGrid"></div>
     <div class="h-sec">
       <h2>How each topic works</h2>
       <div class="how">
@@ -16,11 +13,24 @@
         <div><b>Check yourself</b><span>Questions at the end of each deck, with answers hidden until you open them.</span></div>
       </div>
     </div>
-    <div class="h-sec">
-      <h2>A good order for revision</h2>
-      <p style="max-width:70ch"><b>Final:</b> read F1 before F2, because every instruction in F2 uses the parts built in F1. Leave F3, the past questions, until you can trace <code>add</code>, <code>lw</code>, <code>sw</code> and <code>beq</code> on a blank sheet.</p>
-      <p style="max-width:70ch"><b>Midterm:</b> Content 02 teaches the instructions, and Contents 05, 06, 07 and 08 build on it, so read the MIPS decks in order. Contents 03 and 04 (performance) and Content 09 (arithmetic) stand on their own and can be studied at any point.</p>
-    </div>
     <p style="margin:30px 0 56px;color:var(--muted);font-size:15px">The midterm part is built from the slides by Tasmin Sanjida, Lecturer, CSE, UIU. The final part follows Lecture 9 by Mabsur Fatin Bin Hossain, UIU, with Tasmin Sanjida’s Final Content 01 alongside. Worked answers were checked by running the code and the calculations; places where this guide adds something the slide does not say are marked.</p>
+  </div>
+</section>
+
+<section class="page" id="mid" data-name="Midterm" data-title="Midterm">
+  <div class="wrapx hub">
+    <div class="h-sec"><h2>The nine decks</h2><p style="max-width:70ch">Content 02 teaches the instructions, and Contents 05, 06, 07 and 08 build on it, so read the MIPS decks in order. Contents 03 and 04 (performance) and Content 09 (arithmetic) stand on their own and can be studied at any point.</p></div>
+    <div class="deck-grid" id="midGrid"></div>
+    <div class="h-sec"><h2>Past questions, solved</h2></div>
+    <div class="deck-grid" id="midPast"></div>
+  </div>
+</section>
+
+<section class="page" id="final" data-name="Final" data-title="Final">
+  <div class="wrapx hub">
+    <div class="h-sec"><h2>Chapters so far</h2><p style="max-width:70ch">Read F1 before F2, because every instruction in F2 uses the parts built in F1. Leave F3, the past questions, until you can trace <code>add</code>, <code>lw</code>, <code>sw</code> and <code>beq</code> on a blank sheet.</p></div>
+    <div class="deck-grid" id="finalGrid"></div>
+    <div class="h-sec"><h2>Past questions, solved</h2></div>
+    <div class="deck-grid" id="finalPast"></div>
   </div>
 </section>

@@ -7,7 +7,7 @@
 [![Live site](https://img.shields.io/badge/live%20site-open%20the%20guide-3F7D6C)](https://spicyfalcon619.github.io/cse3313-ca-guide/)
 [![Test, build and publish](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml/badge.svg)](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml)
 ![Decks](https://img.shields.io/badge/decks-9-8EADFF)
-![Final topics](https://img.shields.io/badge/final%20topics-35-3F7D6C)
+![Final topics](https://img.shields.io/badge/final%20topics-46-3F7D6C)
 ![Midterm topics](https://img.shields.io/badge/midterm%20topics-84-2D766E)
 ![Midterms solved](https://img.shields.io/badge/midterms%20solved-4-A4640A)
 
@@ -21,7 +21,7 @@ Nothing to install and nothing to sign up for: open the link and start with F1 f
 | --- | --- |
 | **Final:** understand the datapath | [F1, build the datapath](https://spicyfalcon619.github.io/cse3313-ca-guide/#f01) |
 | **Final:** trace an instruction and get its control signals | [F2, running instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#f02) |
-| **Final:** practise past final questions | [F3, Summer 2025 to Spring 2026](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) |
+| **Final:** practise past final questions | [F3, Fall 2024 to Spring 2026](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) |
 | Start the midterm part from the beginning | [Content 01, introduction](https://spicyfalcon619.github.io/cse3313-ca-guide/#c01) |
 | Learn performance (CPU time, CPI, Amdahl, power) | [Content 03](https://spicyfalcon619.github.io/cse3313-ca-guide/#c03) and [Content 04](https://spicyfalcon619.github.io/cse3313-ca-guide/#c04) |
 | Learn MIPS memory, branches, loops, functions | [Content 05](https://spicyfalcon619.github.io/cse3313-ca-guide/#c05), [06](https://spicyfalcon619.github.io/cse3313-ca-guide/#c06) and [07](https://spicyfalcon619.github.io/cse3313-ca-guide/#c07) |
@@ -38,7 +38,9 @@ It follows Lecture 9, with Tasmin Sanjida's Final Content 01 alongside. More cha
 | --- | --- |
 | [F1 · Build the datapath](https://spicyfalcon619.github.io/cse3313-ca-guide/#f01) | Single-cycle, multi-cycle and pipelined; fetch, registers, ALU, data memory, sign extension; the three MUXes; branch target and decision; main control and ALU control |
 | [F2 · Trace instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#f02) | A six-question method, then `add`, `sub`, `and`, `or`, `nor`, `sw`, `lw`, `beq`, `bne`, `addi`, `andi`, `ori` and `j`, one stage at a time |
-| [F3 · Past finals](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) | Question 1 from Summer 2025, Fall 2025 and Spring 2026: custom instructions, the hardware they need and their control values |
+| [F3 · Past finals](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) | The five latest finals, Fall 2024 to Spring 2026, for the topics covered so far: custom instructions with the hardware they need, and single-cycle execution time |
+
+![The Final page, with its own topics in the bar](docs/screenshots/final.png)
 
 ![An instruction on the datapath, one stage at a time](docs/screenshots/datapath.png)
 
@@ -46,7 +48,7 @@ It follows Lecture 9, with Tasmin Sanjida's Final Content 01 alongside. More cha
 
 ## How the midterm part is organised
 
-The midterm part is built entirely from Tasmin Sanjida's lecture slides, Content 01 to Content 09. It uses the same navigation as the [CSE 3811 AI guide](https://spicyfalcon619.github.io/cse3811-ai-guide/): a floating top bar with one tab per deck, and a hero band on every page that lists the deck's sub-topics as chips. Each sub-topic is its own page, tagged with the slides it comes from and kept in slide order, so you can read it with the slide deck open beside it. Inside a page the content is a short run of one-idea cards that you step through with Next or the arrow keys, the way you step through slides.
+The midterm part is built entirely from Tasmin Sanjida's lecture slides, Content 01 to Content 09. The top bar has two halves, Midterm and Final. Opening one shows its own topics in a second row, with its past questions at the end, and a hero band on every page lists the deck's sub-topics as chips. Each sub-topic is its own page, tagged with the slides it comes from and kept in slide order, so you can read it with the slide deck open beside it. Inside a page the content is a short run of one-idea cards that you step through with Next or the arrow keys, the way you step through slides.
 
 ## The nine decks
 
@@ -103,7 +105,7 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | `tests/encoding.test.js` | R, I and J encodings from Content 08, including the decoder |
 | `tests/performance.test.js` | Contents 03 and 04: CPU time, CPI, power ratio, Amdahl, MIPS rate |
 | `tests/arithmetic.test.js` | Content 09: both multipliers and restoring division, with the step tables |
-| `tests/datapath.test.js` | The single-cycle datapath: results, machine code and control values from Lecture 9, and the tables in F1 to F3 |
+| `tests/datapath.test.js` | The single-cycle datapath: results, machine code and control values from Lecture 9, the tables in F1 to F3, and the execution-time answers, found by running the exam code |
 | `tests/exams.test.js` | Midterms 251, 252, 253, 261 and both class tests: times, factors, machine code, field sizes |
 
 ## Repository layout
@@ -119,6 +121,7 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | `src/tools.js` | Runnable listings, calculators, encoder and steppers |
 | `src/mipsrun.js`, `src/mips.js`, `src/perf.js`, `src/arith.js` | MIPS interpreter, encoder and decoder, performance maths, multiplication and division |
 | `build.py` | Builds `dist/index.html` |
+| `finals_pdf.py` | Prints the past-final solutions in F3 as one PDF per paper (needs Playwright) |
 
 ## GitHub Pages
 

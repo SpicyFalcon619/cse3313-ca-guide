@@ -61,3 +61,29 @@ test('every datapath player names a known instruction, and in-page links resolve
   for (const m of all.matchAll(/data-list="([^"]+)"/g)) for (const k of m[1].split(',')) assert.ok(D.spec(k).title, k);
   for (const m of all.matchAll(/href="#([^"]+)"/g)) assert.ok(all.includes('id="' + m[1] + '"'), m[1]);
 });
+
+/* stage times printed in Question 2 of each paper: IF, ID, RR, EXE, memory read, memory write, WB (0 where the paper has no such stage) */
+const STAGE_NS = { 261: [100, 120, 0, 200, 180, 180, 150], 253: [100, 120, 120, 220, 160, 170, 190], 252: [120, 150, 150, 180, 190, 190, 170], 251: [120, 150, 0, 180, 190, 200, 170], 243: [120, 70, 150, 180, 190, 200, 170] };
+test('the single-cycle time answers in F3 come from running the code', () => {
+  const M = require('../src/mipsrun.js'), html = read('f03.html');
+  const secs = [...html.matchAll(/<section class="topic" id="f03-(\d+)t"[\s\S]*?<\/section>/g)];
+  assert.equal(secs.length, 5);
+  for (const [sec, paper] of secs) {
+    const tag = /<pre class="code"([^>]*)>([\s\S]*?)<\/pre>/.exec(sec), at = n => (new RegExp(' data-' + n + '="([^"]*)"').exec(tag[1]) || [])[1] || '';
+    const mem = at('mem').split(/\s+/).filter(Boolean).map(p => 'mem[' + p.split('=')[0] + ']=' + p.split('=')[1]).join(' ');
+    const res = M.run(M.assemble(tag[2], 1000), M.parseInit(at('init') + ' ' + mem));
+    assert.equal(res.status, 'finished', paper);
+    for (const pair of at('expect').split(' ')) { const [k, v] = pair.split('='), m = /^mem\[(\d+)\]$/.exec(k); assert.equal(m ? res.mem[m[1]] : res.regs[M.reg(k)], Number(v), paper + ' ' + k); }
+    const [IF, ID, RR, EX, MR, MW, WB] = STAGE_NS[paper];
+    const own = op => op === 'j' ? IF + ID : IF + ID + RR + EX + (op === 'lw' ? MR + WB : op === 'sw' ? MW : /^b/.test(op) ? 0 : WB);
+    const clock = Math.max(own('lw'), own('sw')), n = res.trace.length, sum = res.trace.reduce((t, r) => t + own(r.text.trim().split(/\s+/)[0]), 0);
+    assert.deepEqual([at('steps'), at('clock'), at('own')].map(Number), [n, clock, sum], paper);
+    assert.ok(sec.includes('<b>' + (n * clock).toLocaleString('en-US') + ' ns</b>') && sec.includes('<b>' + sum.toLocaleString('en-US') + ' ns</b>'), paper);
+  }
+});
+
+test('the 243 and 251 instructions: masks, shifts and format', () => {
+  assert.equal(15 & 0x55555555, 5); assert.equal(2 ** 6, 64); assert.equal(1024 / 4, 256);
+  let m = 0; for (let b = 0; b < 32; b += 2) m += 2 ** b; assert.equal(m, 0x55555555);
+  assert.equal(D.spec('mask').ctl.RegDst, 0); assert.equal(D.spec('sum64').ctl.MemtoReg, 1); assert.equal(D.spec('twice').ctl.MemRead, 1); assert.equal(D.spec('aj').ctl.RegWrite, 0);
+});

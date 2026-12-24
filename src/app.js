@@ -74,15 +74,22 @@
     return '<figure class="plate"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(caption) + '">' + g + '</svg><figcaption><b>Plate ' + plateNo + '.</b> ' + esc(caption) + '</figcaption></figure>';
   }
 
-  /* the top bar shows one tab per group; the decks inside a group are switched from the hero band */
-  var GROUPS = [
-    { id: 'final', name: 'Final', decks: ['f01', 'f02', 'f03'] },
-    { id: 'basics', name: 'Basics', decks: ['c01', 'c02'] },
-    { id: 'performance', name: 'Performance', decks: ['c03', 'c04'] },
-    { id: 'mips', name: 'MIPS', decks: ['c05', 'c06', 'c07', 'c08'] },
-    { id: 'arithmetic', name: 'Arithmetic', decks: ['c09'] },
-    { id: 'exams', name: 'Midterms', decks: ['c10', 'c11'] }
+  /* the top bar has one tab per half of the course; inside a half, a second row shows its groups, past questions last */
+  var HALVES = [
+    { id: 'mid', name: 'Midterm', title: 'Everything for the midterm', mark: 'M', lede: 'Contents 01 to 09 in slide order, then four midterms and both class tests solved.', caption: 'The midterm half as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.' },
+    { id: 'final', name: 'Final', title: 'Everything for the final', mark: 'F', lede: 'The single-cycle datapath: build it piece by piece, run every instruction on it, then solve the past finals.', caption: 'The final half so far. More chapters join as the course reaches them.' }
   ];
+  var GROUPS = [
+    { id: 'basics', half: 'mid', name: 'Basics', decks: ['c01', 'c02'] },
+    { id: 'performance', half: 'mid', name: 'Performance', decks: ['c03', 'c04'] },
+    { id: 'mips', half: 'mid', name: 'MIPS', decks: ['c05', 'c06', 'c07', 'c08'] },
+    { id: 'arithmetic', half: 'mid', name: 'Arithmetic', decks: ['c09'] },
+    { id: 'midpast', half: 'mid', name: 'Past questions', decks: ['c10', 'c11'] },
+    { id: 'datapath', half: 'final', name: 'Datapath', decks: ['f01'] },
+    { id: 'trace', half: 'final', name: 'Instructions', decks: ['f02'] },
+    { id: 'finalpast', half: 'final', name: 'Past questions', decks: ['f03'] }
+  ];
+  function halfDecks(id) { return chapters.filter(function (c) { return isFinal(c) === (id === 'final'); }); }
   function groupOf(deckId) { return GROUPS.filter(function (g) { return g.decks.indexOf(deckId) > -1; })[0]; }
   function isFinal(c) { return /^F/.test(c.dataset.num); }
   function deckName(c) { return c.dataset.exam || isFinal(c) ? c.dataset.short : 'Content ' + c.dataset.num; }
@@ -107,12 +114,8 @@
       '</div>' + (cfg.plate || '') + '</div></header>';
   }
 
-  function deckItems(curId) {
-    var d = done();
-    return chapters.filter(function (c) { return !c.dataset.exam && !isFinal(c); }).map(function (c) {
-      var n = c._topics.filter(function (t) { return d[t.id]; }).length;
-      return { id: c.id, mark: c.dataset.num, label: c.dataset.short, state: n === c._topics.length ? 'done' : n ? 'part' : '', cur: c.id === curId };
-    });
+  function deckItems(half) {
+    return halfDecks(half).filter(function (c) { return half === 'final' || !c.dataset.exam; }).map(function (c) { return { id: c.id, mark: c.dataset.num, label: c.dataset.short, state: '' }; });
   }
 
   function addHero(page, cfg) { page.insertAdjacentHTML('afterbegin', heroHtml(cfg)); }
@@ -121,10 +124,18 @@
   var homeEl = $('#home');
   addHero(homeEl, {
     num: '00', kick: '<b>CSE 3313</b> · Computer Architecture', title: 'Midterm done, final next',
-    lede: 'The final part starts with the single-cycle datapath: build it piece by piece, run every instruction on it, then solve the past final questions. The nine midterm decks are still here, in slide order.',
-    meta: chapters.filter(isFinal).reduce(function (n, c) { return n + c._topics.length; }, 0) + ' final topics so far · ' + chapters.reduce(function (n, c) { return n + (c.dataset.exam || isFinal(c) ? 0 : c._topics.length); }, 0) + ' midterm topics · past exams solved',
-    acts: '<a class="hbtn cream" href="#f01">Start the final part</a><a class="hbtn" href="#f03">Past final questions</a><a class="hbtn" href="#c01">Midterm, from Content 01</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>',
-    plate: plateSvg(deckItems(), 'The midterm half as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.', '00')
+    lede: 'Pick a half. Each one has its own topics in the bar above, with its past questions at the end.',
+    meta: HALVES.map(function (h) { return halfDecks(h.id).reduce(function (n, c) { return n + c._topics.length; }, 0) + ' ' + h.name.toLowerCase() + ' topics'; }).reverse().join(' · ') + ' · past exams solved',
+    acts: '<a class="hbtn cream" href="#final">Open the final</a><a class="hbtn" href="#mid">Open the midterm</a><a class="hbtn" href="#cheat">Exam cheat sheet</a><a class="hbtn" href="#lab">MIPS lab</a>'
+  });
+  HALVES.forEach(function (h) {
+    var decks = halfDecks(h.id), past = decks.filter(function (c) { return c.dataset.exam; });
+    addHero($('#' + h.id), {
+      num: h.mark, kick: '<b>CSE 3313</b> · ' + h.name, title: h.title, lede: h.lede,
+      meta: decks.reduce(function (n, c) { return n + c._topics.length; }, 0) + ' topics',
+      acts: '<a class="hbtn cream" href="#' + decks[0].id + '">Start with ' + (h.id === 'final' ? decks[0].dataset.num : esc(deckName(decks[0]))) + '</a><a class="hbtn" href="#' + past[0].id + '">Past questions</a>',
+      plate: plateSvg(deckItems(h.id), h.caption, h.mark)
+    });
   });
   ['commands', 'cheat', 'lab'].forEach(function (id) {
     var p = $('#' + id), h = $('header.c-head', p), t = h ? $('h1', h).textContent : p.dataset.name, l = h ? $('.lede', h).textContent : '';
@@ -138,8 +149,8 @@
     ch.classList.add('page');
     var sections = ch._topics;
     var toc = document.createElement('nav'); toc.className = 'contents'; toc.setAttribute('aria-label', 'Topics in ' + deckName(ch));
-    toc.innerHTML = '<h2>In this deck, in slide order</h2><ol>' + sections.map(function (t) {
-      return '<li><a href="#' + t.id + '" data-p="' + t.id + '"><span class="cn">' + t.dataset.num + '</span><span>' + esc(t.dataset.title) + '</span><span class="cs">' + (/^\d/.test(t.dataset.slides) ? 'slides ' : '') + esc(t.dataset.slides) + '</span></a></li>';
+    toc.innerHTML = '<h2>' + (ch.dataset.exam ? 'In this section' : 'In this deck, in slide order') + '</h2><ol>' + sections.map(function (t) {
+      return '<li><a href="#' + t.id + '" data-p="' + t.id + '"><span class="cn">' + t.dataset.num + '</span><span>' + esc(t.dataset.title) + '</span><span class="cs">' + (/^\d[\d–, ]*$/.test(t.dataset.slides) ? 'slides ' : '') + esc(t.dataset.slides) + '</span></a></li>';
     }).join('') + '</ol>';
     col.appendChild(toc);
     var minutes = sections.reduce(function (n, t) { return n + (+t.dataset.min); }, 0);
@@ -155,7 +166,7 @@
   /* topic pages: hero + cards */
   topics.forEach(function (page) {
     var ch = page._deck, cards = page._cards, n = cards.length;
-    var slides = (/^\d/.test(page.dataset.slides) ? (/[–,]/.test(page.dataset.slides) ? 'Slides ' : 'Slide ') : '') + page.dataset.slides;
+    var slides = (/^\d[\d–, ]*$/.test(page.dataset.slides) ? (/[–,]/.test(page.dataset.slides) ? 'Slides ' : 'Slide ') : '') + page.dataset.slides;
     var hasTry = cards.some(function (c) { return c.els.some(function (e) { return e.matches('pre[data-run], .tool, [data-tool]') || e.querySelector('pre[data-run], [data-tool]'); }); });
     addHero(page, {
       num: page.dataset.num, kick: '<b>' + esc(ch.dataset.short) + '</b> · ' + esc(slides), title: page.dataset.title, lede: page.dataset.lede,
@@ -184,12 +195,12 @@
 
   /* ordering for the bottom pager */
   var order = [];
-  chapters.filter(isFinal).concat(chapters.filter(function (c) { return !isFinal(c); })).forEach(function (c) { order.push(c); c._topics.forEach(function (t) { order.push(t); }); });
-  order.forEach(function (p, i) {
-    var prev = order[i - 1], next = order[i + 1];
+  HALVES.forEach(function (h) { var list = []; halfDecks(h.id).forEach(function (c) { list.push(c); c._topics.forEach(function (t) { list.push(t); }); }); list.forEach(function (p, i) { order.push({ p: p, prev: list[i - 1], next: list[i + 1], half: h }); }); });
+  order.forEach(function (o) {
+    var p = o.p, prev = o.prev, next = o.next;
     function label(pg) { return pg.classList.contains('topic-page') ? pg.dataset.num + ' · ' + pg.dataset.title : deckName(pg) + ' · overview'; }
     var pg = document.createElement('nav'); pg.className = 'pager'; pg.setAttribute('aria-label', 'Previous and next');
-    pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>← Previous</span><b>' + esc(label(prev)) + '</b></a>' : '<a href="#home"><span>← Back to</span><b>Start page</b></a>') +
+    pg.innerHTML = (prev ? '<a href="#' + prev.id + '"><span>← Previous</span><b>' + esc(label(prev)) + '</b></a>' : '<a href="#' + o.half.id + '"><span>← Back to</span><b>' + o.half.name + '</b></a>') +
       (next ? '<a class="nx" href="#' + next.id + '"><span>Next →</span><b>' + esc(label(next)) + '</b></a>' : '<a class="nx" href="#cheat"><span>Next →</span><b>Exam cheat sheet</b></a>');
     var host = p.classList.contains('topic-page') ? $('.col', p) : p.querySelector(':scope > .col');
     host.appendChild(pg);
@@ -199,14 +210,36 @@
   function deckCard(ch) {
     return '<a class="deck" href="#' + ch.id + '"><span class="dn">' + ch.dataset.num + '</span><h3>' + esc(ch.dataset.title) + '</h3><span class="meta">' + esc(ch.dataset.meta) + '</span><ul>' + ch._topics.map(function (t) { return '<li>' + esc(t.dataset.title) + '</li>'; }).join('') + '</ul><span class="bar"><i><b data-bar="' + ch.id + '"></b></i><span data-barn="' + ch.id + '"></span></span></a>';
   }
-  $('#finalGrid').innerHTML = chapters.filter(isFinal).map(deckCard).join('');
-  $('#deckGrid').innerHTML = chapters.filter(function (c) { return !isFinal(c); }).map(deckCard).join('');
+  function halfCard(h) {
+    return '<a class="deck half" href="#' + h.id + '"><span class="dn">' + h.name + '</span><h3>' + esc(h.title) + '</h3><ul>' + GROUPS.filter(function (g) { return g.half === h.id; }).map(function (g) { return '<li>' + esc(g.name) + '</li>'; }).join('') + '</ul><span class="bar"><i><b data-bar="' + h.id + '"></b></i><span data-barn="' + h.id + '"></span></span></a>';
+  }
+  $('#halfGrid').innerHTML = HALVES.map(halfCard).join('');
+  HALVES.forEach(function (h) {
+    $('#' + h.id + 'Grid').innerHTML = halfDecks(h.id).filter(function (c) { return !c.dataset.exam; }).map(deckCard).join('');
+    $('#' + h.id + 'Past').innerHTML = halfDecks(h.id).filter(function (c) { return c.dataset.exam; }).map(deckCard).join('');
+  });
 
   /* top navigation */
-  var groups = $('#groups');
-  groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + GROUPS.map(function (g) {
-    return '<a href="#' + g.decks[0] + '" data-tab="' + g.id + '">' + g.name + '</a>';
-  }).join('') + '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
+  var groups = $('#groups'), subnav = $('#subnav');
+  groups.innerHTML = '<a href="#home" data-tab="home">Start here</a>' + HALVES.map(function (h) { return '<a href="#' + h.id + '" data-tab="' + h.id + '">' + h.name + '</a>'; }).join('') +
+    '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
+  /* the second row: only inside a half, and only that half's groups */
+  function paintNav(p) {
+    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : p.classList.contains('chapter') ? p.id : '', g = deckId ? groupOf(deckId) : null;
+    var half = HALVES.filter(function (h) { return h.id === (g ? g.half : p.id); })[0], tab = half ? half.id : p.id;
+    document.documentElement.classList.toggle('has-sub', !!half);
+    subnav.hidden = !half;
+    if (half && subnav.dataset.half !== half.id) {
+      subnav.dataset.half = half.id; subnav.setAttribute('aria-label', half.name + ' topics');
+      subnav.innerHTML = GROUPS.filter(function (x) { return x.half === half.id; }).map(function (x) { return '<a href="#' + x.decks[0] + '" data-tab="' + x.id + '">' + x.name + '</a>'; }).join('');
+    }
+    [[groups, tab], [subnav, g ? g.id : '']].forEach(function (r) {
+      $$('a', r[0]).forEach(function (a) {
+        var on = a.dataset.tab === r[1]; a.setAttribute('aria-current', String(on));
+        if (on) r[0].scrollTo({ left: a.offsetLeft - r[0].offsetLeft - r[0].clientWidth / 2 + a.clientWidth / 2 });
+      });
+    });
+  }
 
   /* ================= 3. progress ================= */
   var total = topics.length;
@@ -221,9 +254,9 @@
       var bar = $('[data-bar="' + ch.id + '"]'); if (bar) bar.style.width = n / ch._topics.length * 100 + '%';
       var bn = $('[data-barn="' + ch.id + '"]'); if (bn) bn.textContent = n + '/' + ch._topics.length;
     });
-    GROUPS.forEach(function (g) {
-      var left = g.decks.some(function (id) { var c = chapters.filter(function (x) { return x.id === id; })[0]; return c._topics.some(function (t) { return !d[t.id]; }); });
-      var tab = $('#groups [data-tab="' + g.id + '"]'); if (tab) tab.classList.toggle('fin', !left);
+    HALVES.forEach(function (h) {
+      var list = topics.filter(function (t) { return isFinal(t._deck) === (h.id === 'final'); }), n = list.filter(function (t) { return d[t.id]; }).length;
+      $('[data-bar="' + h.id + '"]').style.width = n / list.length * 100 + '%'; $('[data-barn="' + h.id + '"]').textContent = n + '/' + list.length;
     });
     $$('.chips a[data-p], .contents a[data-p]').forEach(function (a) { a.classList.toggle('done', !!d[a.dataset.p]); });
     $$('.plate .node').forEach(function (g) {
@@ -255,7 +288,7 @@
   }
   function go(page, i, scroll) {
     var n = page._cards.length; page._idx = Math.max(0, Math.min(n - 1, i)); paintCards(page);
-    if (scroll && !showAll) { var dw = $('.deckwrap', page), r = dw.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) window.scrollTo({ top: window.scrollY + r.top - 78, behavior: RM ? 'auto' : 'smooth' }); }
+    if (scroll && !showAll) { var dw = $('.deckwrap', page), r = dw.getBoundingClientRect(); var nav = topBar.offsetHeight + 20; if (r.top < nav || r.top > innerHeight * 0.6) window.scrollTo({ top: window.scrollY + r.top - nav, behavior: RM ? 'auto' : 'smooth' }); }
   }
   document.addEventListener('click', function (e) {
     var page = e.target.closest('.topic-page'); if (!page) return;
@@ -347,11 +380,7 @@
     var changed = current !== p.id; current = p.id;
     if (changed) {
       pages.forEach(function (x) { x.classList.toggle('on', x === p); });
-      var deckId = p.classList.contains('topic-page') ? p.dataset.deck : (p.classList.contains('chapter') ? p.id : ''), tab = deckId ? groupOf(deckId).id : p.id;
-      $$('#groups a').forEach(function (a) {
-        var on = a.dataset.tab === tab; a.setAttribute('aria-current', String(on));
-        if (on) { groups.scrollTo({ left: a.offsetLeft - groups.offsetLeft - groups.clientWidth / 2 + a.clientWidth / 2 }); }
-      });
+      paintNav(p);
       document.title = (p.dataset.title || p.dataset.name || 'Computer Architecture') + ' | CSE 3313 guide';
       if (p.classList.contains('topic-page')) { p._idx = 0; paintCards(p); }
       p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
