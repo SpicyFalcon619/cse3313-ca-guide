@@ -1,0 +1,467 @@
+{
+ "ideas": [
+  {
+   "idea": "Single-cycle: one long cycle for every instruction",
+   "slides": [
+    "a2",
+    "a3",
+    "b3"
+   ],
+   "label": "clear",
+   "at": [
+    "cycle-1",
+    "cycle-2",
+    "cycle.clock",
+    "cycle.time"
+   ]
+  },
+  {
+   "idea": "Running time on a single-cycle processor",
+   "slides": [],
+   "label": "missing",
+   "why": "Every recent final asks for it, and the slides only say that all instructions take the same time",
+   "source": "Past finals 243 to 261, Question 2, counted by a small MIPS simulator in proof.py",
+   "at": [
+    "cycle-2",
+    "cycle-5",
+    "cycle-6",
+    "cycle.count"
+   ]
+  },
+  {
+   "idea": "Dedicated hardware",
+   "slides": [
+    "a4"
+   ],
+   "label": "clear",
+   "at": [
+    "cycle-3",
+    "cycle.hardware"
+   ]
+  },
+  {
+   "idea": "Multi-cycle and pipelined",
+   "slides": [
+    "a5",
+    "a6",
+    "a7",
+    "a8"
+   ],
+   "label": "clear",
+   "at": [
+    "cycle-4",
+    "cycle.styles"
+   ]
+  },
+  {
+   "idea": "Instruction fetch and PC + 4",
+   "slides": [
+    "a9",
+    "a10",
+    "a11",
+    "a12",
+    "a13",
+    "a14",
+    "a32"
+   ],
+   "label": "clear",
+   "at": [
+    "parts-2",
+    "parts.fetch"
+   ]
+  },
+  {
+   "idea": "Register file: numbers and values",
+   "slides": [
+    "a16",
+    "a17",
+    "a18",
+    "a19",
+    "a20",
+    "b4",
+    "b5",
+    "b6",
+    "b7"
+   ],
+   "label": "clear",
+   "at": [
+    "parts-1",
+    "parts.number"
+   ]
+  },
+  {
+   "idea": "ALU and Zero",
+   "slides": [
+    "a21",
+    "a22",
+    "a23"
+   ],
+   "label": "clear",
+   "at": [
+    "branch-3",
+    "control-7"
+   ]
+  },
+  {
+   "idea": "Data memory, address and data",
+   "slides": [
+    "a24",
+    "a25",
+    "a26",
+    "a27",
+    "a30",
+    "a45",
+    "a46",
+    "a47",
+    "a48"
+   ],
+   "label": "clear",
+   "at": [
+    "parts-3",
+    "parts-5",
+    "parts.address",
+    "parts.memory"
+   ]
+  },
+  {
+   "idea": "Sign and zero extension",
+   "slides": [
+    "a28",
+    "a29",
+    "a97",
+    "a98",
+    "a99"
+   ],
+   "label": "clear",
+   "at": [
+    "parts-4",
+    "parts.extend"
+   ]
+  },
+  {
+   "idea": "Instruction fields and stages",
+   "slides": [
+    "a33",
+    "a34",
+    "b2"
+   ],
+   "label": "clear",
+   "at": [
+    "parts-6",
+    "mux-3",
+    "parts.stages"
+   ]
+  },
+  {
+   "idea": "MUX, RegDst",
+   "slides": [
+    "a35",
+    "a36",
+    "a37",
+    "a38",
+    "a39",
+    "a40"
+   ],
+   "label": "clear",
+   "at": [
+    "mux-1",
+    "mux-3",
+    "mux.regdst"
+   ]
+  },
+  {
+   "idea": "ALUSrc",
+   "slides": [
+    "a41",
+    "a42",
+    "a43",
+    "a44"
+   ],
+   "label": "clear",
+   "at": [
+    "mux-2",
+    "mux.alusrc"
+   ]
+  },
+  {
+   "idea": "MemtoReg",
+   "slides": [
+    "a49",
+    "a50",
+    "a51",
+    "a52"
+   ],
+   "label": "clear",
+   "at": [
+    "mux-4",
+    "mux-5",
+    "mux-6",
+    "mux.memtoreg"
+   ]
+  },
+  {
+   "idea": "Branch offset and target",
+   "slides": [
+    "a53",
+    "a54",
+    "a55",
+    "a56",
+    "a57",
+    "a105"
+   ],
+   "label": "clear",
+   "at": [
+    "branch-1",
+    "branch-2",
+    "branch-6",
+    "branch.offset",
+    "branch.target"
+   ]
+  },
+  {
+   "idea": "Branch decision and next PC",
+   "slides": [
+    "a58",
+    "a59",
+    "a60",
+    "a61",
+    "a62",
+    "a92",
+    "a106",
+    "b17",
+    "b18"
+   ],
+   "label": "clear",
+   "at": [
+    "branch-3",
+    "branch-5",
+    "branch.taken"
+   ]
+  },
+  {
+   "idea": "bne",
+   "slides": [
+    "a93"
+   ],
+   "label": "clear",
+   "at": [
+    "branch-5",
+    "branch.next"
+   ]
+  },
+  {
+   "idea": "Main control and its signals",
+   "slides": [
+    "a63",
+    "a64",
+    "a88",
+    "a89",
+    "a90",
+    "a91",
+    "a96",
+    "b8",
+    "b9",
+    "b10",
+    "b11",
+    "b12",
+    "b13",
+    "b14",
+    "b15",
+    "b16"
+   ],
+   "label": "clear",
+   "at": [
+    "control-1",
+    "control-2",
+    "control-3",
+    "control-4",
+    "control-5",
+    "control-6",
+    "control.opcode",
+    "control.table"
+   ]
+  },
+  {
+   "idea": "Where X is allowed",
+   "slides": [
+    "a89",
+    "a92"
+   ],
+   "label": "thin",
+   "why": "The slides write X without saying when it is allowed",
+   "source": "Follows from the datapath on slide 69: with RegWrite 0 the write inputs have no effect",
+   "at": [
+    "control-3",
+    "control-9",
+    "control-10",
+    "control.dontcare"
+   ]
+  },
+  {
+   "idea": "ALU control",
+   "slides": [
+    "a65",
+    "a66",
+    "a67",
+    "a83",
+    "a84",
+    "a85",
+    "a86",
+    "a87"
+   ],
+   "label": "clear",
+   "at": [
+    "control-7",
+    "control-8",
+    "control.aluop"
+   ]
+  },
+  {
+   "idea": "Jump",
+   "slides": [
+    "a100",
+    "a101",
+    "a102",
+    "b19",
+    "b20"
+   ],
+   "label": "clear",
+   "at": [
+    "branch-4",
+    "branch.jump"
+   ]
+  },
+  {
+   "idea": "Made-up instructions from past finals",
+   "slides": [
+    "a103",
+    "a104",
+    "a107",
+    "a108",
+    "a109",
+    "a110",
+    "a111",
+    "a112",
+    "a113",
+    "a114",
+    "a115",
+    "a116",
+    "a117",
+    "a118"
+   ],
+   "label": "thin",
+   "why": "Each one is solved, but there is no method for a new one",
+   "source": "The steps the lecture’s own solutions on slides 103 to 118 have in common",
+   "at": [
+    "invent-1",
+    "invent-2",
+    "invent-3",
+    "invent-4",
+    "invent-5",
+    "invent-6",
+    "invent-7",
+    "invent-8",
+    "invent-9",
+    "invent.start",
+    "invent.shift",
+    "invent.newmux",
+    "invent.signals",
+    "invent.part"
+   ]
+  }
+ ],
+ "skipped": {
+  "a1": "title or overview",
+  "a15": "title or overview",
+  "a31": "title or overview",
+  "b1": "title or overview",
+  "b22": "title or overview",
+  "a68": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a69": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a70": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a71": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a72": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a73": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a74": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a75": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a76": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a77": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a78": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a79": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a80": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a81": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a82": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a94": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a95": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "b21": "the full diagram, or practice on it, shown in the guide’s own chapters",
+  "a119": "an open assignment, not solved here on purpose"
+ },
+ "lessons": [
+  {
+   "id": "cycle",
+   "size": "small",
+   "knows": "What a program and an instruction are",
+   "problem": "A quick add has to wait for a slow lw",
+   "idea": "The clock fits the slowest instruction, so time is instructions that run times that cycle.",
+   "mistake": "Counting lines instead of instructions that run, because a branch skips some",
+   "exam": "single-cycle, clock cycle, stages, execution time",
+   "picture": "Bars with the time of each instruction",
+   "does": "Finds the clock and traces a past exam program"
+  },
+  {
+   "id": "parts",
+   "size": "small",
+   "knows": "Registers and lw from the midterm",
+   "problem": "Register 9 holds 10, and both numbers appear in the drawing",
+   "idea": "Numbers go in, values come out, and the ALU turns base plus offset into an address.",
+   "mistake": "Mixing up a register’s number and its value, because both are written on the wires",
+   "exam": "register file, sign extension, IF, ID, EX, MEM, WB",
+   "picture": "The middle of the datapath, lit wire by wire",
+   "does": "Follows a load and orders the stages"
+  },
+  {
+   "id": "mux",
+   "size": "small",
+   "knows": "The parts of the datapath",
+   "problem": "Two instructions want different values at one ALU input",
+   "idea": "A MUX passes one of two inputs, and a control signal chooses.",
+   "mistake": "Reading RegDst as “is a register written”, because the name sounds like it",
+   "exam": "multiplexer, RegDst, ALUSrc, MemtoReg",
+   "picture": "The datapath with the chosen path lit",
+   "does": "Sets three signals for four instructions"
+  },
+  {
+   "id": "control",
+   "size": "big",
+   "knows": "The three MUX signals",
+   "problem": "One wrong bit makes sw overwrite a register",
+   "idea": "Main control turns the opcode into all signals, and ALU control settles the operation.",
+   "mistake": "Marking MemWrite as X, because the instruction doesn’t use memory",
+   "exam": "opcode, control unit, ALUOp, function code, don’t care",
+   "picture": "The datapath next to the signal table",
+   "does": "Fills in the table for lw, sw and beq"
+  },
+  {
+   "id": "branch",
+   "size": "small",
+   "knows": "PC + 4 and the Zero output",
+   "problem": "A branch has 16 bits, and an address needs 32",
+   "idea": "A branch stores a distance in instructions from PC + 4, and it is taken when Branch and Zero are both 1.",
+   "mistake": "Counting from the branch itself, because the PC seems to be there",
+   "exam": "offset, branch target, Zero, PCSrc, jump address",
+   "picture": "The instructions between branch and label",
+   "does": "Works out offsets, targets and the next PC"
+  },
+  {
+   "id": "invent",
+   "size": "big",
+   "knows": "All control signals",
+   "problem": "The exam shows an instruction that does not exist",
+   "idea": "Write it as an equation, compare it with a real instruction, and add a part and a MUX per difference.",
+   "mistake": "Copying the signals of lw without checking which field holds the destination",
+   "exam": "modify and annotate, shifter, new control signal",
+   "picture": "The datapath with the changed wire",
+   "does": "Solves a past question and one new instruction"
+  }
+ ]
+}

@@ -5,3 +5,8 @@ __pycache__/
 Thumbs.db
 
 checkpoints/
+
+# lessons: working files of the study-page skill (slides.md is the text of the lecture slides)
+lessons/final/slides.md
+lessons/final/shots/
+lessons/final/passed.json

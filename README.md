@@ -22,6 +22,7 @@ Nothing to install and nothing to sign up for: open the link and start with F1 f
 | **Final:** understand the datapath | [F1, build the datapath](https://spicyfalcon619.github.io/cse3313-ca-guide/#f01) |
 | **Final:** trace an instruction and get its control signals | [F2, running instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#f02) |
 | **Final:** practise past final questions | [F3, Fall 2024 to Spring 2026](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) |
+| **Final:** learn it by answering, one small step at a time | [Lessons](https://spicyfalcon619.github.io/cse3313-ca-guide/#lessons) |
 | Start the midterm part from the beginning | [Content 01, introduction](https://spicyfalcon619.github.io/cse3313-ca-guide/#c01) |
 | Learn performance (CPU time, CPI, Amdahl, power) | [Content 03](https://spicyfalcon619.github.io/cse3313-ca-guide/#c03) and [Content 04](https://spicyfalcon619.github.io/cse3313-ca-guide/#c04) |
 | Learn MIPS memory, branches, loops, functions | [Content 05](https://spicyfalcon619.github.io/cse3313-ca-guide/#c05), [06](https://spicyfalcon619.github.io/cse3313-ca-guide/#c06) and [07](https://spicyfalcon619.github.io/cse3313-ca-guide/#c07) |
@@ -39,6 +40,8 @@ It follows Lecture 9, with Tasmin Sanjida's Final Content 01 alongside. More cha
 | [F1 · Build the datapath](https://spicyfalcon619.github.io/cse3313-ca-guide/#f01) | Single-cycle, multi-cycle and pipelined; fetch, registers, ALU, data memory, sign extension; the three MUXes; branch target and decision; main control and ALU control |
 | [F2 · Trace instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#f02) | A six-question method, then `add`, `sub`, `and`, `or`, `nor`, `sw`, `lw`, `beq`, `bne`, `addi`, `andi`, `ori` and `j`, one stage at a time |
 | [F3 · Past finals](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) | The five latest finals, Fall 2024 to Spring 2026, for the topics covered so far: custom instructions with the hardware they need, and single-cycle execution time |
+
+The [Lessons](https://spicyfalcon619.github.io/cse3313-ca-guide/#lessons) tab teaches the topics of F1 and F2 again in six short lessons, about an hour in total, with a question on almost every step. The last one is a method for the made-up instructions in F3.
 
 ![The Final page, with its own topics in the bar](docs/screenshots/final.png)
 
@@ -115,6 +118,7 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | `src/c01.html` to `src/c09.html` | One chapter per deck |
 | `src/c10.html`, `src/c11.html` | The midterm papers and the class tests |
 | `src/f01.html` to `src/f03.html` | The final part |
+| `src/lessons.html`, `lessons/final/`, `lessons_page.py` | The Lessons tab, the lessons page it opens, and the step that adds that page to the site |
 | `src/datapath.js` | The datapath model, its drawing and the step-by-step player |
 | `src/home.html`, `src/cheat.html`, `src/lab.html` | The start page, cheat sheet and MIPS lab |
 | `src/shell.html`, `src/style.css`, `src/app.js` | Page frame, design, top navigation, hero bands, cards, routing and progress |
@@ -122,6 +126,18 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | `src/mipsrun.js`, `src/mips.js`, `src/perf.js`, `src/arith.js` | MIPS interpreter, encoder and decoder, performance maths, multiplication and division |
 | `build.py` | Builds `dist/index.html` |
 | `finals_pdf.py` | Prints the past-final solutions in F3 as one PDF per paper (needs Playwright) |
+
+## The lessons page
+
+The Lessons tab of the final part opens a second page, `lessons/final/`. It teaches the same topics in six short lessons: you answer first, then see why. It is made with [study-page](https://github.com/sneho31/study-page) by sneho31, a skill for Claude Code (MIT License). The lessons themselves were written for this guide from the course slides.
+
+`python build.py` needs only the committed `lessons/final/page.html`. `lessons_page.py` gives it this site's colours, themes and a link back. To change a lesson, install the skill, edit the files in `lessons/final/lessons/`, and run this inside `lessons/final/`:
+
+```sh
+python ~/.claude/skills/study-page/scripts/check.py .
+```
+
+It rebuilds `page.html`, tries every step in a browser, and compares the numbers with `proof.py`, which works them out separately. The slide text it also reads, `slides.md`, is not in this repository, so it reports that file as missing on a fresh copy.
 
 ## GitHub Pages
 

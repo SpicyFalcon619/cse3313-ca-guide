@@ -87,7 +87,8 @@
     { id: 'midpast', half: 'mid', name: 'Past questions', decks: ['c10', 'c11'] },
     { id: 'datapath', half: 'final', name: 'Datapath', decks: ['f01'] },
     { id: 'trace', half: 'final', name: 'Instructions', decks: ['f02'] },
-    { id: 'finalpast', half: 'final', name: 'Past questions', decks: ['f03'] }
+    { id: 'finalpast', half: 'final', name: 'Past questions', decks: ['f03'] },
+    { id: 'lessons', half: 'final', name: 'Lessons', decks: ['lessons'] } /* one page that leads to lessons/final */
   ];
   function halfDecks(id) { return chapters.filter(function (c) { return isFinal(c) === (id === 'final'); }); }
   function groupOf(deckId) { return GROUPS.filter(function (g) { return g.decks.indexOf(deckId) > -1; })[0]; }
@@ -136,6 +137,11 @@
       acts: '<a class="hbtn cream" href="#' + decks[0].id + '">Start with ' + (h.id === 'final' ? decks[0].dataset.num : esc(deckName(decks[0]))) + '</a><a class="hbtn" href="#' + past[0].id + '">Past questions</a>',
       plate: plateSvg(deckItems(h.id), h.caption, h.mark)
     });
+  });
+  addHero($('#lessons'), {
+    num: 'F', kick: '<b>Final</b> · 6 short lessons, about 67 minutes', title: 'Learn it by answering',
+    lede: 'You predict first, then see why. Every wrong choice tells you what went wrong. The lessons cover the same slides as F1 and F2.',
+    acts: '<a class="hbtn cream" href="lessons/final/">Open the lessons</a><a class="hbtn" href="lessons/final/#exam">Exam questions</a>'
   });
   ['commands', 'cheat', 'lab'].forEach(function (id) {
     var p = $('#' + id), h = $('header.c-head', p), t = h ? $('h1', h).textContent : p.dataset.name, l = h ? $('.lede', h).textContent : '';
@@ -225,7 +231,7 @@
     '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
   /* the second row: only inside a half, and only that half's groups */
   function paintNav(p) {
-    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : p.classList.contains('chapter') ? p.id : '', g = deckId ? groupOf(deckId) : null;
+    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : p.classList.contains('chapter') || p.id === 'lessons' ? p.id : '', g = deckId ? groupOf(deckId) : null;
     var half = HALVES.filter(function (h) { return h.id === (g ? g.half : p.id); })[0], tab = half ? half.id : p.id;
     document.documentElement.classList.toggle('has-sub', !!half);
     subnav.hidden = !half;
