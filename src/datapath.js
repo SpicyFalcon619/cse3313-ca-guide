@@ -12,13 +12,13 @@
   const alu = (op, a, b) => ({ ADD: a + b, SUB: a - b, AND: a & b, OR: a | b, NOR: ~(a | b), SLT: a < b ? 1 : 0 })[op] | 0;
   const X = 'X';
 
-  /* the eight signals of the main control unit, in the order the slides list them */
+  /* the eight signals of the main control unit, in the order the slides list them. ALUOp is a word, as on the solved slides (slide 119: "Represent ALU operations symbolically") */
   function control(name) {
     const row = (RegDst, Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc, RegWrite) => ({ RegDst, Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc, RegWrite });
-    if (FUNCT[name]) return row(1, 0, 0, 0, '10', 0, 0, 1);
+    if (FUNCT[name]) return row(1, 0, 0, 0, name.toUpperCase(), 0, 0, 1);
     return {
-      lw: row(0, 0, 1, 1, '00', 0, 1, 1), sw: row(X, 0, 0, X, '00', 1, 1, 0),
-      beq: row(X, 1, 0, X, '01', 0, 0, 0), bne: row(X, 1, 0, X, '01', 0, 0, 0),
+      lw: row(0, 0, 1, 1, 'ADD', 0, 1, 1), sw: row(X, 0, 0, X, 'ADD', 1, 1, 0),
+      beq: row(X, 1, 0, X, 'SUB', 0, 0, 0), bne: row(X, 1, 0, X, 'SUB', 0, 0, 0),
       addi: row(0, 0, 0, 0, 'ADD', 0, 1, 1), andi: row(0, 0, 0, 0, 'AND', 0, 1, 1), ori: row(0, 0, 0, 0, 'OR', 0, 1, 1),
       j: row(X, 0, 0, X, X, 0, X, 0)
     }[name];
@@ -195,7 +195,7 @@
     Object.keys(CTEXTY).forEach(c => {
       if (!showC(c)) return;
       const v = o.ctl ? o.ctl[c] : undefined, off = o.ctl && !o.seen('id');
-      g += '<text class="l cn' + (v === X ? ' x' : '') + '" x="474" y="' + CTEXTY[c] + '">' + c + (v !== undefined && !off && (o.trace || c !== 'ALUOp') ? ' <tspan class="cv">= ' + v + '</tspan>' : '') + '</text>';
+      g += '<text class="l cn' + (v === X ? ' x' : '') + '" x="474" y="' + CTEXTY[c] + '">' + c + (v !== undefined && !off ? ' <tspan class="cv">= ' + v + '</tspan>' : '') + '</text>';
     });
     if (o.jump && o.jump !== 3) g += '<text class="l cn" x="437" y="10">Jump' + (o.ctl && o.ctl.Jump !== undefined && o.seen('id') ? ' <tspan class="cv">= ' + o.ctl.Jump + '</tspan>' : '') + '</text>';
     (o.extra || []).forEach(name => EXTRA[name].forEach(e => { g += '<g class="ex' + (o.seen && !o.seen(e[0]) ? ' dim' : '') + '">' + e[1] + '</g>'; }));
@@ -289,7 +289,7 @@
       val: { op: 'ds', rs: '$s1', rt: '$s0', wreg: '$s0', imm: '255', sx: '255', rd1: '$s1', b: '3', aluctl: 'SUB', alu: '$s1 − 3', wb: 'Write data = Memory[$s1 − 3]', npcj: 'Next PC = PC + 4' },
       notes: { if: F0, id: 'rs gives $s1. rt holds $s0, the destination, so <b>RegDst = 0</b>.', ex: '64 = 2<sup>6</sup>, so dividing by 64 is a <b>shift right by 6</b>: 255 → 3. New: that shifter and a MUX, with <b>DivOff = 1</b>. ALUSrc = 1 and the ALU does SUB: $s1 − 3.', mem: 'The result is an address. <b>MemRead = 1</b> reads Memory[$s1 − 3].', wb: '<b>MemtoReg = 1</b> picks the memory output and <b>RegWrite = 1</b> writes it into $s0.', pc: PC4 },
       result: '$s0 = Memory[$s1 − 3]. It is lw with a divided offset and a subtraction.' },
-    csmax: { title: 'cs $s0, $s1, $s2', given: '$s0 = max($s1, $s2) × 8', jump: 1, aluOp: 'SLT', extra: ['max'], news: { ShiftWB: 1 }, ctl: row(1, 0, 0, 0, '10', 0, 0, 1, 0),
+    csmax: { title: 'cs $s0, $s1, $s2', given: '$s0 = max($s1, $s2) × 8', jump: 1, aluOp: 'SLT', extra: ['max'], news: { ShiftWB: 1 }, ctl: row(1, 0, 0, 0, 'SLT', 0, 0, 1, 0),
       on: FETCH.concat(['rs', 'rt', 'rd', 'wreg', 'rd1', 'rd1b', 'rd2', 'rd2b', 'b', 'aluctl', 'funct', 'wb', 'njin', 'npcj']), used: BASE.concat(['REG', 'M1', 'M2', 'ALU', 'AC', 'M3', 'M4', 'MJ']),
       val: { op: 'cs', rs: '$s1', rt: '$s2', rd: '$s0', wreg: '$s0', aluctl: 'SLT', wb: 'Write data = max($s1, $s2) × 8', npcj: 'Next PC = PC + 4' },
       notes: { if: F0, id: 'R-type: rs gives $s1, rt gives $s2, and <b>RegDst = 1</b> picks rd ($s0).', ex: 'ALUSrc = 0 and the ALU does <b>SLT</b>: 1 if $s1 < $s2, otherwise 0. New: a MUX that uses <b>that ALU result bit</b> as its select, so 0 gives $s1 and 1 gives $s2. The control unit does not drive it.', mem: 'Data memory is not used: MemRead = 0, MemWrite = 0.', wb: 'New: a shift left 3 (× 8) and a MUX, with <b>ShiftWB = 1</b>. MemtoReg = 0 and RegWrite = 1 write it into $s0.', pc: PC4 },
@@ -343,7 +343,7 @@
     return draw({ ctl: sp.ctl, jump: sp.jump, on, used: new Set(sp.used), val: sp.val, extra: sp.extra, stage, seen: st => order.indexOf(st) <= k, label: sp.title + ' on the single-cycle datapath' });
   }
   function signals(sp) {
-    const cells = CONTROL.map(c => [c, c === 'ALUOp' ? sp.aluOp : sp.ctl[c]]).map(p => p[0] === 'ALUOp' ? ['ALU operation', p[1]] : p);
+    const cells = CONTROL.map(c => [c, sp.ctl[c]]);
     if (sp.jump) cells.push(['Jump', sp.ctl.Jump]);
     Object.keys(sp.news || {}).forEach(n => cells.push([n, sp.news[n], 1]));
     return '<div class="sigs">' + cells.map(c => '<div class="' + (c[2] ? 'n' : c[1] === X ? 'x' : c[1] === 1 ? 'one' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></div>').join('') + '</div>';

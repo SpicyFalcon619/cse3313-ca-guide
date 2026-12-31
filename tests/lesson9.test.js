@@ -17,7 +17,7 @@ test('the wires and control values drawn step by step equal the datapath model',
     assert.equal(new Set(wires).size, wires.length, k + ' draws a wire twice');
     const want = [...spec.on].filter(w => k === 'beq' || !NOT_DRAWN.includes(w));
     assert.deepEqual([...wires].sort(), want.sort(), k);
-    for (const c of D.CONTROL) assert.equal(String(ctl[c]), String(c === 'ALUOp' && k === 'addi' ? '00' : spec.ctl[c]), k + ' ' + c);
+    for (const c of D.CONTROL) assert.equal(String(ctl[c]), String(spec.ctl[c]), k + ' ' + c);
     for (const s of steps) { for (const w in s.v) assert.ok(D.SPOT[w] && s.w.includes(w), k + ' label ' + w); for (const p of s.p || []) assert.ok(D.PARTS[p], p); }
   }
 });

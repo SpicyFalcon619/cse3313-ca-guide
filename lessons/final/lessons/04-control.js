@@ -49,7 +49,7 @@ lesson({
       ask: fill({ card: 'table', head: ['Signal', 'beq'], rows: Object.keys(R_TYPE).map(s => [s, gap('beq', s)]), end: 'Its only effect is on the PC, so Branch is the only 1.' }) },
 
     { move: 'work', title: 'The ALU gets its own small control',
-      text: 'Main control sends two bits, ALUOp: 00 add, 01 subtract, 10 “read the [[function code]]”.',
+      text: 'Main control sends two bits, ALUOp: 00 add, 01 subtract, 10 “read the [[function code]]”. On your sheet, write the word instead, as the solved slides do.',
       show: html('<p class="formula">ALUOp + function code -> ALU operation</p>'),
       ask: fill({ card: 'aluop', head: ['', 'ALUOp', 'Funct', 'ALU does'], rows: [['add', '10', '100000', 'ADD'],
         ['sub', '10', '100010', opGap('sub', 'SUB', 'ALUOp 10 means the function code decides, and 100010 is subtract.')],
@@ -102,12 +102,12 @@ lesson({
   keep: 'R-type: RegDst 1, RegWrite 1, rest 0. lw: ALUSrc, MemtoReg, RegWrite, MemRead 1. sw: ALUSrc, MemWrite 1. beq: Branch 1.',
   recall: [
     ['Which signals can be X?', 'RegDst and MemtoReg, when RegWrite is 0. Never RegWrite, MemWrite, MemRead or Branch.'],
-    ['ALUOp', '00 add for lw and sw, 01 subtract for beq, 10 read the function code for R-type.'],
+    ['ALUOp', '00 add for lw and sw, 01 subtract for beq, 10 read the function code for R-type. On your sheet, write the word: ADD, SUB, AND, OR or SLT.'],
     ['ALUOp or ALU operation?', 'ALUOp is 2 bits from main control. The ALU operation is 4 bits from ALU control.'],
     ['What main control reads', 'Only the opcode, bits 31 to 26.']],
   notes: [
     ['Added: four questions', 'Lecture 9 slides 63 and 64', 'The lecture lists the signals one by one. The questions are a way to find the values without learning the table by heart.'],
     ['Explained: X', 'Lecture 9 slides 89 and 92', 'The slides write X without a rule. The rule here: X only where the choice can’t change anything.'],
     ['Kept: ALUOp and function codes', 'Lecture 9 slides 65 and 66', 'Same codes. The 4-bit ALU operations are 0010 for ADD, 0110 for SUB and 0000 for AND.'],
-    ['Question for your teacher', 'Tasmin Sanjida’s slides 9 to 18', 'These write ALUOp as a word, like “add” or “sub”. Ask whether the exam wants the word or the two bits.']]
+    ['Word or bits on the sheet?', 'Lecture 9 slides 80 to 119', 'The solved slides write the operation as a word, and slide 119 says “Represent ALU operations symbolically”. So write ADD, SUB or X, and learn the bits for theory questions.']]
 });

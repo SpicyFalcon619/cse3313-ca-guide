@@ -234,7 +234,7 @@
       <tr><td><b>MemWrite</b></td><td>Memory is not written</td><td>Memory is written</td></tr>
       <tr><td><b>ALUSrc</b></td><td>Second input is a register</td><td>Second input is the immediate</td></tr>
       <tr><td><b>RegWrite</b></td><td>No register is written</td><td>A register is written</td></tr>
-      <tr><td><b>ALUOp</b></td><td colspan="2">2 bits, sent to the ALU control unit</td></tr>
+      <tr><td><b>ALUOp</b></td><td colspan="2">2 bits, sent to the ALU control unit. On a solved sheet, write the word instead: ADD, SUB, AND, OR, SLT</td></tr>
     </tbody>
   </table>
   <div class="box key"><b class="lab">What X means</b><p>X is <b>don’t care</b>: 0 or 1 would both be fine. If RegWrite = 0, nothing is written to a register, so it does not matter which destination (RegDst) or which value (MemtoReg) is picked. Write X for both.</p></div>
@@ -261,7 +261,7 @@
       <tr><td><code>nor</code></td><td class="n">10</td><td class="n">100111</td><td>NOR</td><td class="n">1100</td></tr>
     </tbody>
   </table>
-  <div class="box key"><b class="lab">Two signals, easy to confuse</b><p><b>ALUOp</b> is 2 bits and comes from the main control unit. The <b>ALU operation</b> is 4 bits and comes from the ALU control unit. On the worked diagrams, both teachers write the operation as a word, such as ADD or SUB.</p></div>
+  <div class="box key"><b class="lab">Two signals, easy to confuse</b><p><b>ALUOp</b> is 2 bits and comes from the main control unit. The <b>ALU operation</b> is 4 bits and comes from the ALU control unit. The solved slides never write these bits on the diagram. They write the operation as a word, such as ADD or SUB, and X when the ALU is not used. Do the same on your sheet.</p></div>
 </section>
 
 <section class="topic" id="f01-whole" data-title="The complete datapath, piece by piece" data-slides="68–69">
@@ -279,7 +279,7 @@
   <details class="check"><summary>4. Which MUX input does RegDst = 0 select, and which instructions use it?</summary><div class="ans"><p>rt, bits [20–16]. I-type instructions that write a register use it: <code>lw</code>, <code>addi</code>, <code>andi</code>, <code>ori</code>.</p></div></details>
   <details class="check"><summary>5. A beq at address 2000 jumps to 2040. What is in the immediate field?</summary><div class="ans"><p>(2040 − 2004) ÷ 4 = 36 ÷ 4 = <b>9</b>.</p></div></details>
   <details class="check"><summary>6. The ALU result is 0 for an and instruction. Is a branch taken?</summary><div class="ans"><p>No. Zero = 1 but Branch = 0, so the AND gate gives 0.</p></div></details>
-  <details class="check"><summary>7. Which inputs does the ALU control unit need for sub?</summary><div class="ans"><p>ALUOp = 10 and the function code 100010. It outputs 0110, subtract.</p></div></details>
+  <details class="check"><summary>7. Which inputs does the ALU control unit need for sub?</summary><div class="ans"><p>ALUOp = 10 and the function code 100010. It outputs 0110, subtract. On the sheet, just write SUB.</p></div></details>
 </section>
 </div>
 </article>

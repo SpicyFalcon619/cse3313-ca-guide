@@ -6,7 +6,7 @@
     <li>Go in order. Every part uses only words that an earlier part has explained.</li>
     <li>Turn on <b>Stop after every step</b> under the video. It waits for you after each sentence, so you can draw the same wire on your sheet.</li>
     <li>After the video, press <b>Next</b>. The cards say the same thing in writing and let you do it yourself.</li>
-    <li>Short of time? Parts 2, 4, 5, 6 and 7 are the core. They take about 37 minutes.</li>
+    <li>Short of time? Parts 2, 4, 5, 6 and 7 are the core. They take about 35 minutes.</li>
     <li>You are ready when you can draw <code>add</code>, <code>lw</code>, <code>sw</code> and <code>beq</code> on an empty sheet without looking.</li>
   </ul>
 </div>
@@ -120,15 +120,16 @@
   <p>If a part is missing, there is a fourth step: draw it. <code>add</code>, <code>lw</code>, <code>sw</code> and <code>beq</code> never need that.</p>
   <h3>Draw it yourself</h3>
   <div data-tool="l9trace" data-list="add" data-name="add, one wire at a time"></div>
-  <h3>Two signals people mix up</h3>
+  <h3>ALUOp: write the word</h3>
+  <p>The solved slides always write the operation as a word, never as bits. The assignment says the same: “Represent ALU operations symbolically.” The bits behind the words are in <a href="#f00-control">the control page</a>.</p>
   <table class="t">
     <thead><tr><th></th><th>From</th><th>To</th><th>For add</th></tr></thead>
     <tbody>
-      <tr><td><b>ALUOp</b></td><td>Control</td><td>ALU control</td><td>10, which means “look at funct”</td></tr>
-      <tr><td><b>ALU operation</b></td><td>ALU control</td><td>ALU</td><td>0010, which means add</td></tr>
+      <tr><td><b>ALUOp</b></td><td>Control</td><td>ALU control</td><td>ADD</td></tr>
+      <tr><td><b>ALU operation</b></td><td>ALU control</td><td>ALU</td><td>ADD</td></tr>
     </tbody>
   </table>
-  <p><code>sub</code>, <code>and</code> and <code>or</code> are drawn in exactly the same way. Only funct is different, so the ALU gets a different code.</p>
+  <p><code>sub</code>, <code>and</code> and <code>or</code> are drawn in exactly the same way. Only funct is different, so you write SUB, AND or OR instead of ADD.</p>
   <h3>Check yourself</h3>
   <details class="check"><summary>Why is RegDst 1 for add?</summary><div class="ans"><p>The written register, $t0, is in rd, and the rd wire arrives at input 1 of that MUX.</p></div></details>
   <details class="check"><summary>Why does the 30 go around the data memory?</summary><div class="ans"><p>There is no memory in $t0 = $s0 + $s1. The ALU result is already the answer.</p></div></details>
@@ -148,13 +149,13 @@
       <tr><td>Second value for the ALU?</td><td>A register, ALUSrc = 0</td><td>The constant, ALUSrc = 1</td></tr>
       <tr><td>Is memory read?</td><td>No, MemRead = 0</td><td>Yes, MemRead = 1</td></tr>
       <tr><td>What goes back?</td><td>The ALU result, MemtoReg = 0</td><td>The memory value, MemtoReg = 1</td></tr>
-      <tr><td>Who tells the ALU to add?</td><td>funct, ALUOp = 10</td><td>Control directly, ALUOp = 00</td></tr>
+      <tr><td>Who tells the ALU to add?</td><td>funct. ALUOp = ADD</td><td>Control directly. ALUOp = ADD</td></tr>
     </tbody>
   </table>
   <div class="box warn"><b class="lab">2008 is not the answer</b><p>In lw the ALU only makes the address. The answer is the 50 that memory finds there.</p></div>
   <h3>Check yourself</h3>
   <details class="check"><summary>Why do we not draw a wire to Read register 2 in lw?</summary><div class="ans"><p>Only $s0 is on the right of the equation, so only one register has to be read.</p></div></details>
-  <details class="check"><summary>Why do we not draw the funct wire in lw?</summary><div class="ans"><p>lw has no funct. Bits 5–0 are part of the constant. ALUOp = 00 already says “just add”.</p></div></details>
+  <details class="check"><summary>Why do we not draw the funct wire in lw?</summary><div class="ans"><p>lw has no funct. Bits 5–0 are part of the constant. Control already says ADD.</p></div></details>
 </section>
 
 <section class="topic" id="f00-sw" data-title="Drawing sw, then all three side by side" data-slides="88–89">
@@ -193,11 +194,11 @@
       <tr><td><b>RegDst</b></td><td>Which box is written? rt = 0, rd = 1</td><td>When RegWrite is 0</td></tr>
       <tr><td><b>MemtoReg</b></td><td>What goes back? ALU = 0, memory = 1</td><td>When RegWrite is 0</td></tr>
       <tr><td><b>ALUSrc</b></td><td>Second ALU value? Register = 0, constant = 1</td><td>When the ALU is not used</td></tr>
-      <tr><td><b>ALUOp</b></td><td>Which note does the helper get?</td><td>When the ALU is not used</td></tr>
+      <tr><td><b>ALUOp</b></td><td>What should the ALU do? Write ADD, SUB, AND, OR or SLT</td><td>When the ALU is not used</td></tr>
     </tbody>
   </table>
   <h3>The boss, the helper and the note</h3>
-  <p><b>Control</b> is the boss and sees only op. The <b>ALU control</b> is the helper and sees funct. ALUOp is the short note between them.</p>
+  <p><b>Control</b> is the boss and sees only op. The <b>ALU control</b> is the helper and sees funct. ALUOp is the short note between them. Inside the processor the note is two bits:</p>
   <table class="t">
     <thead><tr><th>ALUOp</th><th>The note says</th><th>Used by</th><th>Code sent to the ALU</th></tr></thead>
     <tbody>
@@ -206,6 +207,7 @@
       <tr><td class="n">10</td><td>Look at funct</td><td><code>add</code>, <code>sub</code>, <code>and</code>, <code>or</code></td><td>add 0010, sub 0110, and 0000, or 0001</td></tr>
     </tbody>
   </table>
+  <div class="box key"><b class="lab">On your sheet, write the word</b><p><code>add</code>, <code>addi</code>, <code>lw</code>, <code>sw</code>: <b>ADD</b>. <code>sub</code>, <code>beq</code>, <code>bne</code>: <b>SUB</b>. ALU not used, as in <code>j</code>: <b>X</b>. Learn the bits only in case a question asks what they mean.</p></div>
   <h3>Your turn</h3>
   <div data-tool="l9control" data-list="add,lw,sw,beq,addi,j"></div>
   <p>The <a href="#sim">simulator</a> shows all eight values, with the reason for each, for nineteen instructions.</p>

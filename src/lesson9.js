@@ -23,7 +23,7 @@
         { q: 'Which box will be written?', a: '$t0, because it is on the left of the equation. Its number, 8, is in rd, bits 15–11. That wire arrives at input 1 of the MUX, so RegDst is 1.', w: ['rd', 'wreg'], c: { RegDst: 1 }, v: { rd: ['8', 'r'], wreg: ['8', 'r'] }, p: ['M1'] },
         { q: 'What comes out at Read data 1?', a: 'What is inside box 16: the value 10. Draw it to the top input of the ALU.', w: ['rd1', 'rd1b'], v: { rd1: ['10', 'v'] }, p: ['ALU'] },
         { q: 'What is the second value for the ALU?', a: 'The value of $s1, which is 20. It comes from a register, so it uses input 0 of the MUX. ALUSrc is 0.', w: ['rd2', 'rd2b', 'b'], c: { ALUSrc: 0 }, v: { rd2: ['20', 'v'], b: ['20', 'v'] }, p: ['M2'] },
-        { q: 'Who tells the ALU to add?', a: 'Control sends the note ALUOp = 10, which means “look at funct”. funct, bits 5–0, is 32, and 32 means add. So the ALU control sends the code 0010.', w: ['funct', 'aluctl'], c: { ALUOp: '10' }, v: { funct: ['32', 'r'], aluctl: ['0010', 'c'] }, p: ['AC'] },
+        { q: 'Who tells the ALU to add?', a: 'funct, bits 5–0. It is 32, and 32 means add. Write the word: ALUOp is ADD, and the wire from the ALU control to the ALU is ADD too.', w: ['funct', 'aluctl'], c: { ALUOp: 'ADD' }, v: { funct: ['32', 'r'], aluctl: ['ADD', 'c'] }, p: ['AC'] },
         { q: 'Does the answer go through data memory?', a: 'No. The equation has no memory in it. So 30 goes around the memory, to input 0 of the last MUX. MemtoReg is 0. MemRead and MemWrite are 0 too.', w: ['alu2'], c: { MemtoReg: 0, MemRead: 0, MemWrite: 0 }, v: { alu2: ['30', 'v'] }, p: ['M3'] },
         { q: 'How does 30 get into $t0?', a: 'Along the long wire: down, all the way left, and up into Write data. Writing needs permission, so RegWrite is 1. Now $t0 is 30.', w: ['wb'], c: { RegWrite: 1 }, v: { wb: ['30 goes into $t0', 'v'] } },
         next])
@@ -35,7 +35,7 @@
         { q: 'Which box will be written?', a: '$t0, box 8. But lw has no rd, because the constant took that place. The 8 is in rt, so follow the branch of the rt wire down to input 0 of the MUX. RegDst is 0.', w: ['rt', 'rtmux', 'wreg'], c: { RegDst: 0 }, v: { rt: ['8', 'r'], wreg: ['8', 'r'] }, p: ['M1'] },
         { q: 'What comes out at Read data 1?', a: 'What is inside box 16: 2000. It goes to the top input of the ALU.', w: ['rd1', 'rd1b'], v: { rd1: ['2000', 'v'] }, p: ['ALU'] },
         { q: 'What is the second value for the ALU?', a: 'The constant 8, from bits 15–0. Sign extend makes it 32 bits long, and the value is still 8. It uses input 1 of the MUX, so ALUSrc is 1.', w: ['imm', 'sx', 'sxm', 'b'], c: { ALUSrc: 1 }, v: { imm: ['8', 'v'], sx: ['8', 'v'], b: ['8', 'v'] }, p: ['SX', 'M2'] },
-        { q: 'Who tells the ALU to add?', a: 'lw has no funct, so Control says it directly. ALUOp = 00 means “just add”. The ALU control sends 0010.', w: ['aluctl'], c: { ALUOp: '00' }, v: { aluctl: ['0010', 'c'] }, p: ['AC'] },
+        { q: 'Who tells the ALU to add?', a: 'lw has no funct, so Control says it directly. ALUOp is ADD, and so is the wire from the ALU control to the ALU.', w: ['aluctl'], c: { ALUOp: 'ADD' }, v: { aluctl: ['ADD', 'c'] }, p: ['AC'] },
         { q: '2000 + 8 = 2008. Is that the answer?', a: 'No, it is only an address. It tells us where the answer is. Send it to Address of the data memory.', w: ['alu'], v: { alu: ['2008', 'a'] }, p: ['DM'] },
         { q: 'What does the memory do?', a: 'It is read, so MemRead is 1 and MemWrite is 0. The value at 2008, which is 50, comes out. It is at input 1 of the last MUX, on top, so MemtoReg is 1.', w: ['mem'], c: { MemRead: 1, MemWrite: 0, MemtoReg: 1 }, v: { mem: ['50', 'v'] }, p: ['M3'] },
         { q: 'How does 50 get into $t0?', a: 'Along the same long wire as in add, into Write data. A register is written, so RegWrite is 1.', w: ['wb'], c: { RegWrite: 1 }, v: { wb: ['50 goes into $t0', 'v'] } },
@@ -48,7 +48,7 @@
         { q: 'Is $t0 read or written this time?', a: 'Read. It is on the right of the equation. So rt, box 8, goes straight to Read register 2. Write register gets nothing. No box is written, so RegWrite is 0 and RegDst is X.', w: ['rt'], c: { RegWrite: 0, RegDst: 'X' }, v: { rt: ['8', 'r'] } },
         { q: 'What comes out at Read data 1?', a: '2000, the value inside box 16. It goes to the top input of the ALU.', w: ['rd1', 'rd1b'], v: { rd1: ['2000', 'v'] }, p: ['ALU'] },
         { q: 'What is the second value for the ALU?', a: 'The constant 8, exactly like lw. It goes through Sign extend and input 1 of the MUX. ALUSrc is 1.', w: ['imm', 'sx', 'sxm', 'b'], c: { ALUSrc: 1 }, v: { imm: ['8', 'v'], sx: ['8', 'v'], b: ['8', 'v'] }, p: ['SX', 'M2'] },
-        { q: 'Who tells the ALU to add?', a: 'Control, directly. ALUOp = 00 means “just add”, and the ALU control sends 0010.', w: ['aluctl'], c: { ALUOp: '00' }, v: { aluctl: ['0010', 'c'] }, p: ['AC'] },
+        { q: 'Who tells the ALU to add?', a: 'Control, directly, like in lw. ALUOp is ADD, and the ALU control passes it on.', w: ['aluctl'], c: { ALUOp: 'ADD' }, v: { aluctl: ['ADD', 'c'] }, p: ['AC'] },
         { q: 'Where will the value be stored?', a: 'At 2000 + 8 = 2008. Send 2008 to Address.', w: ['alu'], v: { alu: ['2008', 'a'] }, p: ['DM'] },
         { q: 'What will be stored there?', a: 'The value of $t0, which is 50. It leaves at Read data 2, goes down at the dot, and right to Write data of the memory. Only sw uses this wire. MemWrite is 1, MemRead is 0.', w: ['rd2', 'rd2mem'], c: { MemWrite: 1, MemRead: 0 }, v: { rd2: ['50', 'v'], rd2mem: ['50', 'v'] } },
         { q: 'Does anything go back to the registers?', a: 'No. There is no long orange wire in sw. So the last MUX does not matter, and MemtoReg is X.', w: [], c: { MemtoReg: 'X' }, v: {} },
@@ -59,7 +59,7 @@
       steps: fetch(4, 'beq').concat([
         { q: 'Which registers are read?', a: 'Both. $t1 is box 9 and $t2 is box 10. Nothing is written, so RegWrite is 0, and RegDst and MemtoReg are X.', w: ['rs', 'rt'], c: { RegWrite: 0, RegDst: 'X', MemtoReg: 'X' }, v: { rs: ['9', 'r'], rt: ['10', 'r'] }, p: ['REG'] },
         { q: 'Which two values go to the ALU?', a: 'The two register values, 10 and 10. The second one comes from a register, so ALUSrc is 0, even though beq has a constant.', w: ['rd1', 'rd1b', 'rd2', 'rd2b', 'b'], c: { ALUSrc: 0 }, v: { rd1: ['10', 'v'], rd2: ['10', 'v'], b: ['10', 'v'] }, p: ['ALU', 'M2'] },
-        { q: 'How does the ALU check if they are equal?', a: 'It subtracts. ALUOp = 01 means subtract, and the ALU control sends 0110.', w: ['aluctl'], c: { ALUOp: '01' }, v: { aluctl: ['0110', 'c'] }, p: ['AC'] },
+        { q: 'How does the ALU check if they are equal?', a: 'It subtracts. So ALUOp is SUB, and the wire from the ALU control to the ALU is SUB too.', w: ['aluctl'], c: { ALUOp: 'SUB' }, v: { aluctl: ['SUB', 'c'] }, p: ['AC'] },
         { q: '10 − 10 = 0. What does the Zero output say?', a: 'The result is 0, so Zero is 1. It means “yes, the result is zero”. The wire goes up to the AND gate.', w: ['zero'], v: { zero: ['Zero = 1', 'c'] }, p: ['AND'] },
         { q: 'At the same time: how far away is LABEL?', a: 'The offset is 3 lines. It goes through Sign extend and then up, not to the ALU. Shift left 2 multiplies by 4, so 3 lines become 12 bytes.', w: ['imm', 'sx', 'sxsh', 'sh'], v: { imm: ['3', 'v'], sx: ['3', 'v'], sh: ['12', 'v'] }, p: ['SX', 'SH2'] },
         { q: 'What is the address of LABEL?', a: 'The second adder takes 1004 from the top and 12 from below. 1004 + 12 = 1016. It waits at input 1 of the top MUX.', w: ['pc4br', 'br'], v: { br: ['1016', 'a'] }, p: ['ADDB', 'M4'] },
@@ -72,7 +72,7 @@
         { q: 'Which register is read?', a: 'Only $t1. Box 9, in rs, goes to Read register 1.', w: ['rs'], v: { rs: ['9', 'r'] }, p: ['REG'] },
         { q: 'Which box will be written?', a: '$t0, box 8. There is no rd in an I-type, so it is in rt, like lw. RegDst is 0.', w: ['rt', 'rtmux', 'wreg'], c: { RegDst: 0 }, v: { rt: ['8', 'r'], wreg: ['8', 'r'] }, p: ['M1'] },
         { q: 'Which two values go to the ALU?', a: '10 from the register and the constant 20 through Sign extend. The second one is a constant, so ALUSrc is 1.', w: ['rd1', 'rd1b', 'imm', 'sx', 'sxm', 'b'], c: { ALUSrc: 1 }, v: { rd1: ['10', 'v'], imm: ['20', 'v'], sx: ['20', 'v'], b: ['20', 'v'] }, p: ['ALU', 'SX', 'M2'] },
-        { q: 'Who tells the ALU to add?', a: 'There is no funct, so Control says it directly: ALUOp = 00, just add. The code is 0010.', w: ['aluctl'], c: { ALUOp: '00' }, v: { aluctl: ['0010', 'c'] }, p: ['AC'] },
+        { q: 'Who tells the ALU to add?', a: 'There is no funct, so Control says it directly: ALUOp is ADD.', w: ['aluctl'], c: { ALUOp: 'ADD' }, v: { aluctl: ['ADD', 'c'] }, p: ['AC'] },
         { q: 'The ALU gives 30. Is this an address?', a: 'No. This time it is the answer. From here it goes like add: around the memory, to input 0 of the last MUX. MemtoReg, MemRead and MemWrite are 0.', w: ['alu2'], c: { MemtoReg: 0, MemRead: 0, MemWrite: 0 }, v: { alu2: ['30', 'v'] }, p: ['M3'] },
         { q: 'How does 30 get into $t0?', a: 'The long wire back to Write data. RegWrite is 1. addi begins like lw and ends like add.', w: ['wb'], c: { RegWrite: 1 }, v: { wb: ['30 goes into $t0', 'v'] } },
         next])
@@ -98,11 +98,11 @@
 
   /* ================= 3. the control questions ================= */
   const FACT = {
-    add: { reg: ['rd', '$t0 is on the left, and an R-type names it in rd'], second: 'register', back: 'ALU', alu: ['10', 'add is an R-type, so the note says “look at funct”'] },
-    lw: { reg: ['rt', '$t0 is on the left, and an I-type has no rd, so it is in rt'], memRead: 1, second: 'constant', back: 'memory', alu: ['00', 'the ALU makes an address, so just add'] },
-    sw: { memWrite: 1, second: 'constant', alu: ['00', 'the ALU makes an address, so just add'] },
-    beq: { branch: 1, second: 'register', alu: ['01', 'to compare two numbers, subtract them'] },
-    addi: { reg: ['rt', '$t0 is on the left, and an I-type has no rd, so it is in rt'], second: 'constant', back: 'ALU', alu: ['00', 'there is no funct, so Control says “just add” directly'] },
+    add: { reg: ['rd', '$t0 is on the left, and an R-type names it in rd'], second: 'register', back: 'ALU', alu: ['ADD', 'the equation adds two registers, and funct says add'] },
+    lw: { reg: ['rt', '$t0 is on the left, and an I-type has no rd, so it is in rt'], memRead: 1, second: 'constant', back: 'memory', alu: ['ADD', 'the ALU makes an address, so it adds'] },
+    sw: { memWrite: 1, second: 'constant', alu: ['ADD', 'the ALU makes an address, so it adds'] },
+    beq: { branch: 1, second: 'register', alu: ['SUB', 'to compare two numbers, subtract them'] },
+    addi: { reg: ['rt', '$t0 is on the left, and an I-type has no rd, so it is in rt'], second: 'constant', back: 'ALU', alu: ['ADD', 'the equation adds the constant'] },
     j: { alu: ['X', 'the ALU is not used at all'] }
   };
   const CONTROL_Q = [
@@ -113,7 +113,7 @@
     ['RegDst', 'Which box is written? 0 = rt, 1 = rd', f => f.reg ? [f.reg[0] === 'rd' ? 1 : 0, 'The number is in ' + f.reg[0] + ': ' + f.reg[1] + '.'] : ['X', 'RegWrite is 0, so nobody cares which box.']],
     ['ALUSrc', 'Second value for the ALU? 0 = register, 1 = constant', (f, k) => f.second === 'register' ? [0, k === 'beq' ? 'The ALU compares two registers. The offset goes to the other adder.' : 'Both values come from registers.'] : f.second ? [1, 'The second value is the constant inside the instruction.'] : ['X', 'The ALU is not used.']],
     ['MemtoReg', 'What goes back to the register? 0 = ALU, 1 = memory', f => f.back ? [f.back === 'ALU' ? 0 : 1, f.back === 'ALU' ? 'The ALU result is the answer.' : 'The answer is the value found in memory.'] : ['X', 'RegWrite is 0, so nothing goes back.']],
-    ['ALUOp', 'Which note does the ALU control get?', f => [f.alu[0], f.alu[1].charAt(0).toUpperCase() + f.alu[1].slice(1) + '.']]
+    ['ALUOp', 'What should the ALU do? Write the word', f => [f.alu[0], f.alu[1].charAt(0).toUpperCase() + f.alu[1].slice(1) + '.']]
   ];
   const answer = (k, row) => row[2](FACT[k], k);
 
@@ -140,12 +140,12 @@
     ['Instruction memory', 'Where the program is stored', ['IM'], 'An address, 1000', 'The 32 bits stored there', 'It looks up the address and gives out the instruction. That is why the label says [31–0].', { pcim: ['1000', 'a'], instr: ['32 bits', 'r'] }],
     ['Add', 'The small adder at the top', ['ADD4'], 'The PC and the number 4', 'PC + 4, so 1004', 'It finds the next line. The step is 4 because one instruction is 32 bits, which is 4 bytes.', { pcadd: 0, four: 0, pc4: ['1004', 'a'] }],
     ['Registers', 'The 32 boxes', ['REG'], 'Three box numbers, and one value (Write data)', 'Two values', 'Read register 1 and 2 say which boxes to open, and their values come out on the right. Write register says which box will be written, and Write data is the value for it.', { rs: ['16', 'r'], rt: ['17', 'r'], wreg: ['8', 'r'], wb: ['30', 'v'], rd1: ['10', 'v'], rd2: ['20', 'v'] }],
-    ['ALU', 'The calculator', ['ALU'], 'Two values and a 4-bit code', 'One result, and Zero', '0010 means add and 0110 means subtract. Zero is 1 only when the result is 0.', { rd1b: 0, b: ['20', 'v'], aluctl: ['0010', 'c'], alu: ['30', 'v'], zero: ['Zero = 0', 'c'] }],
+    ['ALU', 'The calculator', ['ALU'], 'Two values and a 4-bit code', 'One result, and Zero', 'Inside, 0010 means add and 0110 means subtract. On the sheet you write the word, ADD or SUB. Zero is 1 only when the result is 0.', { rd1b: 0, b: ['20', 'v'], aluctl: ['ADD', 'c'], alu: ['30', 'v'], zero: ['Zero = 0', 'c'] }],
     ['Sign extend', 'Makes 16 bits into 32', ['SX'], 'The 16-bit constant', 'The same value with 32 bits', 'It copies the leftmost bit 16 more times, so 8 stays 8 and −4 stays −4.', { imm: ['8', 'v'], sx: ['8', 'v'] }],
     ['Data memory', 'The long street of addresses', ['DM'], 'An address, and for sw a value to store', 'For lw, the value found there', 'MemRead = 1 reads. MemWrite = 1 writes. Only lw and sw use it.', { alu: ['2008', 'a'], rd2mem: ['for sw', 'v'], mem: ['for lw', 'v'] }],
     ['MUX', 'A switch', ['M1', 'M2', 'M3', 'M4'], 'Two wires, and one control signal', 'One of the two', 'Signal 0 lets the wire at 0 through. Signal 1 lets the wire at 1 through. Read the small numbers, because on the third one 1 is on top.', { RegDst: 0, ALUSrc: 0, MemtoReg: 0 }],
     ['Control', 'The manager', ['CTL'], 'op, bits 31–26', 'Eight signals', 'It knows from op what the instruction is, and gives the orders. It never carries data.', { op: ['0', 'r'], RegDst: 0, Branch: 0, MemRead: 0, MemtoReg: 0, ALUOp: 0, MemWrite: 0, ALUSrc: 0, RegWrite: 0 }],
-    ['ALU control', 'The manager’s helper', ['AC'], 'ALUOp (2 bits) and funct (6 bits)', 'The 4-bit code for the ALU', 'All R-types have op 0, so op alone cannot say add or sub. The helper looks at funct.', { ALUOp: 0, funct: ['32', 'r'], aluctl: ['0010', 'c'] }]
+    ['ALU control', 'The manager’s helper', ['AC'], 'ALUOp (2 bits) and funct (6 bits)', 'The 4-bit code for the ALU', 'All R-types have op 0, so op alone cannot say add or sub. The helper looks at funct.', { ALUOp: 0, funct: ['32', 'r'], aluctl: ['ADD', 'c'] }]
   ];
   const MUXES = {
     RegDst: ['Which box is written?', ['rt', 'bits 20–16', 'lw, addi'], ['rd', 'bits 15–11', 'add']],
@@ -349,7 +349,7 @@
       const g = given[k] || (given[k] = {}), t = TRACE[k];
       q('.dpgiven').innerHTML = '<code>' + esc(NAME[k]) + '</code> <span>means <b>' + esc(t.eq) + '</b></span>';
       q('.l9quizrows').innerHTML = CONTROL_Q.map((r, n) => {
-        const a = answer(k, r), mine = g[n], opts = r[0] === 'ALUOp' ? ['00', '01', '10', 'X'] : n < 4 ? ['0', '1'] : ['0', '1', 'X'], ok = mine !== undefined && mine === String(a[0]);
+        const a = answer(k, r), mine = g[n], opts = r[0] === 'ALUOp' ? ['ADD', 'SUB', 'X'] : n < 4 ? ['0', '1'] : ['0', '1', 'X'], ok = mine !== undefined && mine === String(a[0]);
         return '<div class="l9r"><div><b>' + r[0] + '</b><span>' + esc(r[1]) + '</span></div><div class="l9opts" role="group" aria-label="' + r[0] + '">' + opts.map(o => '<button type="button" data-n="' + n + '" data-v="' + o + '"' + (mine === o ? ' class="' + (ok ? 'ok' : 'bad') + '" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o + '</button>').join('') + '</div>' + (mine === undefined ? '' : '<p class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Right. ' + esc(a[1]) : 'Not ' + mine + '. Look at the equation again: ' + esc(t.eq) + '.') + '</p>') + '</div>';
       }).join('');
       const right = CONTROL_Q.filter((r, n) => g[n] === String(answer(k, r)[0])).length;

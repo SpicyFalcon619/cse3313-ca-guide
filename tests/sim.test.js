@@ -36,7 +36,7 @@ test('results, next PC, wires and control values equal the datapath model', () =
     const r = D.execute(ins, { regs: s.regs, mem: { [addr]: s.mem }, pc: s.pc });
     assert.equal(m.nextPc, r.nextPc, text(s)); if (r.write) assert.deepEqual([m.dst, m.back], [r.write.reg, r.write.value], text(s)); else assert.equal(m.dst, null);
     if (r.store) assert.deepEqual([m.result, s.regs[s.rt] || 0], [r.store.address, r.store.value]);
-    for (const c of D.CONTROL) if (!(c === 'ALUOp' && op === 'addi')) assert.equal(String(m.ctl[c]), String(r.ctl[c]), op + ' ' + c);
+    for (const c of D.CONTROL) assert.equal(String(m.ctl[c]), String(r.ctl[c]), op + ' ' + c);
   }
   for (const op of D.STD.filter(k => S.OPS[k])) { const w = S.build(S.defaults(op)).steps.flatMap(x => x.w); assert.equal(new Set(w).size, w.length, op); assert.deepEqual(w.sort(), [...D.spec(op).on].filter(x => /^b/.test(op) || !['zero', 'and'].includes(x)).sort(), op); }
 });
@@ -48,7 +48,7 @@ test('shifts, slti, jr and jal: values and control', () => {
   assert.equal(run('slti', { regs: { $s0: -5 }, imm: -4 }).back, 1); assert.equal(run('slti', { regs: { $s0: 20 }, imm: 20 }).back, 0);
   assert.equal(run('jr', { regs: { $ra: 2000 } }).nextPc, 2000); const jal = run('jal', { label: 2000 }); assert.deepEqual([jal.dst, jal.back, jal.nextPc], ['$ra', 1004, 2000]);
   const ctl = (op, o) => { const c = S.build(S.defaults(op)).ctl; return D.CONTROL.map(k => c[k]).join(' '); };
-  assert.equal(ctl('sll'), '1 0 0 0 10 0 X 1'); assert.equal(ctl('srl'), '1 0 0 0 10 0 X 1'); assert.equal(ctl('slt'), '1 0 0 0 10 0 0 1'); assert.equal(ctl('slti'), '0 0 0 0 11 0 1 1'); assert.equal(ctl('jr'), 'X 0 0 X 10 0 X 0'); assert.equal(ctl('jal'), '1 0 0 X X 0 X 1');
+  assert.equal(ctl('sll'), '1 0 0 0 X 0 X 1'); assert.equal(ctl('srl'), '1 0 0 0 X 0 X 1'); assert.equal(ctl('slt'), '1 0 0 0 SLT 0 0 1'); assert.equal(ctl('slti'), '0 0 0 0 SLT 0 1 1'); assert.equal(ctl('jr'), 'X 0 0 X X 0 X 0'); assert.equal(ctl('jal'), '1 0 0 X X 0 X 1');
 });
 
 test('every step is explained and can be drawn', () => {

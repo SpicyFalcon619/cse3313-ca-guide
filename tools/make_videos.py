@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-POSTER = {1: 118, 2: 300, 3: 40, 4: 440, 5: 325, 6: 206, 7: 270, 8: 285, 9: 360, 10: 385}
+POSTER = {1: 118, 2: 300, 3: 40, 4: 440, 5: 320, 6: 206, 7: 270, 8: 285, 9: 360, 10: 385}
 
 
 def part(src, n):
