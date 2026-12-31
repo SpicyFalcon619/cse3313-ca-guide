@@ -383,6 +383,8 @@
 
   const TOOLS = { cpu: cpuTool, mix: mixTool, amdahl: amdahlTool, power: powerTool, address: addressTool, encode: encodeTool, mul: el => arithTool(el, 'mul'), div: el => arithTool(el, 'div'), lab: labTool };
   if (window.Datapath) Object.assign(TOOLS, window.Datapath.widgets);
+  if (window.Lesson9) Object.assign(TOOLS, window.Lesson9.widgets);
+  if (window.Sim) TOOLS.sim = window.Sim.widget;
 
   function init() {
     $$('pre.code').forEach(decorate);

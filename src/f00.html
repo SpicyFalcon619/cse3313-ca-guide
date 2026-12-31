@@ -1,0 +1,308 @@
+<article class="page chapter" id="f00" data-num="F0" data-title="Lecture 9 From Zero, With Videos" data-short="From zero" data-kick="Final" data-lede="Start here if the datapath makes no sense yet. Ten slow videos, one idea at a time, each with the same thing written down and something to try." data-meta="10 videos, 74 minutes · Lecture 9, slides 1–118">
+<div class="col">
+<div class="glance">
+  <h2>How to use this chapter</h2>
+  <ul>
+    <li>Go in order. Every part uses only words that an earlier part has explained.</li>
+    <li>Turn on <b>Stop after every step</b> under the video. It waits for you after each sentence, so you can draw the same wire on your sheet.</li>
+    <li>After the video, press <b>Next</b>. The cards say the same thing in writing and let you do it yourself.</li>
+    <li>Short of time? Parts 2, 4, 5, 6 and 7 are the core. They take about 37 minutes.</li>
+    <li>You are ready when you can draw <code>add</code>, <code>lw</code>, <code>sw</code> and <code>beq</code> on an empty sheet without looking.</li>
+  </ul>
+</div>
+
+<section class="topic" id="f00-words" data-title="The words you need first" data-slides="basics">
+  <p>Instruction, register, number, value, memory, address. Most of the confusion in this lecture comes from mixing these up, so we start here.</p>
+  <div data-tool="l9video" data-part="1"></div>
+  <h3>Turn the instruction into an equation</h3>
+  <p>An <b>instruction</b> is one small order to the processor. Before anything else, write it as an equation.</p>
+  <table class="t">
+    <thead><tr><th>Instruction</th><th>Equation</th><th>Written</th><th>Read</th></tr></thead>
+    <tbody>
+      <tr><td><code>add $t0, $s0, $s1</code></td><td>$t0 = $s0 + $s1</td><td>$t0</td><td>$s0, $s1</td></tr>
+      <tr><td><code>lw $t0, 8($s0)</code></td><td>$t0 = Memory[$s0 + 8]</td><td>$t0</td><td>$s0, memory</td></tr>
+      <tr><td><code>sw $t0, 8($s0)</code></td><td>Memory[$s0 + 8] = $t0</td><td>memory</td><td>$s0, $t0</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">The rule that answers most questions</b><p>What is on the <b>left</b> of the equals sign is written. What is on the <b>right</b> is read.</p></div>
+  <h3>A register has a name, a number and a value</h3>
+  <p>There are 32 registers. Think of 32 small boxes that each hold one number.</p>
+  <table class="t">
+    <thead><tr><th></th><th>Example</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><b>Name</b></td><td>$s0</td><td>For people who write code</td></tr>
+      <tr><td><b>Number</b></td><td><b class="kr">16</b></td><td>Which box. The processor knows only this, and it never changes</td></tr>
+      <tr><td><b>Value</b></td><td><b class="kv">10</b></td><td>What is inside the box now. It can change any time</td></tr>
+    </tbody>
+  </table>
+  <p>Remember two numbers and count up: the t registers start at <b>8</b> ($t0 = 8, $t1 = 9, $t2 = 10), and the s registers start at <b>16</b> ($s0 = 16, $s1 = 17, $s2 = 18).</p>
+  <h3>Do it by hand</h3>
+  <div data-tool="l9boxes"></div>
+  <h3>lw reads memory, so why is a register written?</h3>
+  <p>Look at the equation: $t0 = Memory[$s0 + 8]. The value comes <b>from</b> memory, but it has to go somewhere. It goes into $t0, which is on the left. So memory is read <b>and</b> $t0 is written.</p>
+  <div class="box warn"><b class="lab">Three different 8s</b><p>In <code>lw $t0, 8($s0)</code> the 8 in the code is a <b>constant</b>. The number of $t0 is also 8, and that is a <b>box number</b>. A box could also hold the <b>value</b> 8. Whenever you see a number, ask which kind it is.</p></div>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>$s1 is box 17 and holds 20. What is its number, and what is its value?</summary><div class="ans"><p>Its number is 17. Its value is 20.</p></div></details>
+  <details class="check"><summary>In lw $t0, 8($s0), which register is written?</summary><div class="ans"><p>$t0, because it is on the left of $t0 = Memory[$s0 + 8].</p></div></details>
+  <details class="check"><summary>$s0 holds 3000. Which address does lw $t0, 4($s0) use?</summary><div class="ans"><p>3000 + 4 = 3004.</p></div></details>
+</section>
+
+<section class="topic" id="f00-bits" data-title="The 32 bits, and where every range comes from" data-slides="30–34">
+  <p>You never have to memorise 31–26 or 25–21. Remember six sizes and count down from 31.</p>
+  <div data-tool="l9video" data-part="2"></div>
+  <h3>Why the first box is 31</h3>
+  <p>Every instruction is a row of 32 bits. We number them from the right and we start at 0. So the last number, on the far left, is <b>31</b>, not 32.</p>
+  <p>We read from the left, so every range has the big number first: 31–26, 25–21.</p>
+  <h3>Why a register needs 5 bits</h3>
+  <p>Each extra bit doubles the choices: 1 bit gives 2, then 4, 8, 16, and 5 bits give <b>32</b>. There are 32 registers, so naming one takes exactly 5 bits. <code>add</code> names three registers, so it has three 5-bit pieces.</p>
+  <h3>Count it out</h3>
+  <div data-tool="l9count"></div>
+  <h3>The mistake almost everyone makes</h3>
+  <div class="box warn"><b class="lab">31–26, not 30–26</b><p>30, 29, 28, 27, 26 is only <b>five</b> boxes, and op needs six. Include the first box when you count: <b>31</b>, 30, 29, 28, 27, 26.</p></div>
+  <div class="formula">last bit = first bit − size + 1<small>op: 31 − 6 + 1 = 26. rs: 25 − 5 + 1 = 21.</small></div>
+  <h3>The three types side by side</h3>
+  <table class="t">
+    <thead><tr><th>Type</th><th>Sizes</th><th>Ranges</th><th>How you know it</th></tr></thead>
+    <tbody>
+      <tr><td><b>R</b></td><td>6, 5, 5, 5, 5, 6</td><td>31–26, 25–21, 20–16, 15–11, 10–6, 5–0</td><td>Works only with registers: <code>add</code></td></tr>
+      <tr><td><b>I</b></td><td>6, 5, 5, 16</td><td>31–26, 25–21, 20–16, 15–0</td><td>Has a constant, or compares and branches: <code>lw</code>, <code>beq</code></td></tr>
+      <tr><td><b>J</b></td><td>6, 26</td><td>31–26, 25–0</td><td>Has only a label: <code>j</code></td></tr>
+    </tbody>
+  </table>
+  <p>The I-type joins the last three pieces of the R-type: 5 + 5 + 6 = 16. op, rs and rt do not move.</p>
+  <h3>Filling the pieces: two traps</h3>
+  <ul>
+    <li><b>The order changes.</b> In <code>add $t0, $s0, $s1</code> the written register is first in the code, but it is third in the bits: rs = 16, rt = 17, <b>rd = 8</b>.</li>
+    <li><b>lw has no rd.</b> The constant took its place. So in <code>lw $t0, 8($s0)</code> the written register, $t0, is in <b>rt</b>.</li>
+  </ul>
+  <p>On the sheet, “Instruction [25–21]” means the five wires that carry bits 25 to 21. That is rs.</p>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>A piece starts at bit 20 and has 5 bits. Where does it end?</summary><div class="ans"><p>20, 19, 18, 17, 16. It ends at 16. Or 20 − 5 + 1 = 16.</p></div></details>
+  <details class="check"><summary>For sub $t1, $s0, $s2, what are rs, rt and rd?</summary><div class="ans"><p>$t1 = $s0 − $s2. So rs = 16, rt = 18 and rd = 9.</p></div></details>
+  <details class="check"><summary>For sw $t0, 8($s0), what are op, rs, rt and the constant?</summary><div class="ans"><p>op = 43 (from the table), rs = 16 (the register in the bracket), rt = 8 ($t0), constant = 8.</p></div></details>
+</section>
+
+<section class="topic" id="f00-parts" data-title="The parts of the circuit, one at a time" data-slides="9–52">
+  <p>The sheet looks like a lot, but it is only ten kinds of part joined by wires. For each one, ask what goes in, what comes out, and what it does.</p>
+  <div data-tool="l9video" data-part="3"></div>
+  <h3>Walk through the sheet</h3>
+  <div data-tool="l9parts"></div>
+  <h3>Number or value? The labels on the registers</h3>
+  <table class="t">
+    <thead><tr><th>Label</th><th>Put here</th><th>For the add</th></tr></thead>
+    <tbody>
+      <tr><td>Read register 1</td><td>A box <b class="kr">number</b></td><td>16</td></tr>
+      <tr><td>Read register 2</td><td>A box <b class="kr">number</b></td><td>17</td></tr>
+      <tr><td>Write register</td><td>A box <b class="kr">number</b>: the box that will be written</td><td>8</td></tr>
+      <tr><td>Write data</td><td>A <b class="kv">value</b></td><td>30</td></tr>
+      <tr><td>Read data 1 and 2</td><td>Values that come out</td><td>10 and 20</td></tr>
+    </tbody>
+  </table>
+  <p><b>RegWrite</b> is the permission. If it is 0, nothing is written, whatever is on the wires.</p>
+  <h3>A MUX is only a switch</h3>
+  <div data-tool="l9mux"></div>
+  <div class="box key"><b class="lab">Why switches exist</b><p><code>add</code> and <code>lw</code> want different things on the same wire. A switch lets both use one circuit.</p></div>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>What do you put into Read register 1: a box number or a value?</summary><div class="ans"><p>A box number, like 16. The value comes out on the other side.</p></div></details>
+  <details class="check"><summary>A MUX has 20 at input 0 and 8 at input 1. The signal is 1. What comes out?</summary><div class="ans"><p>8. Signal 1 picks input 1.</p></div></details>
+  <details class="check"><summary>RegWrite is 0. Does any register change?</summary><div class="ans"><p>No. Without permission, nothing is written.</p></div></details>
+</section>
+
+<section class="topic" id="f00-add" data-title="Drawing add, one wire at a time" data-slides="70–80">
+  <p>Take an empty sheet and a pen. You will draw one wire, know why it is there, and only then draw the next one.</p>
+  <div data-tool="l9video" data-part="4"></div>
+  <h3>What you have to do on the sheet</h3>
+  <ol>
+    <li>Write the equation and fill in the bits.</li>
+    <li>Go over the wires that are used, and write the number that travels on each one.</li>
+    <li>Write 0, 1 or X next to every blue control signal.</li>
+  </ol>
+  <p>If a part is missing, there is a fourth step: draw it. <code>add</code>, <code>lw</code>, <code>sw</code> and <code>beq</code> never need that.</p>
+  <h3>Draw it yourself</h3>
+  <div data-tool="l9trace" data-list="add" data-name="add, one wire at a time"></div>
+  <h3>Two signals people mix up</h3>
+  <table class="t">
+    <thead><tr><th></th><th>From</th><th>To</th><th>For add</th></tr></thead>
+    <tbody>
+      <tr><td><b>ALUOp</b></td><td>Control</td><td>ALU control</td><td>10, which means “look at funct”</td></tr>
+      <tr><td><b>ALU operation</b></td><td>ALU control</td><td>ALU</td><td>0010, which means add</td></tr>
+    </tbody>
+  </table>
+  <p><code>sub</code>, <code>and</code> and <code>or</code> are drawn in exactly the same way. Only funct is different, so the ALU gets a different code.</p>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>Why is RegDst 1 for add?</summary><div class="ans"><p>The written register, $t0, is in rd, and the rd wire arrives at input 1 of that MUX.</p></div></details>
+  <details class="check"><summary>Why does the 30 go around the data memory?</summary><div class="ans"><p>There is no memory in $t0 = $s0 + $s1. The ALU result is already the answer.</p></div></details>
+  <details class="check"><summary>Which wire do people forget most often?</summary><div class="ans"><p>The short one from the PC to Read address. After it, the one from the top MUX back to the PC.</p></div></details>
+</section>
+
+<section class="topic" id="f00-lw" data-title="Drawing lw, and what is different from add" data-slides="90–91">
+  <p>If you can draw add, you already know more than half of lw. Only a few questions get a new answer.</p>
+  <div data-tool="l9video" data-part="5"></div>
+  <h3>Draw it yourself</h3>
+  <div data-tool="l9trace" data-list="lw" data-name="lw, one wire at a time"></div>
+  <h3>add and lw next to each other</h3>
+  <table class="t">
+    <thead><tr><th>Question</th><th>add</th><th>lw</th></tr></thead>
+    <tbody>
+      <tr><td>Which box is written?</td><td>In rd, RegDst = 1</td><td>In rt, RegDst = 0</td></tr>
+      <tr><td>Second value for the ALU?</td><td>A register, ALUSrc = 0</td><td>The constant, ALUSrc = 1</td></tr>
+      <tr><td>Is memory read?</td><td>No, MemRead = 0</td><td>Yes, MemRead = 1</td></tr>
+      <tr><td>What goes back?</td><td>The ALU result, MemtoReg = 0</td><td>The memory value, MemtoReg = 1</td></tr>
+      <tr><td>Who tells the ALU to add?</td><td>funct, ALUOp = 10</td><td>Control directly, ALUOp = 00</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn"><b class="lab">2008 is not the answer</b><p>In lw the ALU only makes the address. The answer is the 50 that memory finds there.</p></div>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>Why do we not draw a wire to Read register 2 in lw?</summary><div class="ans"><p>Only $s0 is on the right of the equation, so only one register has to be read.</p></div></details>
+  <details class="check"><summary>Why do we not draw the funct wire in lw?</summary><div class="ans"><p>lw has no funct. Bits 5–0 are part of the constant. ALUOp = 00 already says “just add”.</p></div></details>
+</section>
+
+<section class="topic" id="f00-sw" data-title="Drawing sw, then all three side by side" data-slides="88–89">
+  <p>sw is lw turned around: the value goes from a register into memory, and nothing comes back.</p>
+  <div data-tool="l9video" data-part="6"></div>
+  <h3>Draw it yourself</h3>
+  <div data-tool="l9trace" data-list="sw" data-name="sw, one wire at a time"></div>
+  <h3>The same bits, a different job</h3>
+  <p>In lw, rt names the box to <b>write</b>. In sw, rt names a box to <b>read</b>, so the wire goes to Read register 2. The equation tells you which: $t0 is on the right in Memory[$s0 + 8] = $t0.</p>
+  <h3>When is it X?</h3>
+  <p><b>X</b> means it does not matter, 0 or 1. In sw no box is written. So nobody cares which box (RegDst) or what goes back (MemtoReg).</p>
+  <div class="box warn"><b class="lab">Permissions are never X</b><p>RegWrite, MemRead, MemWrite and Branch must be a clear 0 or 1. If RegWrite were 1 by accident, a register would be destroyed.</p></div>
+  <h3>All three side by side</h3>
+  <table class="t">
+    <thead><tr><th></th><th>Way through the circuit</th><th>Long wire back?</th></tr></thead>
+    <tbody>
+      <tr><td><b>add</b></td><td>Registers, ALU, <b>around</b> the memory, register</td><td>Yes</td></tr>
+      <tr><td><b>lw</b></td><td>Registers, ALU, <b>through</b> the memory, register</td><td>Yes</td></tr>
+      <tr><td><b>sw</b></td><td>Registers, ALU, memory, and it stops there</td><td>No</td></tr>
+    </tbody>
+  </table>
+  <div data-tool="l9trace" data-list="add,lw,sw" data-name="Switch between the three"></div>
+</section>
+
+<section class="topic" id="f00-control" data-title="The control values: eight questions" data-slides="63–67">
+  <p>Do not memorise the control table. Every signal is a question, and the equation has the answer.</p>
+  <div data-tool="l9video" data-part="7"></div>
+  <h3>First the four permissions, then the switches</h3>
+  <table class="t">
+    <thead><tr><th>Signal</th><th>Ask</th><th>Can be X?</th></tr></thead>
+    <tbody>
+      <tr><td><b>RegWrite</b></td><td>Is a register written?</td><td>Never</td></tr>
+      <tr><td><b>MemRead</b></td><td>Is data memory read?</td><td>Never</td></tr>
+      <tr><td><b>MemWrite</b></td><td>Is data memory written?</td><td>Never</td></tr>
+      <tr><td><b>Branch</b></td><td>Is it a branch?</td><td>Never</td></tr>
+      <tr><td><b>RegDst</b></td><td>Which box is written? rt = 0, rd = 1</td><td>When RegWrite is 0</td></tr>
+      <tr><td><b>MemtoReg</b></td><td>What goes back? ALU = 0, memory = 1</td><td>When RegWrite is 0</td></tr>
+      <tr><td><b>ALUSrc</b></td><td>Second ALU value? Register = 0, constant = 1</td><td>When the ALU is not used</td></tr>
+      <tr><td><b>ALUOp</b></td><td>Which note does the helper get?</td><td>When the ALU is not used</td></tr>
+    </tbody>
+  </table>
+  <h3>The boss, the helper and the note</h3>
+  <p><b>Control</b> is the boss and sees only op. The <b>ALU control</b> is the helper and sees funct. ALUOp is the short note between them.</p>
+  <table class="t">
+    <thead><tr><th>ALUOp</th><th>The note says</th><th>Used by</th><th>Code sent to the ALU</th></tr></thead>
+    <tbody>
+      <tr><td class="n">00</td><td>Add</td><td><code>lw</code>, <code>sw</code></td><td>0010</td></tr>
+      <tr><td class="n">01</td><td>Subtract</td><td><code>beq</code></td><td>0110</td></tr>
+      <tr><td class="n">10</td><td>Look at funct</td><td><code>add</code>, <code>sub</code>, <code>and</code>, <code>or</code></td><td>add 0010, sub 0110, and 0000, or 0001</td></tr>
+    </tbody>
+  </table>
+  <h3>Your turn</h3>
+  <div data-tool="l9control" data-list="add,lw,sw,beq,addi,j"></div>
+  <p>The <a href="#sim">simulator</a> shows all eight values, with the reason for each, for nineteen instructions.</p>
+</section>
+
+<section class="topic" id="f00-beq" data-title="beq: when the program jumps" data-slides="53–62, 92">
+  <p>beq does two jobs at the same time: it checks if two registers are equal, and it works out where LABEL is. At the end only the PC changes.</p>
+  <div data-tool="l9video" data-part="8"></div>
+  <h3>Where is LABEL?</h3>
+  <p>The full address does not fit into 16 bits. So the instruction stores <b>how many lines away</b> LABEL is, counted from the next line.</p>
+  <div data-tool="l9offset"></div>
+  <h3>Draw it yourself</h3>
+  <div data-tool="l9trace" data-list="beq" data-name="beq, one wire at a time"></div>
+  <h3>The result is 0, but Zero is 1</h3>
+  <p>To compare two numbers, the ALU subtracts them. If they are equal, the <b>result</b> is 0. Then the output called <b>Zero</b> is 1, which means “yes, the result is zero”.</p>
+  <table class="t">
+    <thead><tr><th>$t1, $t2</th><th>Result</th><th>Zero</th><th>Branch</th><th>AND gate</th><th>Next PC</th></tr></thead>
+    <tbody>
+      <tr><td>10, 10</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td>1016, taken</td></tr>
+      <tr><td>10, 20</td><td class="n">−10</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td>1004, not taken</td></tr>
+    </tbody>
+  </table>
+  <div class="box key"><b class="lab">Why Branch is needed</b><p>A <code>sub</code> with two equal values also gives Zero = 1, but it must not jump. For sub, Branch is 0, so the AND gate stops it.</p></div>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>A beq is at address 2000. LABEL is at 2020. What is the offset?</summary><div class="ans"><p>Start from the next line, 2004. (2020 − 2004) ÷ 4 = 16 ÷ 4 = 4.</p></div></details>
+  <details class="check"><summary>A beq at 3000 compares 5 and 7. What is the next PC?</summary><div class="ans"><p>They are not equal, so the branch is not taken. The next PC is 3004.</p></div></details>
+  <details class="check"><summary>beq has a constant. Why is ALUSrc 0?</summary><div class="ans"><p>The ALU compares the two registers. The constant goes to the other adder, at the top.</p></div></details>
+</section>
+
+<section class="topic" id="f00-more" data-title="addi, andi, ori, bne and j" data-slides="93–102">
+  <p>These are small changes to what you can already draw. Learn what is different, and keep the rest.</p>
+  <div data-tool="l9video" data-part="9"></div>
+  <h3>What is different, in one table</h3>
+  <table class="t">
+    <thead><tr><th></th><th>Draw it like</th><th>What is different</th><th>New hardware</th></tr></thead>
+    <tbody>
+      <tr><td><code>addi</code></td><td>Begins like lw, ends like add</td><td>30 is the answer, not an address</td><td>None</td></tr>
+      <tr><td><code>andi</code>, <code>ori</code></td><td>addi</td><td>The ALU does and / or, and the 16 new bits are always 0</td><td>Zero extension, with a signal ExtOp</td></tr>
+      <tr><td><code>bne</code></td><td>beq</td><td>Jumps when Zero is 0</td><td>A NOT gate and a MUX, with a signal BranchNE</td></tr>
+      <tr><td><code>j</code></td><td>Its own way at the top</td><td>Always jumps. No register, no ALU, no memory</td><td>Shift left 2 and a MUX, with a signal Jump</td></tr>
+    </tbody>
+  </table>
+  <h3>Draw addi and j yourself</h3>
+  <div data-tool="l9trace" data-list="addi,j" data-name="addi and j, one wire at a time"></div>
+  <h3>Why andi and ori use zero extension</h3>
+  <p>addi works with numbers, and numbers can be negative, so the left bit is copied. andi and ori work with single bits, so the 16 new bits must always be 0. The old part can only copy the bit. That is why it is replaced.</p>
+  <h3>How 26 bits become a 32-bit address</h3>
+  <div class="bits" style="grid-template-columns: 5fr 26fr 4fr"><div><small>4 bits</small><b>PC + 4</b></div><div><small>26 bits stored in the instruction</small><b>500</b></div><div><small>2 bits</small><b>00</b></div></div>
+  <p>Every instruction address is a multiple of 4, so it always ends in 00. Nobody stores those two zeros: 2000 ÷ 4 = 500 is stored, and the circuit does 500 × 4 = 2000. The first 4 bits are copied from PC + 4.</p>
+  <h3>Check yourself</h3>
+  <details class="check"><summary>For bne the two registers are 10 and 20. What are Zero and the next step?</summary><div class="ans"><p>Zero is 0. The NOT gate turns it into 1, BranchNE = 1 lets it through, and Branch is 1. So the branch is taken.</p></div></details>
+  <details class="check"><summary>For j, why are RegWrite and MemWrite 0 and not X?</summary><div class="ans"><p>They are permissions. If one were 1 by accident, a register or memory would be destroyed. Only the switches and ALUOp can be X.</p></div></details>
+</section>
+
+<section class="topic" id="f00-draw" data-title="Missing hardware: how to know what to draw" data-slides="103–118">
+  <p>The exam invents an instruction and asks you to make the circuit run it. It looks impossible, but the method is always the same.</p>
+  <div data-tool="l9video" data-part="10"></div>
+  <h3>The method</h3>
+  <ol>
+    <li>Write the equation.</li>
+    <li>Go through it piece by piece. For each piece ask: <b>is there already a wire that does this?</b></li>
+    <li>If yes, trace it. If no, draw the missing part.</li>
+    <li>The new part is a second source for some input. <b>Two sources need a MUX, and a MUX needs a new signal.</b> 0 is the old way, 1 is the new way.</li>
+  </ol>
+  <div class="box tip"><b class="lab">Read the question first</b><p>“Only annotate” usually means nothing is missing. “Modify and annotate” means something is missing and you must draw it.</p></div>
+  <h3>What you need, and what you draw</h3>
+  <table class="t">
+    <thead><tr><th>The instruction needs</th><th>You draw</th></tr></thead>
+    <tbody>
+      <tr><td>Times 2, 4, 8 or 16</td><td>Shift left by 1, 2, 3 or 4</td></tr>
+      <tr><td>Divide by 4, 8 or 64</td><td>Shift right by 2, 3 or 6</td></tr>
+      <tr><td>Another add while the ALU is busy</td><td>One more adder</td></tr>
+      <tr><td>The larger of two values</td><td>A MUX, and the ALU does the comparing</td></tr>
+      <tr><td>A new source for the PC</td><td>A MUX in front of the PC</td></tr>
+      <tr><td>A new source for a memory input</td><td>A MUX in front of that input</td></tr>
+      <tr><td>The opposite of a signal</td><td>A NOT gate</td></tr>
+    </tbody>
+  </table>
+  <p>With every MUX, one new signal: 0 is old, 1 is new.</p>
+  <h3>cat, piece by piece</h3>
+  <p><code>cat $s0, $s1, 1024</code> means Memory[$s0] = ($s1 × 8) + 1024. Decide each answer before you open it.</p>
+  <details class="check"><summary>$s1 × 8: does anything between Read data 1 and the ALU multiply by 8?</summary><div class="ans"><p>No. Draw <b>Shift left 3</b>. The ALU input now has two sources, so add a MUX. Call its signal ShiftA. It is 1.</p></div></details>
+  <details class="check"><summary>+ 1024: can the ALU get a constant?</summary><div class="ans"><p>Yes, through Sign extend with ALUSrc = 1. Nothing to draw.</p></div></details>
+  <details class="check"><summary>Memory[$s0]: does the value of $s0 reach Address?</summary><div class="ans"><p>No. Address gets the ALU result, but $s0 is in rt and comes out at Read data 2. Draw a wire and a <b>MUX in front of Address</b>. Call its signal MemAddrSrc. It is 1.</p></div></details>
+  <details class="check"><summary>= the ALU result: does it reach Write data of the memory?</summary><div class="ans"><p>No. Write data gets Read data 2. Draw a wire and a <b>MUX in front of Write data</b>. Call its signal MemWriteDataSrc. It is 1.</p></div></details>
+  <h3>cat on the sheet</h3>
+  <div data-tool="datapath" data-list="cat" data-name="cat, with the three new switches"></div>
+  <p>The full answers: <a href="#f03-253b"><code>ds</code>, where nothing is missing</a>, <a href="#f03-252a"><code>cat</code></a>, and <a href="#f03-253a"><code>cs</code>, two things at once</a>.</p>
+  <h3>In the exam, from the first second</h3>
+  <ol>
+    <li>Write the equation. Left is written, right is read.</li>
+    <li>Write the type, R, I or J, and fill in the bits. Start from 31 and count down.</li>
+    <li>Is there a wire for every piece? If not, draw the part, its MUX and its signal.</li>
+    <li>Trace the wires from the PC to the end, with the number on each wire.</li>
+    <li>Answer the eight control questions, and write your new signals too.</li>
+  </ol>
+  <p>Now do it on paper: <code>add</code>, then <code>lw</code>, <code>sw</code> and <code>beq</code>. If you can draw those four without looking, the rest is only small changes.</p>
+</section>
+</div>
+</article>

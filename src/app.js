@@ -54,7 +54,8 @@
       var cards = buildCards(kids);
       page._cards = cards; page._deck = ch; page._i = i;
       var w = kids.reduce(function (n, k) { return n + words(k); }, 0);
-      page.dataset.min = Math.max(1, Math.round(w / 170));
+      var vid = sec.querySelector('[data-tool="l9video"]'), secs = vid && window.LESSON9 ? window.LESSON9[vid.dataset.part].len : 0;
+      page.dataset.min = Math.max(1, Math.round(w / 170 + secs / 60)); /* reading time plus the video */
       topics.push(page); ch._topics.push(page);
       page._sec = sec;
     });
@@ -77,7 +78,7 @@
   /* the top bar has one tab per half of the course; inside a half, a second row shows its groups, past questions last */
   var HALVES = [
     { id: 'mid', name: 'Midterm', title: 'Everything for the midterm', mark: 'M', lede: 'Contents 01 to 09 in slide order, then four midterms and both class tests solved.', caption: 'The midterm half as a route, Content 01 to 09. Nodes fill in as you mark topics understood: amber when started, green when done.' },
-    { id: 'final', name: 'Final', title: 'Everything for the final', mark: 'F', lede: 'The single-cycle datapath: build it piece by piece, run every instruction on it, then solve the past finals.', caption: 'The final half so far. More chapters join as the course reaches them.' }
+    { id: 'final', name: 'Final', title: 'Everything for the final', mark: 'F', lede: 'The single-cycle datapath. Start from zero with ten slow videos, build it piece by piece, run any instruction on it, then solve the past finals.', caption: 'The final half so far. More chapters join as the course reaches them.' }
   ];
   var GROUPS = [
     { id: 'basics', half: 'mid', name: 'Basics', decks: ['c01', 'c02'] },
@@ -85,11 +86,20 @@
     { id: 'mips', half: 'mid', name: 'MIPS', decks: ['c05', 'c06', 'c07', 'c08'] },
     { id: 'arithmetic', half: 'mid', name: 'Arithmetic', decks: ['c09'] },
     { id: 'midpast', half: 'mid', name: 'Past questions', decks: ['c10', 'c11'] },
+    { id: 'zero', half: 'final', name: 'From zero', decks: ['f00'] },
     { id: 'datapath', half: 'final', name: 'Datapath', decks: ['f01'] },
     { id: 'trace', half: 'final', name: 'Instructions', decks: ['f02'] },
+    { id: 'sim', half: 'final', name: 'Simulator', decks: ['sim'] }, /* one page, src/sim.html */
     { id: 'finalpast', half: 'final', name: 'Past questions', decks: ['f03'] },
     { id: 'lessons', half: 'final', name: 'Lessons', decks: ['lessons'] } /* one page that leads to lessons/final */
   ];
+  /* the video part (and scene) and the simulator instruction that belong to a topic of F1 to F3 */
+  var WATCH = {
+    'f01-fetch': [3, 'fetchp'], 'f01-regs': [3, 'regp'], 'f01-alu': [3, 'alup'], 'f01-mem': [3, 'memp'], 'f01-sx': [3, 'signp'], 'f01-fields': [2, 'wires'], 'f01-mux': [3, 'muxp'], 'f01-target': [8, 'off'], 'f01-decide': [8, 'b3'], 'f01-control': [7, 'perm'], 'f01-aluctl': [7, 'aluop'], 'f01-whole': [3, 'whole'],
+    'f02-method': [4, 'plan'], 'f02-add': [4, 'a1'], 'f02-rtype': [4, 'again'], 'f02-sw': [6, 's1'], 'f02-lw': [5, 'l1'], 'f02-beq': [8, 'b1'], 'f02-bne': [9, 'bnes'], 'f02-imm': [9, 'addi'], 'f02-j': [9, 'jidea'], 'f02-table': [7, 'full7'],
+    'f03-how': [10, 'how'], 'f03-253b': [10, 'ds'], 'f03-252a': [10, 'cat1'], 'f03-253a': [10, 'cs'], 'f03-asg': [10, 'need']
+  };
+  var SIMULATE = { 'f02-add': 'add', 'f02-rtype': 'sub', 'f02-sw': 'sw', 'f02-lw': 'lw', 'f02-beq': 'beq', 'f02-bne': 'bne', 'f02-imm': 'addi', 'f02-j': 'j', 'f02-table': 'add' };
   function halfDecks(id) { return chapters.filter(function (c) { return isFinal(c) === (id === 'final'); }); }
   function groupOf(deckId) { return GROUPS.filter(function (g) { return g.decks.indexOf(deckId) > -1; })[0]; }
   function isFinal(c) { return /^F/.test(c.dataset.num); }
@@ -143,6 +153,11 @@
     lede: 'You predict first, then see why. Every wrong choice tells you what went wrong. The lessons cover the same slides as F1 and F2.',
     acts: '<a class="hbtn cream" href="lessons/final/">Open the lessons</a><a class="hbtn" href="lessons/final/#exam">Exam questions</a>'
   });
+  addHero($('#sim'), {
+    num: '0/1', kick: '<b>Final</b> · any instruction, any numbers', title: 'Datapath simulator',
+    lede: 'Pick a type, an instruction and your own numbers. It goes from the row of 32 bits to the finished circuit, one step at a time, and says how and why.',
+    acts: '<a class="hbtn" href="#f00">Learn it from zero</a>'
+  });
   ['commands', 'cheat', 'lab'].forEach(function (id) {
     var p = $('#' + id), h = $('header.c-head', p), t = h ? $('h1', h).textContent : p.dataset.name, l = h ? $('.lede', h).textContent : '';
     if (h) h.remove();
@@ -170,6 +185,7 @@
   });
 
   /* topic pages: hero + cards */
+  var ZERO = topics.filter(function (t) { return t._deck.id === 'f00'; }); /* one topic per video, in order */
   topics.forEach(function (page) {
     var ch = page._deck, cards = page._cards, n = cards.length;
     var slides = (/^\d[\d–, ]*$/.test(page.dataset.slides) ? (/[–,]/.test(page.dataset.slides) ? 'Slides ' : 'Slide ') : '') + page.dataset.slides;
@@ -177,7 +193,7 @@
     addHero(page, {
       num: page.dataset.num, kick: '<b>' + esc(ch.dataset.short) + '</b> · ' + esc(slides), title: page.dataset.title, lede: page.dataset.lede,
       meta: deckName(ch) + ' · ' + n + (n === 1 ? ' card' : ' cards') + ' · about ' + page.dataset.min + ' min',
-      acts: (hasTry ? '<button type="button" class="hbtn cream" data-try>Try it</button>' : '') + '<button type="button" class="hbtn" data-done="' + page.id + '" data-hero-done></button>',
+      acts: (hasTry ? '<button type="button" class="hbtn cream" data-try>' + (ch.id === 'f00' ? 'Watch the video' : 'Try it') + '</button>' : '') + (WATCH[page.id] ? '<a class="hbtn" href="#' + ZERO[WATCH[page.id][0] - 1].id + '" data-watch="' + WATCH[page.id].join(',') + '">Watch it slowly, video ' + WATCH[page.id][0] + '</a>' : '') + (SIMULATE[page.id] ? '<a class="hbtn" href="#sim" data-sim="' + SIMULATE[page.id] + '">Simulate it</a>' : '') + '<button type="button" class="hbtn" data-done="' + page.id + '" data-hero-done></button>',
       chips: chipsHtml(ch, page.id)
     });
     var wrap = document.createElement('div'); wrap.className = 'col';
@@ -231,7 +247,7 @@
     '<a href="#commands" data-tab="commands">Commands</a><a href="#cheat" data-tab="cheat">Cheat sheet</a><a href="#lab" data-tab="lab">MIPS lab</a>';
   /* the second row: only inside a half, and only that half's groups */
   function paintNav(p) {
-    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : p.classList.contains('chapter') || p.id === 'lessons' ? p.id : '', g = deckId ? groupOf(deckId) : null;
+    var deckId = p.classList.contains('topic-page') ? p.dataset.deck : p.classList.contains('chapter') || p.id === 'lessons' || p.id === 'sim' ? p.id : '', g = deckId ? groupOf(deckId) : null;
     var half = HALVES.filter(function (h) { return h.id === (g ? g.half : p.id); })[0], tab = half ? half.id : p.id;
     document.documentElement.classList.toggle('has-sub', !!half);
     subnav.hidden = !half;
@@ -278,6 +294,13 @@
     var d = done(); d[b.dataset.done] = !d[b.dataset.done]; store(KEY, JSON.stringify(d)); refresh();
   });
 
+  /* links that open a video at the right place, or the simulator with an instruction already chosen */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-watch], a[data-sim]'); if (!a) return;
+    if (a.dataset.sim) { if (window.Sim) window.Sim.cue(a.dataset.sim); return; }
+    var w = a.dataset.watch.split(','); if (window.Lesson9) window.Lesson9.cue(+w[0], w[1]);
+  });
+
   /* ================= 4. cards ================= */
   var showAll = store(ALLKEY) === '1';
   function paintCards(page) {
@@ -309,7 +332,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    var tg = e.target; if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+    var tg = e.target; if (tg && /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(tg.tagName)) return;
     var page = $('.page.topic-page.on'); if (!page || showAll) return;
     if (e.key === 'ArrowRight') { go(page, page._idx + 1, true); e.preventDefault(); }
     if (e.key === 'ArrowLeft') { go(page, page._idx - 1, true); e.preventDefault(); }

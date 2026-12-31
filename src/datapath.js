@@ -137,7 +137,12 @@
   const nmux = (x, y, h, a, b) => '<rect class="nb" x="' + x + '" y="' + y + '" width="18" height="' + h + '" rx="9"/><text class="s" x="' + (x + 9) + '" y="' + (a + 4) + '">0</text><text class="s" x="' + (x + 9) + '" y="' + (b + 4) + '">1</text>';
   const ncirc = (x, y, r, a, b) => '<circle class="nb" cx="' + x + '" cy="' + y + '" r="' + r + '"/>' + T(x, y - 1, a, 'b3') + T(x, y + 9, b, 'b3');
   const tag = (x, y, s, cls) => { const w = Math.round(String(s).length * 6.7 + 12); return '<g class="tag ' + (cls || '') + '"><rect x="' + (x - w / 2) + '" y="' + (y - 12) + '" width="' + w + '" height="17" rx="4"/><text x="' + x + '" y="' + y + '">' + esc(s) + '</text></g>'; };
+  const shift = way => [['ex', nw('M640 339V405H950V475H986M1014 475H1030') + ncirc(1000, 475, 14, 'Shift', way)], ['wb', nmux(1030, 426, 60, 436, 475) + nw('M1048 456H1172V368H1183') + nc('M1039 414V426') + tag(1039, 396, 'ShiftWB = 1', 'n') + tag(905, 495, 'bits 10–6', 'n') + nw('M944 487H991')]];
   const EXTRA = {
+    sll: shift('left'), srl: shift('right'),
+    jr: [['ex', nw('M676 288H735V262') + tag(735, 258, 'Read data 1', 'n')], ['pc', '<rect class="nb" x="1060" y="16" width="25" height="60" rx="12"/>' + T(1072.5, 34, '1', 's') + T(1072.5, 68, '0', 's') + nw('M1028 5H1044V30H1060') + tag(985, 9, 'Read data 1', 'n') + nc('M1072 94V76') + tag(1072, 107, 'JumpReg = 1', 'n')]],
+    link: [['id', nw('M351 370H366') + tag(337, 374, '31', 'n') + nmux(366, 344, 34, 353, 370) + nc('M375 392V378') + tag(368, 405, 'Link = 1', 'n')]],
+    link2: [['wb', '<path class="w on" d="M1000 500H440V366H452" marker-end="url(#dpa)"/>' + nw('M1042 484H1018') + tag(1072, 488, 'PC + 4', 'n') + nmux(1000, 474, 38, 501, 484) + nc('M1009 465V474') + tag(1009, 461, 'Link = 1', 'n')]],
     bne: [['pc', nw('M922 292H955V283M955 268V262') + '<path class="nb" d="M946 284H964L955 270Z"/>' + '<rect class="nb" x="912" y="244" width="56" height="18" rx="9"/>' + T(922, 257, '0', 's') + T(955, 257, '1', 's') + nc('M1000 253H968') + tag(1042, 257, 'BranchNE = 1', 'n') + tag(1006, 282, 'NOT Zero', 'n')]],
     ext: [['ex', '<ellipse class="nb" cx="516" cy="423" rx="31" ry="23"/>' + T(516, 420, 'Imm.', 'b2') + T(516, 432, 'extend', 'b2') + nc('M516 390V400') + tag(516, 398, 'ExtOp = 1', 'n')]],
     cat: [['ex', nw('M676 288V262H680M708 262H718') + ncirc(694, 262, 14, 'Shift', 'left 3') + nw('M736 288H800') + nmux(718, 250, 52, 288, 262) + nc('M727 312V302') + tag(710, 320, 'ShiftA = 1', 'n')],
@@ -162,26 +167,27 @@
   /* o: { parts, wires, ctl (values), jump: 0|1|2, on: Set of active wires, cur: Set, val: {wire: text}, extra, stage, showCtl } */
   function draw(o) {
     const has = p => !o.parts || o.parts.has(p), hasW = w => !o.parts || o.wires.has(w);
-    const cls = (w, st) => (o.fresh ? (o.fresh.has(w) ? 'cur' : '') : o.on ? (o.on.has(w) ? (o.stage === st ? 'cur' : o.seen(st) ? 'on' : 'off') : 'off') : '');
+    const traced = w => o.trace.cur.has(w) ? 'cur' : o.trace.on.has(w) ? 'on' : 'off';
+    const cls = (w, st) => (o.trace ? traced(w) : o.fresh ? (o.fresh.has(w) ? 'cur' : '') : o.on ? (o.on.has(w) ? (o.stage === st ? 'cur' : o.seen(st) ? 'on' : 'off') : 'off') : '');
     let g = '';
     const names = Object.keys(WIRES).filter(w => {
-      if (w === 'npc') return !o.jump; if (w === 'npcj') return o.jump === 1; if (w === 'npcp' || w === 'npcq') return o.jump === 2;
-      if (/^j|^njin/.test(w)) return !!o.jump; return true;
+      if (w === 'npc') return !o.jump; if (w === 'npcj') return o.jump === 1 || o.jump === 3; if (w === 'npcp' || w === 'npcq') return o.jump === 2;
+      if (w === 'njin') return !!o.jump; if (/^j/.test(w)) return !!o.jump && o.jump !== 3; return true;
     }).filter(hasW);
     /* faded wires first, so that active ones lie on top */
     const rank = w => ({ off: 0, '': 1, on: 2, cur: 3 })[cls(w, WIRES[w][0])];
     const all = names.map(w => ({ w, k: rank(w), s: '<path class="w ' + (WIRES[w][3] ? 'c ' : '') + cls(w, WIRES[w][0]) + '" d="' + WIRES[w][1] + '"' + (WIRES[w][2] ? ' marker-end="url(#dpa)"' : '') + '/>' }));
     Object.keys(CWIRES).forEach(c => {
-      if (c === 'Jump' ? !o.jump : !hasW(c)) return;
+      if (c === 'Jump' ? !o.jump || o.jump === 3 : !hasW(c)) return;
       const st = CWIRES[c][0], v = o.ctl ? o.ctl[c] : undefined;
-      let k = o.fresh ? (o.fresh.has(c) ? 'cur' : '') : o.ctl ? (v === X || !o.seen(st) ? 'off' : o.stage === st ? 'cur' : 'on') : '';
+      let k = o.trace ? traced(c) : o.fresh ? (o.fresh.has(c) ? 'cur' : '') : o.ctl ? (v === X || !o.seen(st) ? 'off' : o.stage === st ? 'cur' : 'on') : '';
       all.push({ w: c, k: { off: 0, '': 1, on: 2, cur: 3 }[k] - .5, s: '<path class="w c ' + k + (c === 'ALUOp' ? ' thick' : '') + '" d="' + CWIRES[c][1] + '" marker-end="url(#dpa)"/>' });
     });
     all.sort((a, b) => a.k - b.k).forEach(x => { g += x.s; });
     names.forEach(w => { [].concat(DOTS[w] ? (Array.isArray(DOTS[w][0]) ? DOTS[w] : [DOTS[w]]) : []).forEach(p => { g += '<circle class="dot' + (cls(w, WIRES[w][0]) === 'off' ? ' dim' : '') + '" cx="' + p[0] + '" cy="' + p[1] + '" r="3.2"/>'; }); if (WTEXT[w]) g += '<g class="' + (cls(w, WIRES[w][0]) === 'off' ? 'dim' : '') + '">' + WTEXT[w] + '</g>'; });
     const used = o.used;
     Object.keys(PARTS).forEach(p => {
-      if ((p === 'JSH' || p === 'MJ') && !o.jump) return;
+      if ((p === 'JSH' || p === 'MJ') && (!o.jump || o.jump === 3)) return;
       if (!has(p)) return;
       g += '<g class="' + (used && !used.has(p) ? 'dim' : '') + (o.freshParts && o.freshParts.has(p) ? ' newp' : '') + '">' + PARTS[p] + '</g>';
     });
@@ -189,14 +195,15 @@
     Object.keys(CTEXTY).forEach(c => {
       if (!showC(c)) return;
       const v = o.ctl ? o.ctl[c] : undefined, off = o.ctl && !o.seen('id');
-      g += '<text class="l cn' + (v === X ? ' x' : '') + '" x="474" y="' + CTEXTY[c] + '">' + c + (v !== undefined && !off && c !== 'ALUOp' ? ' <tspan class="cv">= ' + v + '</tspan>' : '') + '</text>';
+      g += '<text class="l cn' + (v === X ? ' x' : '') + '" x="474" y="' + CTEXTY[c] + '">' + c + (v !== undefined && !off && (o.trace || c !== 'ALUOp') ? ' <tspan class="cv">= ' + v + '</tspan>' : '') + '</text>';
     });
-    if (o.jump) g += '<text class="l cn" x="437" y="10">Jump' + (o.ctl && o.seen('id') ? ' <tspan class="cv">= ' + o.ctl.Jump + '</tspan>' : '') + '</text>';
+    if (o.jump && o.jump !== 3) g += '<text class="l cn" x="437" y="10">Jump' + (o.ctl && o.ctl.Jump !== undefined && o.seen('id') ? ' <tspan class="cv">= ' + o.ctl.Jump + '</tspan>' : '') + '</text>';
     (o.extra || []).forEach(name => EXTRA[name].forEach(e => { g += '<g class="ex' + (o.seen && !o.seen(e[0]) ? ' dim' : '') + '">' + e[1] + '</g>'; }));
     Object.keys(o.val || {}).forEach(w => {
       const st = WIRES[w][0]; if (!o.seen(st) || o.val[w] === undefined) return;
-      g += tag(SPOT[w][0], SPOT[w][1], o.val[w], (/^(op|rs|rt|rd|wreg|imm|instr|funct|j26)$/.test(w) ? 'f ' : '') + (o.stage === st ? 'now' : ''));
+      g += tag(SPOT[w][0], SPOT[w][1], o.val[w], (/^(op|rs|rt|rd|wreg|imm|instr|funct|j26)$/.test(w) ? 'f ' : '') + (o.kind ? 'k' + o.kind[w] + (o.trace.cur.has(w) ? ' now' : '') : o.stage === st ? 'now' : ''));
     });
+    (o.tags || []).forEach(t => { g += tag(t[0], t[1], t[2], 'k' + t[3] + (t[4] ? ' now' : '')); });
     return '<svg class="dp" viewBox="16 -38 1240 562" role="img" aria-label="' + esc(o.label || 'Single-cycle MIPS datapath') + '"><defs><marker id="dpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 1L10 5L0 9z" fill="context-stroke"/></marker></defs>' + g + '</svg>';
   }
 

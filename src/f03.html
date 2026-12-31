@@ -304,18 +304,19 @@ END:</pre>
     <li>Work in pencil, with your name, ID and the instruction on every sheet. Scan all six into one PDF.</li>
   </ul>
   <h3>Where to start each one</h3>
-  <p>These are questions to ask yourself, not answers. The assignment is still open, so its solutions are not on this page.</p>
+  <p>Ask yourself these questions first, and draw your own answer. Then compare it with the simulator, which runs each one step by step.</p>
   <table class="t">
-    <thead><tr><th>Instruction</th><th>Ask yourself</th><th>Closest page</th></tr></thead>
+    <thead><tr><th>Instruction</th><th>Ask yourself</th><th>Closest page</th><th>Check</th></tr></thead>
     <tbody>
-      <tr><td><code>sll $t0, $t1, 3</code></td><td>Which field holds the 3? Does the diagram have a wire for it? Which field holds $t1 in a shift?</td><td><a href="#f03-252b">cp</a>, <a href="#f03-253a">cs (Fall 2025)</a></td></tr>
-      <tr><td><code>srl $t0, $t1, 3</code></td><td>What is the only thing that differs from sll?</td><td>your own sll sheet</td></tr>
-      <tr><td><code>slt $t0, $t1, $t2</code></td><td>Is the operation already in the ALU table? Is anything missing at all?</td><td><a href="#f02-add">add</a>, <a href="#f01-aluctl">ALU control</a></td></tr>
-      <tr><td><code>slti $t0, $t1, 20</code></td><td>What changes from slt when the second value is an immediate?</td><td><a href="#f02-imm">addi</a></td></tr>
-      <tr><td><code>jr $ra</code></td><td>Where does the new PC value come from, and what must sit just before the PC?</td><td><a href="#f03-253a">cs (Fall 2025)</a></td></tr>
-      <tr><td><code>jal LABEL</code></td><td>It does two jobs. What is written, into which register, and which field names that register? How is the address built without the jump hardware?</td><td><a href="#f02-j">j</a></td></tr>
+      <tr><td><code>sll $t0, $t1, 3</code></td><td>Which field holds the 3? Does the diagram have a wire for it? Which field holds $t1 in a shift?</td><td><a href="#f03-252b">cp</a>, <a href="#f03-253a">cs (Fall 2025)</a></td><td><a href="#sim" data-sim="sll">Simulate sll</a></td></tr>
+      <tr><td><code>srl $t0, $t1, 3</code></td><td>What is the only thing that differs from sll?</td><td>your own sll sheet</td><td><a href="#sim" data-sim="srl">Simulate srl</a></td></tr>
+      <tr><td><code>slt $t0, $t1, $t2</code></td><td>Is the operation already in the ALU table? Is anything missing at all?</td><td><a href="#f02-add">add</a>, <a href="#f01-aluctl">ALU control</a></td><td><a href="#sim" data-sim="slt">Simulate slt</a></td></tr>
+      <tr><td><code>slti $t0, $t1, 20</code></td><td>What changes from slt when the second value is an immediate?</td><td><a href="#f02-imm">addi</a></td><td><a href="#sim" data-sim="slti">Simulate slti</a></td></tr>
+      <tr><td><code>jr $ra</code></td><td>Where does the new PC value come from, and what must sit just before the PC?</td><td><a href="#f03-253a">cs (Fall 2025)</a></td><td><a href="#sim" data-sim="jr">Simulate jr</a></td></tr>
+      <tr><td><code>jal LABEL</code></td><td>It does two jobs. What is written, into which register, and which field names that register? How is the address built without the jump hardware?</td><td><a href="#f02-j">j</a></td><td><a href="#sim" data-sim="jal">Simulate jal</a></td></tr>
     </tbody>
   </table>
+  <p>The solved sheets are also in the <a href="https://spicyfalcon619.github.io/University/files/8th%20Trimester/Computer%20Architecture%20%28CSE%203313%29/02%20Final%20Exam%20Material/Assignment%2001%20-%20Single-Cycle%20Datapath/Assignment%2001%20-%20Single-Cycle%20Datapath%20%28Solved%20Guide%29.pdf">course archive (PDF)</a>. Drawing them is how you learn them, so use the PDF to check your own work.</p>
 </section>
 </div>
 </article>

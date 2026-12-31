@@ -5,6 +5,7 @@ or from any static host. Run:  python build.py
 """
 import os
 import re
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,8 +14,8 @@ import lessons_page
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
-CHAPTERS = [f"c{n:02d}.html" for n in range(1, 12)] + ["f01.html", "f02.html", "f03.html"]
-SCRIPTS = ["perf.js", "mips.js", "arith.js", "mipsrun.js", "datapath.js", "tools.js", "app.js"]
+CHAPTERS = [f"c{n:02d}.html" for n in range(1, 12)] + ["f00.html", "f01.html", "f02.html", "f03.html"]
+SCRIPTS = ["perf.js", "mips.js", "arith.js", "mipsrun.js", "datapath.js", "lesson9data.js", "lesson9.js", "sim.js", "tools.js", "app.js"]
 
 # the lessons page (lessons/final) wears the same colours as src/style.css
 THEMES = {
@@ -34,7 +35,7 @@ def build():
     html = html.replace("/*CSS*/", read("style.css"))
     html = html.replace("<!--HOME-->", read("home.html"))
     html = html.replace("<!--CHAPTERS-->", "\n".join(read(n) for n in CHAPTERS))
-    html = html.replace("<!--LESSONS-->", read("lessons.html"))
+    html = html.replace("<!--LESSONS-->", read("lessons.html") + read("sim.html"))
     html = html.replace("<!--CHEAT-->", read("cheat.html"))
     html = html.replace("<!--LAB-->", read("lab.html"))
     html = html.replace("<!--COMMANDS-->", read("commands.html"))
@@ -58,6 +59,11 @@ def build():
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"built {out} ({len(html):,} bytes)")
+    os.makedirs(os.path.join(DIST, "videos"), exist_ok=True)
+    for name in sorted(os.listdir(os.path.join(ROOT, "videos"))):
+        src, dst = os.path.join(ROOT, "videos", name), os.path.join(DIST, "videos", name)
+        if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src) or os.path.getmtime(dst) < os.path.getmtime(src):
+            shutil.copy2(src, dst)
     lessons_page.make(
         os.path.join(ROOT, "lessons", "final", "page.html"), os.path.join(DIST, "lessons", "final", "index.html"),
         THEMES, "cse3313-theme", "../../#lessons", "Guide", "Back to the CSE 3313 guide", re.search(r'<link rel="icon" href="([^"]+)"', html).group(1), "Final lessons | CSE 3313 guide",

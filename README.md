@@ -1,17 +1,17 @@
 # CSE 3313 Computer Architecture: study guide
 
-**A study guide for CSE 3313, midterm and final. The final part builds the single-cycle MIPS datapath piece by piece, runs every instruction on it stage by stage, and solves the past final questions. The midterm part covers MIPS, performance, machine language and arithmetic, with listings that run in the browser and four midterms solved.**
+**A study guide for CSE 3313, midterm and final. The final part teaches the single-cycle MIPS datapath from zero with ten slow videos, builds it piece by piece, has a simulator that runs any instruction with your own numbers, and solves the past final questions. The midterm part covers MIPS, performance, machine language and arithmetic, with listings that run in the browser and four midterms solved.**
 
 ### [Open the guide: spicyfalcon619.github.io/cse3313-ca-guide](https://spicyfalcon619.github.io/cse3313-ca-guide/)
 
 [![Live site](https://img.shields.io/badge/live%20site-open%20the%20guide-3F7D6C)](https://spicyfalcon619.github.io/cse3313-ca-guide/)
 [![Test, build and publish](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml/badge.svg)](https://github.com/SpicyFalcon619/cse3313-ca-guide/actions/workflows/pages.yml)
 ![Decks](https://img.shields.io/badge/decks-9-8EADFF)
-![Final topics](https://img.shields.io/badge/final%20topics-46-3F7D6C)
+![Final topics](https://img.shields.io/badge/final%20topics-56-3F7D6C)
 ![Midterm topics](https://img.shields.io/badge/midterm%20topics-84-2D766E)
 ![Midterms solved](https://img.shields.io/badge/midterms%20solved-4-A4640A)
 
-Nothing to install and nothing to sign up for: open the link and start with F1 for the final, or Content 01 for the midterm.
+Nothing to install and nothing to sign up for: open the link and start with F0 for the final, or Content 01 for the midterm.
 
 ![The start page of the CA guide](docs/screenshots/start.png)
 
@@ -19,6 +19,8 @@ Nothing to install and nothing to sign up for: open the link and start with F1 f
 
 | I want to&hellip; | Go to |
 | --- | --- |
+| **Final:** learn the datapath from zero, with videos | [F0, from zero](https://spicyfalcon619.github.io/cse3313-ca-guide/#f00) |
+| **Final:** run any instruction with my own numbers | [Datapath simulator](https://spicyfalcon619.github.io/cse3313-ca-guide/#sim) |
 | **Final:** understand the datapath | [F1, build the datapath](https://spicyfalcon619.github.io/cse3313-ca-guide/#f01) |
 | **Final:** trace an instruction and get its control signals | [F2, running instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#f02) |
 | **Final:** practise past final questions | [F3, Fall 2024 to Spring 2026](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) |
@@ -37,11 +39,20 @@ It follows Lecture 9, with Tasmin Sanjida's Final Content 01 alongside. More cha
 
 | Chapter | Topics |
 | --- | --- |
+| [F0 · From zero](https://spicyfalcon619.github.io/cse3313-ca-guide/#f00) | Ten slow videos (74 minutes) with the same steps in writing: the basic words, where every bit range comes from, the parts, then `add`, `lw`, `sw`, the control values, `beq`, `addi`, `bne`, `j`, and what to draw when hardware is missing |
 | [F1 · Build the datapath](https://spicyfalcon619.github.io/cse3313-ca-guide/#f01) | Single-cycle, multi-cycle and pipelined; fetch, registers, ALU, data memory, sign extension; the three MUXes; branch target and decision; main control and ALU control |
 | [F2 · Trace instructions](https://spicyfalcon619.github.io/cse3313-ca-guide/#f02) | A six-question method, then `add`, `sub`, `and`, `or`, `nor`, `sw`, `lw`, `beq`, `bne`, `addi`, `andi`, `ori` and `j`, one stage at a time |
 | [F3 · Past finals](https://spicyfalcon619.github.io/cse3313-ca-guide/#f03) | The five latest finals, Fall 2024 to Spring 2026, for the topics covered so far: custom instructions with the hardware they need, and single-cycle execution time |
 
 The [Lessons](https://spicyfalcon619.github.io/cse3313-ca-guide/#lessons) tab teaches the topics of F1 and F2 again in six short lessons, about an hour in total, with a question on almost every step. The last one is a method for the made-up instructions in F3.
+
+Each video can stop after every step, so you can draw the same wire on paper before you go on. Beside the videos there are small tools: count the bit ranges, draw a circuit one wire at a time, flip a MUX, and answer the eight control questions.
+
+![A video page in F0, with a button to stop after every step](docs/screenshots/from-zero.png)
+
+The [simulator](https://spicyfalcon619.github.io/cse3313-ca-guide/#sim) covers 19 instructions: `add`, `sub`, `and`, `or`, `nor`, `slt`, `sll`, `srl`, `jr`, `lw`, `sw`, `beq`, `bne`, `addi`, `slti`, `andi`, `ori`, `j` and `jal`. Pick a type, an instruction, registers and values. It fills in the 32 bits piece by piece, then traces the circuit wire by wire, draws any hardware the normal sheet lacks, and gives the reason for every step and every control value.
+
+![The simulator running sll, with the added shifter in pink](docs/screenshots/simulator.png)
 
 ![The Final page, with its own topics in the bar](docs/screenshots/final.png)
 
@@ -96,7 +107,7 @@ node --test 'tests/*.test.js'
 python build.py
 ```
 
-Open `dist/index.html`. The build inlines the styles, chapters and scripts into that one file.
+Open `dist/index.html`. The build inlines the styles, chapters and scripts into that one file, and copies the videos to `dist/videos/`.
 
 ## How the answers are checked
 
@@ -109,6 +120,8 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | `tests/performance.test.js` | Contents 03 and 04: CPU time, CPI, power ratio, Amdahl, MIPS rate |
 | `tests/arithmetic.test.js` | Content 09: both multipliers and restoring division, with the step tables |
 | `tests/datapath.test.js` | The single-cycle datapath: results, machine code and control values from Lecture 9, the tables in F1 to F3, and the execution-time answers, found by running the exam code |
+| `tests/lesson9.test.js` | Chapter F0: wires and control values against the datapath model, the bit ranges, the control quiz, the video files and their step times |
+| `tests/sim.test.js` | The simulator: machine code, results, next PC and control values against the encoder and the datapath model, 40 random cases per instruction, and shifts, `slti`, `jr` and `jal` by hand |
 | `tests/exams.test.js` | Midterms 251, 252, 253, 261 and both class tests: times, factors, machine code, field sizes |
 
 ## Repository layout
@@ -117,7 +130,10 @@ The tests run every runnable MIPS listing in the chapters and compare the result
 | --- | --- |
 | `src/c01.html` to `src/c09.html` | One chapter per deck |
 | `src/c10.html`, `src/c11.html` | The midterm papers and the class tests |
-| `src/f01.html` to `src/f03.html` | The final part |
+| `src/f00.html` to `src/f03.html` | The final part |
+| `src/lesson9.js`, `src/lesson9data.js`, `videos/` | The video player and small tools of F0, the spoken lines with their times, and the ten videos with posters |
+| `src/sim.js`, `src/sim.html` | The datapath simulator |
+| `tools/make_videos.py` | Copies the videos into `videos/` and writes `src/lesson9data.js` |
 | `src/lessons.html`, `lessons/final/`, `lessons_page.py` | The Lessons tab, the lessons page it opens, and the step that adds that page to the site |
 | `src/datapath.js` | The datapath model, its drawing and the step-by-step player |
 | `src/home.html`, `src/cheat.html`, `src/lab.html` | The start page, cheat sheet and MIPS lab |

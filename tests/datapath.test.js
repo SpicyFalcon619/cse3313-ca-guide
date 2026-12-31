@@ -57,7 +57,7 @@ test('the arithmetic in the past finals and self-checks', () => {
 });
 
 test('every datapath player names a known instruction, and in-page links resolve', () => {
-  const all = ['f01.html', 'f02.html', 'f03.html'].map(read).join('');
+  const all = ['f00.html', 'f01.html', 'f02.html', 'f03.html', 'sim.html'].map(read).join('');
   for (const m of all.matchAll(/data-list="([^"]+)"/g)) for (const k of m[1].split(',')) assert.ok(D.spec(k).title, k);
   for (const m of all.matchAll(/href="#([^"]+)"/g)) assert.ok(all.includes('id="' + m[1] + '"'), m[1]);
 });
